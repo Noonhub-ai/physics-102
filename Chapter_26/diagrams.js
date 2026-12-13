@@ -87,7 +87,7 @@ function drawDiagram(canvas, diagram) {
     if (area) label('Shaded area = stored energy', 486, 22, purple, 16, 'right');
   }
 
-  function plates({ gap, height, dielectric, warning }) {
+  function plates({ gap, height, dielectric, warning, plateVoltage, separation }) {
     const distance = 105 + gap * 245;
     const left = 270 - distance / 2;
     const right = 270 + distance / 2;
@@ -111,11 +111,15 @@ function drawDiagram(canvas, diagram) {
       arrow(left + inset, y, right - inset, y, arrowColor);
     }
     label(dielectric ? 'Dielectric' : 'Air gap', 270, top - 18, purple);
+    if (plateVoltage !== undefined) {
+      label('+' + f(plateVoltage) + ' V', left, top - 18, plusColor);
+      label('0 V', right, top - 18, minusColor);
+    }
     const y = Math.min(256, bottom + 24);
     path([[left, y - 6], [left, y + 6]], ink, 1.5);
     path([[right, y - 6], [right, y + 6]], ink, 1.5);
     path([[left, y], [right, y]], ink, 1.5);
-    label('gap d', 270, y + 16, ink, 15);
+    label(separation === undefined ? 'gap d' : 'd = ' + f(separation) + ' mm', 270, y + 16, ink, 17);
   }
 
   function rings({ ratio, isolated, inner, outer }) {

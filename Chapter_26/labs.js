@@ -87,17 +87,46 @@ const labs = {
   2: {
     controls: [range('a', 'Area A of each plate', 'cm²', 1, 10, .1, 2.3), range('d', 'Plate separation d', 'mm', .5, 5, .1, 1.5), range('v', 'Battery voltage ΔV', 'V', 3, 30, 1, 12)],
     predict: prediction('The battery stays connected. What happens to the field if you double the gap?', ['It doubles', 'It halves', 'It stays the same'], 1, 'E = ΔV/d. A fixed battery voltage across twice the distance produces half the field.'),
-    practice: practice('Problem 26-8. A = 2.30 cm², d = 1.50 mm and ΔV = 12.0 V. Find the magnitude of charge on either plate.', 'pC', epsilon0 * 2.30e-4 / 1.50e-3 * 12 * 1e12, 'Convert area and gap to SI first. Then use Q = CΔV.', ['A = 2.30 × 10⁻⁴ m²', 'd = 1.50 × 10⁻³ m', 'C = ε₀A/d ≈ 1.36 pF', 'Q = CΔV ≈ 16.3 pC', 'The field is E = 12.0/(1.50 × 10⁻³) = 8.00 × 10³ V/m.']),
+    practice: practice(
+      'Problem 26-8. A = 2.30 cm², d = 1.50 mm and ΔV = 12.0 V. Find the magnitude of charge on either plate.',
+      'pC', epsilon0 * 2.30e-4 / 1.50e-3 * 12 * 1e12,
+      'Convert the area and gap to SI units. Then find C before calculating Q.',
+      [
+        'A = 2.30 × 10⁻⁴ m²',
+        'd = 1.50 × 10⁻³ m',
+        'C = ε₀A/d',
+        'C ≈ (8.854 × 10⁻¹² F/m)(2.30 × 10⁻⁴ m²)/(1.50 × 10⁻³ m)',
+        'C ≈ 1.36 pF',
+        'Q = CΔV',
+        'Q ≈ (1.36 pF)(12.0 V)',
+        'Q ≈ 16.3 pC'
+      ]
+    ),
     compute({ a, d, v }) {
       const c = epsilon0 * a * 1e-4 / (d * 1e-3) * 1e12;
-      const e = v / (d * 1e-3);
-      return result([['Capacitance C', f(c) + ' pF'], ['Magnitude Q on either plate', f(c * v) + ' pC'], ['Electric field E', f(e / 1000) + ' kV/m']], [
-        'A = ' + f(a) + ' × 10⁻⁴ m²',
-        'd = ' + f(d) + ' × 10⁻³ m',
-        'C = ε₀A/d = ' + f(c) + ' pF',
-        'Q = CΔV = (' + f(c) + ' pF)(' + f(v) + ' V) ≈ ' + f(c * v) + ' pC',
-        'E = ΔV/d = ' + f(e / 1000) + ' kV/m'
-      ], { type: 'plates', gap: d / 5, height: a / 10, caption: 'The field arrows point from the positive plate to the negative plate. The drawing shows the uniform-field approximation, with fringing neglected.' });
+      const q = c * v;
+      const e = v / d; // V/mm and kV/m have the same numerical value.
+      return result([
+        ['Capacitance C', f(c) + ' pF'],
+        ['Magnitude Q on either plate', f(q) + ' pC'],
+        ['Electric field E', f(e) + ' kV/m']
+      ], [
+        'Convert area: ' + f(a) + ' cm² = ' + f(a) + ' × 10⁻⁴ m².',
+        'Convert gap: ' + f(d) + ' mm = ' + f(d) + ' × 10⁻³ m.',
+        'C = ε₀A/d',
+        'C ≈ (8.854 × 10⁻¹² F/m)(' + f(a) + ' × 10⁻⁴ m²)/(' + f(d) + ' × 10⁻³ m)',
+        'C ≈ ' + f(c) + ' × 10⁻¹² F = ' + f(c) + ' pF',
+        'Q = CΔV',
+        'Q ≈ (' + f(c) + ' pF)(' + f(v) + ' V)',
+        'Q ≈ ' + f(q) + ' pC',
+        'E = ΔV/d',
+        'E = (' + f(v) + ' V)/(' + f(d) + ' × 10⁻³ m)',
+        'E ≈ ' + f(e * 1000) + ' V/m = ' + f(e) + ' kV/m'
+      ], {
+        type: 'plates', gap: d / 5, height: a / 10,
+        plateVoltage: v, separation: d,
+        caption: 'Side view, with a facing area of ' + f(a) + ' cm² per plate. The battery holds the voltage at ' + f(v) + ' V across the plates. The negative plate is the 0 V reference. Arrows show the field direction from + to −. The spacing and plate sizes are schematic.'
+      });
     }
   },
   3: {

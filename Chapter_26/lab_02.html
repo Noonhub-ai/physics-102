@@ -6,21 +6,22 @@
   <meta name="theme-color" content="#faf9ff">
   <title>Lab 02 — Parallel-Plate Capacitor | Physics 102</title>
   <link rel="stylesheet" href="chapter.css">
-  <script defer src="diagrams.js"></script>
-  <script defer src="labs.js"></script>
+  <script defer src="diagrams.js?v=2"></script>
+  <script defer src="labs.js?v=3"></script>
 </head>
 <body>
 <div class="wrap" data-lab="2">
 <nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 26</strong><div><a href="index.html">← All Chapter 26 labs</a> · <a href="../index.html">Course home</a></div></nav>
 <header class="hero">
   <div class="eyebrow">Interactive Laboratory 02 · Capacitance and Dielectrics</div>
-  <h1>Parallel-Plate Capacitor</h1><p class="subtitle">Change the plate area or gap, then measure charge and the electric field at a fixed voltage.</p>
+  <h1>Parallel-Plate Capacitor</h1><p class="subtitle">Keep the capacitor connected to a battery. Change the plate area, the gap, or the battery voltage and watch how the readings respond.</p>
   <div class="eq">C = ε₀A / d</div>
+  <p class="note">A is the facing area of one plate, and d is the distance between the plates. This model treats air like a vacuum and approximates the field between the plates as uniform.</p>
 </header>
 <main>
   <noscript><p>Enable JavaScript to use the interactive controls and answer checks.</p></noscript>
   <div class="layout">
-    <section class="panel"><h2 id="visual-title">Experiment diagram</h2>
+    <section class="panel"><h2 id="visual-title">Plates and electric field</h2>
       <div class="visual"><canvas id="diagram" width="1080" height="570" role="img" aria-labelledby="visual-title diagram-description">Read the description below for the current diagram.</canvas></div>
       <p id="diagram-description" class="note"></p>
     </section>
@@ -31,6 +32,15 @@
     <section class="panel"><h2>Measurements</h2><dl id="measurements"></dl></section>
     <section class="panel"><h2>Calculate step by step</h2><p>Follow the calculation for the current settings.</p><details id="live-solution"><summary>Show calculation steps</summary><ol class="steps" id="live-steps"></ol></details></section>
   </div>
+  <section class="panel">
+    <h2>Change one setting at a time</h2>
+    <p>Reset the experiment before each comparison. Predict which readings will change, then check.</p>
+    <ul class="steps">
+      <li>Double the area from 2.30 cm² to 4.60 cm². Compare C, Q, and E.</li>
+      <li>Double the gap from 1.50 mm to 3.00 mm. Compare C, Q, and E.</li>
+      <li>Double the battery voltage from 12 V to 24 V. Compare C, Q, and E.</li>
+    </ul>
+  </section>
   <section class="panel practice"><h2>Check your understanding</h2><p id="practice-question"></p>
     <form id="practice-form"><label for="answer" id="answer-label"></label><div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button type="submit">Check answer</button></div></form>
     <p id="answer-feedback" class="feedback" role="status"></p>
