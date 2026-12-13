@@ -87,7 +87,7 @@ function drawDiagram(canvas, diagram) {
     if (area) label(energy === undefined ? 'Shaded area = stored energy' : 'Shaded area = ' + f(energy) + ' μJ', 486, 22, purple, 17, 'right');
   }
 
-  function plates({ gap, height, dielectric, warning, plateVoltage, separation, vacuum }) {
+  function plates({ gap, height, dielectric, polarized = true, warning, plateVoltage, separation, vacuum }) {
     const distance = 105 + gap * 245;
     const left = 270 - distance / 2;
     const right = 270 + distance / 2;
@@ -103,7 +103,7 @@ function drawDiagram(canvas, diagram) {
       const y = top + (bottom - top) * fraction;
       label('+', left - 20, y, plusColor);
       label('−', right + 20, y, minusColor);
-      if (dielectric) {
+      if (dielectric && polarized) {
         label('−', left + 15, y, purple, 15);
         label('+', right - 15, y, purple, 15);
       }

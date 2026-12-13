@@ -463,23 +463,78 @@ labs[8] = {
 };
 
 labs[9] = {
-  controls: [select('connection', 'Battery condition', ['Battery connected', 'Capacitor isolated'], 1), select('filled', 'Final state', ['No dielectric', 'Gap fully filled'], 1), range('k', 'Relative permittivity κ', '', 1, 8, .5, 5), range('c0', 'Empty-gap capacitance C₀', 'nF', .2, 4, .1, .4), range('v0', 'Voltage of the empty capacitor ΔV₀', 'V', 20, 500, 5, 500)],
-  predict: prediction('A dielectric fully fills the gap of an isolated, charged capacitor. What stays fixed?', ['Charge Q', 'Voltage ΔV', 'Stored energy U'], 0, 'An isolated capacitor keeps its free plate charge. C increases, so ΔV and U both decrease.'),
-  practice: practice('Problem 26-49. A mica-filled 2.00 nF capacitor at 100 V is isolated. The mica (κ = 5.00) is withdrawn slowly. How much work must an external agent do?', 'μJ', 40, 'Hold Q fixed and subtract the initial energy from the final energy.', ['Q = (2.00 nF)(100 V) = 200 nC', 'After withdrawal, C = 2.00 nF/5.00 = 0.400 nF.', 'ΔV after withdrawal = (200 nC)/(0.400 nF) = 500 V', 'Uᵢ = ½(2.00 nF)(100 V)² = 10.0 μJ', 'U𝒻 = ½(0.400 nF)(500 V)² = 50.0 μJ', 'W = U𝒻 − Uᵢ = 40.0 μJ']),
+  controls: [
+    select('connection', 'Battery condition', ['Battery connected', 'Capacitor isolated'], 1),
+    select('filled', 'State shown', ['Empty gap', 'Filled gap'], 1),
+    range('k', 'Relative permittivity κ', '', 1, 8, .5, 5),
+    range('c0', 'Empty-gap capacitance C₀', 'nF', .2, 4, .1, .4),
+    range('v0', 'Empty-gap voltage ΔV₀', 'V', 20, 500, 5, 500)
+  ],
+  predict: prediction('A dielectric with κ > 1 fills an isolated, charged capacitor. What stays fixed?', ['Charge Q', 'Voltage ΔV', 'Stored energy U'], 0, 'There is no path for free charge to leave the isolated plates. Increasing C lowers both ΔV = Q/C and U = Q²/(2C).'),
+  practice: practice(
+    'Problem 26-49. A mica-filled 2.00 nF capacitor at 100 V is isolated. The mica (κ = 5.00) is withdrawn slowly. How much work must an external agent do?',
+    'μJ', 40, 'Hold Q fixed and subtract the initial energy from the final energy.',
+    [
+      'Q = CᵢΔVᵢ',
+      'Q = (2.00 nF)(100 V) = 200 nC',
+      'C after withdrawal = Cᵢ/κ',
+      'C after withdrawal = 2.00 nF/5.00 = 0.400 nF',
+      'ΔV after withdrawal = Q/C₀',
+      'ΔV after withdrawal = (200 nC)/(0.400 nF) = 500 V',
+      'U = ½C(ΔV)²',
+      'Initial energy = ½(2.00 nF)(100 V)² = 10.0 μJ',
+      'Final energy = ½(0.400 nF)(500 V)² = 50.0 μJ',
+      'For slow withdrawal with no losses, external work equals the increase in stored energy.',
+      'W = 50.0 μJ − 10.0 μJ = 40.0 μJ'
+    ]
+  ),
   compute({ connection, filled, k, c0, v0 }) {
     const isolated = connection === 1;
-    const factor = filled ? k : 1;
-    const c = c0 * factor;
     const q0 = c0 * v0;
-    const v = isolated ? v0 / factor : v0;
-    const q = c * v;
-    return result([['Capacitance C', f(c) + ' nF'], ['Plate charge magnitude Q', f(q) + ' nC'], ['Potential difference ΔV', f(v) + ' V'], ['Stored energy U', f(.0005 * c * v ** 2) + ' μJ'], ['Empty-gap stored energy U₀', f(.0005 * c0 * v0 ** 2) + ' μJ']], [
-      'Compare to an empty capacitor at ΔV₀ = ' + f(v0) + ' V.',
-      'C = ' + f(factor) + ' × ' + f(c0) + ' nF = ' + f(c) + ' nF',
-      isolated ? 'The free plate charge stays fixed: Q = C₀ΔV₀ = ' + f(q0) + ' nC.' : 'The battery keeps ΔV fixed at ' + f(v0) + ' V.',
-      isolated ? 'ΔV = Q/C = ' + f(v) + ' V' : 'Q = CΔV = ' + f(q) + ' nC',
-      'U = ½C(ΔV)² = ' + f(.0005 * c * v ** 2) + ' μJ'
-    ], { type: 'plates', gap: .62, height: .7, dielectric: Boolean(filled), caption: (filled ? 'The dielectric fills the gap. Its bound surface charges appear inside the slab with signs opposite the nearby plate charges. ' : 'The gap between the plates contains air. ') + (isolated ? 'The capacitor is isolated, so Q stays fixed.' : 'The battery is connected, so ΔV stays fixed.') });
+    const u0 = .0005 * c0 * v0 ** 2;
+    const c = c0 * k;
+    const v = isolated ? v0 / k : v0;
+    const q = isolated ? q0 : c * v;
+    const u = .0005 * c * v ** 2;
+    const comparison = [
+      ['C', c0, c, 'nF'],
+      ['Q', q0, q, 'nC'],
+      ['ΔV', v0, v, 'V'],
+      ['U', u0, u, 'μJ']
+    ];
+    const fixed = isolated ? 'Q' : 'ΔV';
+    const current = filled ? 2 : 1;
+    const steps = [
+      'Empty gap: Q₀ = C₀ΔV₀',
+      'Q₀ = (' + f(c0) + ' nF)(' + f(v0) + ' V) = ' + f(q0) + ' nC',
+      'U₀ = ½C₀(ΔV₀)²',
+      'U₀ = ½(' + f(c0) + ' nF)(' + f(v0) + ' V)² = ' + f(u0) + ' μJ',
+      'Filled gap: C = κC₀',
+      'C = ' + f(k) + ' × ' + f(c0) + ' nF = ' + f(c) + ' nF',
+      ...(isolated ? [
+        'Isolation keeps Q = Q₀ = ' + f(q0) + ' nC.',
+        'ΔV = Q₀/C = ΔV₀/κ',
+        'ΔV = (' + f(q0) + ' nC)/(' + f(c) + ' nF) ≈ ' + f(v) + ' V'
+      ] : [
+        'The battery holds ΔV = ΔV₀ = ' + f(v0) + ' V.',
+        'Q = CΔV₀ = κQ₀',
+        'Q = (' + f(c) + ' nF)(' + f(v0) + ' V) = ' + f(q) + ' nC'
+      ]),
+      'U = ½C(ΔV)²',
+      'U ≈ ½(' + f(c) + ' nF)(' + f(v) + ' V)² ≈ ' + f(u) + ' μJ',
+      'Unit conversion: 1 nF·V² = 1 nJ = 0.001 μJ.'
+    ];
+    if (isolated) {
+      steps.push('For slow, lossless removal, W = U₀ − U.',
+        'W ≈ ' + f(u0) + ' μJ − ' + f(u) + ' μJ ≈ ' + f(u0 - u) + ' μJ');
+    }
+    return result(comparison.map(row => [row[0], f(row[current]) + ' ' + row[3]]), steps, {
+      type: 'plates', gap: .62, height: .7, dielectric: Boolean(filled),
+      polarized: k > 1, plateVoltage: filled ? v : v0, comparison, fixed,
+      constraint: isolated ? 'Isolated · Q = ' + f(q0) + ' nC' : 'Connected · ΔV = ' + f(v0) + ' V',
+      caption: (filled && k > 1 ? 'Purple signs show bound charges in the dielectric. They create a field opposing the field of the free plate charges. ' : 'Arrows point from the positive plate to the negative plate. ') +
+        (isolated ? 'With no conducting path, the free charge on each plate stays fixed.' : 'The battery can transfer charge to maintain the same voltage.')
+    });
   }
 };
 
@@ -540,6 +595,17 @@ function refresh() {
     if (negativePlate) negativePlate.textContent = diagram.plateCharges.negative;
   }
   drawDiagram(byId('diagram'), diagram);
+  if (diagram.comparison && byId('comparison-body')) {
+    byId('constraint').textContent = diagram.constraint;
+    byId('comparison-body').replaceChildren(...diagram.comparison.map(([name, empty, filled, unit]) => {
+      const row = make('tr');
+      const heading = make('th', name);
+      heading.scope = 'row';
+      if (name === diagram.fixed) row.className = 'fixed';
+      row.append(heading, make('td', f(empty) + ' ' + unit), make('td', f(filled) + ' ' + unit));
+      return row;
+    }));
+  }
   const densityDiagram = byId('density-diagram');
   if (densityDiagram && diagram.density) {
     const { measurements, steps, drawing, caption } = diagram.density;

@@ -6,8 +6,15 @@
   <meta name="theme-color" content="#faf9ff">
   <title>Lab 09 — Dielectrics and Battery Connections | Physics 102</title>
   <link rel="stylesheet" href="chapter.css">
-  <script defer src="diagrams.js"></script>
-  <script defer src="labs.js"></script>
+  <style>
+    #comparison{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+    #comparison th,#comparison td{padding:9px 4px;text-align:right;border-bottom:1px solid #e3deed}
+    #comparison th:first-child{text-align:left}
+    #comparison .fixed{background:#e8f7f1;color:#1d5452;font-weight:750}
+    @media(max-width:420px){#comparison{font-size:.82rem}}
+  </style>
+  <script defer src="diagrams.js?v=8"></script>
+  <script defer src="labs.js?v=10"></script>
 </head>
 <body>
 <div class="wrap" data-lab="9">
@@ -15,12 +22,14 @@
 <header class="hero">
   <div class="eyebrow">Interactive Laboratory 09 · Capacitance and Dielectrics</div>
   <h1>Dielectrics and Battery Connections</h1><p class="subtitle">Insert or remove a dielectric with the battery connected or the capacitor isolated.</p>
-  <div class="eq">C = κC₀</div>
+  <div class="eq">Filled gap · C = κC₀</div>
+  <p class="note">Each trial starts with an empty gap at voltage ΔV₀. Choose the battery condition before inserting the dielectric. Changing the condition starts a new trial with the same empty-gap settings.</p>
 </header>
 <main>
   <noscript><p>Enable JavaScript to use the interactive controls and answer checks.</p></noscript>
   <div class="layout">
-    <section class="panel"><h2 id="visual-title">Experiment diagram</h2>
+    <section class="panel"><h2 id="visual-title">Plate charges and electric field</h2>
+      <p class="eq" id="constraint"></p>
       <div class="visual"><canvas id="diagram" width="1080" height="570" role="img" aria-labelledby="visual-title diagram-description">Read the description below for the current diagram.</canvas></div>
       <p id="diagram-description" class="note"></p>
     </section>
@@ -28,9 +37,18 @@
   </div>
   <section class="panel" id="prediction"><h2>Make a prediction</h2><p id="prediction-text"></p><div class="actions" id="choices"></div><p class="feedback" id="prediction-feedback" role="status"></p></section>
   <div class="layout">
-    <section class="panel"><h2>Measurements</h2><dl id="measurements"></dl></section>
+    <section class="panel"><h2>Compare both states</h2>
+      <table id="comparison"><thead><tr><th scope="col">Quantity</th><th scope="col">Empty gap</th><th scope="col">Filled gap</th></tr></thead><tbody id="comparison-body"></tbody></table>
+      <p class="note">The green row shows the quantity held fixed. Q is the magnitude of free charge on one plate.</p>
+      <details><summary>Read the current state</summary><dl id="measurements"></dl></details>
+    </section>
     <section class="panel"><h2>Calculate step by step</h2><p>Follow the calculation for the current settings.</p><details id="live-solution"><summary>Show calculation steps</summary><ol class="steps" id="live-steps"></ol></details></section>
   </div>
+  <section class="panel">
+    <h2>Try the mica example</h2>
+    <p>Reset the experiment. The isolated capacitor contains mica with κ = 5. Select <strong>Empty gap</strong> to withdraw it. Compare the two energies and explain why pulling the sheet out requires work.</p>
+    <p>Now select <strong>Battery connected</strong> and refill the gap. Which quantity stays fixed? Where does the extra plate charge come from?</p>
+  </section>
   <section class="panel practice"><h2>Check your understanding</h2><p id="practice-question"></p>
     <form id="practice-form"><label for="answer" id="answer-label"></label><div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button type="submit">Check answer</button></div></form>
     <p id="answer-feedback" class="feedback" role="status"></p>
