@@ -6,21 +6,21 @@
   <meta name="theme-color" content="#faf9ff">
   <title>Lab 06 — Capacitors in Series | Physics 102</title>
   <link rel="stylesheet" href="chapter.css">
-  <script defer src="diagrams.js"></script>
-  <script defer src="labs.js"></script>
+  <script defer src="diagrams.js?v=6"></script>
+  <script defer src="labs.js?v=7"></script>
 </head>
 <body>
 <div class="wrap" data-lab="6">
 <nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 26</strong><div><a href="index.html">← All Chapter 26 labs</a> · <a href="../index.html">Course home</a></div></nav>
 <header class="hero">
   <div class="eyebrow">Interactive Laboratory 06 · Capacitance and Dielectrics</div>
-  <h1>Capacitors in Series</h1><p class="subtitle">Compare the common charge and the voltage drops across two capacitors.</p>
-  <div class="eq">1/Cₑq = 1/C₁ + 1/C₂</div>
+  <h1>Capacitors in Series</h1><p class="subtitle">Two initially uncharged capacitors are connected in series across a battery. They acquire equal plate charge magnitudes, and their voltage drops add to the battery voltage.</p>
+  <div class="actions"><div class="eq">Q₁ = Q₂ = Q</div><div class="eq">ΔV₁ + ΔV₂ = ΔV</div><div class="eq">1/Cₑq = 1/C₁ + 1/C₂</div></div>
 </header>
 <main>
   <noscript><p>Enable JavaScript to use the interactive controls and answer checks.</p></noscript>
   <div class="layout">
-    <section class="panel"><h2 id="visual-title">Experiment diagram</h2>
+    <section class="panel"><h2 id="visual-title">One path through both capacitors</h2>
       <div class="visual"><canvas id="diagram" width="1080" height="570" role="img" aria-labelledby="visual-title diagram-description">Read the description below for the current diagram.</canvas></div>
       <p id="diagram-description" class="note"></p>
     </section>
@@ -31,6 +31,17 @@
     <section class="panel"><h2>Measurements</h2><dl id="measurements"></dl></section>
     <section class="panel"><h2>Calculate step by step</h2><p>Follow the calculation for the current settings.</p><details id="live-solution"><summary>Show calculation steps</summary><ol class="steps" id="live-steps"></ol></details></section>
   </div>
+  <section class="panel">
+    <h2>Why the charge magnitudes are equal</h2>
+    <p>The two inner plates and the wire between them form an isolated conductor. It starts neutral. As the circuit charges, one inner plate acquires −Q and the other acquires +Q, so the conductor’s net charge stays zero.</p>
+  </section>
+  <section class="panel">
+    <h2>Try two comparisons</h2>
+    <ul class="steps">
+      <li>Keep the battery at 12 V and increase C₁ from 3 μF to match C₂ at 6 μF. How do the voltage drops change?</li>
+      <li>Reset, then swap the capacitances to make C₁ = 6 μF and C₂ = 3 μF. Compare the equivalent capacitance, the common charge, and the two voltage drops.</li>
+    </ul>
+  </section>
   <section class="panel practice"><h2>Check your understanding</h2><p id="practice-question"></p>
     <form id="practice-form"><label for="answer" id="answer-label"></label><div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button type="submit">Check answer</button></div></form>
     <p id="answer-feedback" class="feedback" role="status"></p>

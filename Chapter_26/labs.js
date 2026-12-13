@@ -246,7 +246,21 @@ function twoCapacitorLab(inSeries) {
       ? prediction('If C₁ is smaller than C₂, which capacitor has the larger voltage drop?', ['C₁', 'C₂', 'Both are equal'], 0, 'Both carry the same charge magnitude. The smaller C gives the larger ΔV = Q/C.')
       : prediction('If C₁ is smaller than C₂, which capacitor stores the larger plate charge magnitude?', ['C₁', 'C₂', 'Both are equal'], 1, 'Both share the same voltage. The larger C gives the larger Q = CΔV.'),
     practice: inSeries
-      ? practice('A 3.0 μF capacitor and a 6.0 μF capacitor are in series across 12.0 V. Find the voltage across the 3.0 μF capacitor.', 'V', 8, 'Find the equivalent capacitance and the common charge first.', ['Cₑq = (3.0 × 6.0)/(3.0 + 6.0) = 2.0 μF', 'Q = CₑqΔV = (2.0 μF)(12.0 V) = 24 μC', 'ΔV₁ = (24 μC)/(3.0 μF) = 8.0 V'])
+      ? practice(
+        'A 3.0 μF capacitor and a 6.0 μF capacitor are in series across 12.0 V. Find the voltage across the 3.0 μF capacitor.',
+        'V', 8, 'Find the equivalent capacitance and the common charge. Then divide that charge by 3.0 μF.',
+        [
+          'Cₑq = C₁C₂/(C₁ + C₂)',
+          'Cₑq = (3.0 μF)(6.0 μF)/(3.0 μF + 6.0 μF) = 2.0 μF',
+          'Q = CₑqΔV',
+          'Q = (2.0 μF)(12.0 V) = 24 μC on either capacitor.',
+          'ΔV₁ = Q/C₁',
+          'ΔV₁ = (24 μC)/(3.0 μF) = 8.0 V',
+          'ΔV₂ = Q/C₂',
+          'ΔV₂ = (24 μC)/(6.0 μF) = 4.0 V',
+          'Check: 8.0 V + 4.0 V = 12.0 V.'
+        ]
+      )
       : practice(
         'A 3.0 μF capacitor and a 6.0 μF capacitor are connected in parallel across 12.0 V. Find the total charge on their positive plates.',
         'μC', 108, 'Each capacitor has 12.0 V across it. Find each charge, then add the two charges.',
@@ -269,13 +283,17 @@ function twoCapacitorLab(inSeries) {
       const q2 = inSeries ? q : c2 * v;
       const v1 = inSeries ? q1 / c1 : v;
       const v2 = inSeries ? q2 / c2 : v;
-      return result([['Equivalent capacitance Cₑq', f(c) + ' μF'], [inSeries ? 'Charge delivered at positive terminal' : 'Total charge on the positive plates', f(q) + ' μC'], ['Plate charge magnitude on C₁', f(q1) + ' μC'], ['Plate charge magnitude on C₂', f(q2) + ' μC'], ['Voltage across C₁', f(v1) + ' V'], ['Voltage across C₂', f(v2) + ' V']], inSeries ? [
+      return result([['Equivalent capacitance Cₑq', f(c) + ' μF'], [inSeries ? 'Common plate charge magnitude Q' : 'Total charge on the positive plates', f(q) + ' μC'], ['Plate charge magnitude on C₁', f(q1) + ' μC'], ['Plate charge magnitude on C₂', f(q2) + ' μC'], ['Voltage across C₁', f(v1) + ' V'], ['Voltage across C₂', f(v2) + ' V']], inSeries ? [
         '1/Cₑq = 1/C₁ + 1/C₂',
-        'Cₑq = (' + f(c1) + ' × ' + f(c2) + ')/(' + f(c1) + ' + ' + f(c2) + ') ≈ ' + f(c) + ' μF',
-        'Q₁ = Q₂ = CₑqΔV ≈ ' + f(q) + ' μC',
-        'ΔV₁ = Q₁/C₁ ≈ ' + f(v1) + ' V',
-        'ΔV₂ = Q₂/C₂ ≈ ' + f(v2) + ' V',
-        'Check: ΔV₁ + ΔV₂ = ' + f(v) + ' V.'
+        'Cₑq = C₁C₂/(C₁ + C₂)',
+        'Cₑq = (' + f(c1) + ' μF)(' + f(c2) + ' μF)/(' + f(c1) + ' μF + ' + f(c2) + ' μF) ≈ ' + f(c) + ' μF',
+        'Q₁ = Q₂ = CₑqΔV',
+        'Q ≈ (' + f(c) + ' μF)(' + f(v) + ' V) ≈ ' + f(q) + ' μC',
+        'ΔV₁ = Q/C₁',
+        'ΔV₁ ≈ (' + f(q) + ' μC)/(' + f(c1) + ' μF) ≈ ' + f(v1) + ' V',
+        'ΔV₂ = Q/C₂',
+        'ΔV₂ ≈ (' + f(q) + ' μC)/(' + f(c2) + ' μF) ≈ ' + f(v2) + ' V',
+        'Check: ΔV₁ + ΔV₂ ≈ ' + f(v1) + ' V + ' + f(v2) + ' V ≈ ' + f(v) + ' V.'
       ] : [
         'Cₑq = C₁ + C₂',
         'Cₑq = ' + f(c1) + ' μF + ' + f(c2) + ' μF = ' + f(c) + ' μF',
@@ -293,8 +311,9 @@ function twoCapacitorLab(inSeries) {
         layout: inSeries ? 'series' : 'parallelSeries',
         voltage: v,
         parallelCharges: inSeries ? undefined : [q1, q2],
+        seriesReadings: inSeries ? { charge: q, drops: [v1, v2] } : undefined,
         caption: inSeries
-          ? 'C₁ is on the left and C₂ is on the right. The capacitors share a single path between terminals a and b.'
+          ? 'From left to right, C₁ drops ' + f(v1) + ' V and C₂ drops ' + f(v2) + ' V. With terminal b at 0 V, the isolated middle node is at ' + f(v2) + ' V. Each capacitor has a plate charge magnitude of ' + f(q) + ' μC.'
           : 'The two branches connect to the same nodes. With b as the 0 V reference, both branches have ' + f(v) + ' V across them. Q₁ and Q₂ are the positive plate charges.'
       });
     }

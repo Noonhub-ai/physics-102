@@ -155,7 +155,7 @@ function drawDiagram(canvas, diagram) {
     label('Radial field in air', 350, 220, teal, 14, 'left');
   }
 
-  function circuit({ network, layout, voltage, parallelCharges }) {
+  function circuit({ network, layout, voltage, parallelCharges, seriesReadings }) {
     const left = 55;
     const right = 485;
     const center = 141;
@@ -171,7 +171,7 @@ function drawDiagram(canvas, diagram) {
       values.forEach((value, i) => {
         const x = x1 + (x2 - x1) * (i + 1) / (values.length + 1);
         path([[start, y], [x - 6, y]]);
-        capacitor(x, y, value, name);
+        capacitor(x, y, value, Array.isArray(name) ? name[i] : name);
         start = x + 6;
       });
       path([[start, y], [x2, y]]);
@@ -184,7 +184,9 @@ function drawDiagram(canvas, diagram) {
       dot(x1, center, 4, ink);
       dot(x2, center, 4, ink);
     }
-    if (layout === 'series') branch(left, right, center, network[0]);
+    if (layout === 'series') {
+      branch(left, right, center, network[0], seriesReadings ? ['C₁ = ', 'C₂ = '] : undefined);
+    }
     if (layout === 'parallelSeries') parallel(left, right, network);
     if (layout === 'parallelThenSeries') {
       parallel(left, 337, network);
@@ -197,7 +199,22 @@ function drawDiagram(canvas, diagram) {
     }
     dot(left, center, 5, plusColor);
     dot(right, center, 5, minusColor);
-    if (parallelCharges) {
+    if (seriesReadings) {
+      const { charge, drops } = seriesReadings;
+      const x1 = left + (right - left) / 3;
+      const x2 = right - (right - left) / 3;
+      for (const [i, x] of [x1, x2].entries()) {
+        label('+', x - 17, center + 29, plusColor, 18);
+        label('−', x + 17, center + 29, minusColor, 18);
+        label((i === 0 ? 'ΔV₁ = ' : 'ΔV₂ = ') + f(drops[i]) + ' V', x, center + 62, teal);
+      }
+      path([[270, 73], [270, center]], '#a59abd', 1.5);
+      dot(270, center, 4, purple);
+      label('Middle node: ' + f(drops[1]) + ' V', 270, 54, purple);
+      label('a: +' + f(voltage) + ' V', left - 23, center + 30, plusColor, 16, 'left');
+      label('b: 0 V', right + 23, center + 30, minusColor, 16, 'right');
+      label('Q₁ = Q₂ = ' + f(charge) + ' μC', 270, 251, teal);
+    } else if (parallelCharges) {
       label('a: +' + f(voltage) + ' V', left + 12, center + 8, plusColor, 17, 'left');
       label('b: 0 V', right - 12, center + 8, minusColor, 17, 'right');
       label('ΔV₁ = ' + f(voltage) + ' V · Q₁ = ' + f(parallelCharges[0]) + ' μC', 270, top + 33, teal);
