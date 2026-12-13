@@ -180,20 +180,61 @@ const labs = {
     }
   },
   4: {
-    controls: [select('mode', 'Geometry', ['Concentric shells', 'Isolated sphere']), range('a', 'Inner radius a', 'cm', 2, 10, .5, 7), range('b', 'Outer shell radius b', 'cm', 12, 45, .5, 14), range('q', 'Charge magnitude Q', 'μC', .5, 6, .5, 4)],
+    controls: [select('mode', 'Geometry', ['Concentric shells', 'Isolated sphere']), range('a', 'Inner sphere radius a', 'cm', 2, 10, .5, 7), range('b', 'Outer shell inner radius b', 'cm', 12, 45, .5, 14), range('q', 'Charge magnitude Q', 'μC', .5, 6, .5, 4)],
     predict: prediction('What does the two-shell result approach as the outer shell moves very far away?', ['Zero capacitance', 'The capacitance of an isolated sphere', 'Infinite capacitance'], 1, 'As b approaches infinity, 1/b approaches zero and C approaches 4πε₀a.'),
-    practice: practice('Problem 26-4. Two concentric conducting shells have radii 7.00 cm and 14.0 cm. Find the capacitance of this air-filled capacitor.', 'pF', 1e12 / (ke * (1 / .07 - 1 / .14)), 'Convert both radii to meters before calculating.', ['a = 0.0700 m', 'b = 0.140 m', 'C = 1/[kₑ(1/a − 1/b)]', 'C ≈ 15.6 pF']),
+    practice: practice(
+      'Problem 26-4. An air-filled spherical capacitor has radii 7.00 cm and 14.0 cm. The magnitude of charge on each conductor is 4.00 μC. Find the potential difference between the shells.',
+      'kV', 4e-9 * ke * (1 / .07 - 1 / .14),
+      'Convert both radii to meters. Find C, then use ΔV = Q/C.',
+      [
+        'a = 7.00 cm = 0.0700 m',
+        'b = 14.0 cm = 0.140 m',
+        'C = 1/[kₑ(1/a − 1/b)]',
+        'C ≈ 1/[(8.988 × 10⁹ N·m²/C²)(1/(0.0700 m) − 1/(0.140 m))]',
+        'C ≈ 15.6 pF',
+        'ΔV = Q/C',
+        'ΔV ≈ (4.00 × 10⁻⁶ C)/(15.58 × 10⁻¹² F)',
+        'ΔV ≈ 257 kV'
+      ]
+    ),
     compute({ mode, a, b, q }) {
       const isolated = mode === 1;
-      const c = 1e12 / (ke * (1 / (a * .01) - (isolated ? 0 : 1 / (b * .01))));
+      const innerRadius = a / 100;
+      const outerRadius = b / 100;
+      const isolatedC = 1e12 * innerRadius / ke;
+      const c = isolated ? isolatedC : isolatedC / (1 - innerRadius / outerRadius);
       const v = 1000 * q / c;
-      return result([['Capacitance C', f(c) + ' pF'], ['Potential difference ΔV', f(v) + ' kV']], [
-        'a = ' + f(a * .01) + ' m',
-        isolated ? 'Choose V = 0 at infinity.' : 'b = ' + f(b * .01) + ' m',
-        isolated ? 'ΔV = kₑQ/a.' : 'Integrate E(r) = kₑQ/r² from a to b. ΔV = kₑQ(1/a − 1/b).',
-        isolated ? 'C = a/kₑ = 4πε₀a ≈ ' + f(c) + ' pF' : 'C = 1/[kₑ(1/a − 1/b)] ≈ ' + f(c) + ' pF',
-        'ΔV = Q/C ≈ ' + f(v) + ' kV'
-      ], { type: 'rings', isolated, ratio: a / b, inner: 'a = ' + f(a) + ' cm', outer: 'b = ' + f(b) + ' cm', caption: isolated ? 'An isolated conducting sphere. The reference potential is zero at infinity, and the field outside points radially away from the positive sphere.' : 'Cross-section of two concentric conducting shells. The field in the gap points radially from the positive inner shell to the negative outer shell.' });
+      const geometrySteps = isolated ? [
+        'Choose V(∞) = 0.',
+        'ΔV = V(a) − V(∞) = kₑQ/a',
+        'C = Q/ΔV = a/kₑ',
+        'C ≈ (' + f(innerRadius) + ' m)/(8.988 × 10⁹ N·m²/C²)'
+      ] : [
+        'b = ' + f(b) + ' cm = ' + f(outerRadius) + ' m',
+        'ΔV = V(a) − V(b)',
+        'Integrating E(r) = kₑQ/r² from a to b gives ΔV = kₑQ(1/a − 1/b).',
+        'C = Q/ΔV = 1/[kₑ(1/a − 1/b)]',
+        'C ≈ 1/[(8.988 × 10⁹ N·m²/C²)(1/(' + f(innerRadius) + ' m) − 1/(' + f(outerRadius) + ' m))]'
+      ];
+      const readings = [
+        ['Capacitance C', f(c) + ' pF'],
+        ['Potential difference ΔV', f(v) + ' kV']
+      ];
+      if (!isolated) readings.push(['Isolated sphere with the same radius a', f(isolatedC) + ' pF']);
+      return result(readings, [
+        'a = ' + f(a) + ' cm = ' + f(innerRadius) + ' m',
+        ...geometrySteps,
+        'C ≈ ' + f(c) + ' pF',
+        'ΔV = Q/C',
+        'ΔV ≈ (' + f(q) + ' × 10⁻⁶ C)/(' + f(c) + ' × 10⁻¹² F)',
+        'ΔV ≈ ' + f(v) + ' kV'
+      ], {
+        type: 'rings', spherical: true, isolated, ratio: a / b,
+        inner: 'a = ' + f(a) + ' cm', outer: 'b = ' + f(b) + ' cm',
+        caption: isolated
+          ? 'An isolated conducting sphere. The field extends outward and the reference potential is zero at infinity.'
+          : 'The field in the gap points outward from the inner sphere (+Q) toward the inner surface of the outer shell (−Q). The radii a and b are measured from the center.'
+      });
     }
   }
 };

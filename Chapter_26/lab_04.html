@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#faf9ff">
   <title>Lab 04 — Spherical Capacitors | Physics 102</title>
   <link rel="stylesheet" href="chapter.css">
-  <script defer src="diagrams.js"></script>
-  <script defer src="labs.js"></script>
+  <script defer src="diagrams.js?v=4"></script>
+  <script defer src="labs.js?v=5"></script>
 </head>
 <body>
 <div class="wrap" data-lab="4">
@@ -15,12 +15,13 @@
 <header class="hero">
   <div class="eyebrow">Interactive Laboratory 04 · Capacitance and Dielectrics</div>
   <h1>Spherical Capacitors</h1><p class="subtitle">Compare concentric conducting shells with an isolated conducting sphere.</p>
-  <div class="eq">C = 4πε₀ab / (b − a)</div>
+  <div class="actions"><div class="eq">Two shells: C = 4πε₀ab / (b − a)</div><div class="eq">Isolated sphere: C = 4πε₀a</div></div>
+  <p class="note">Both radii are measured from the common center. The isolated sphere uses infinity as the zero of potential.</p>
 </header>
 <main>
   <noscript><p>Enable JavaScript to use the interactive controls and answer checks.</p></noscript>
   <div class="layout">
-    <section class="panel"><h2 id="visual-title">Experiment diagram</h2>
+    <section class="panel"><h2 id="visual-title">Spherical cross-section</h2>
       <div class="visual"><canvas id="diagram" width="1080" height="570" role="img" aria-labelledby="visual-title diagram-description">Read the description below for the current diagram.</canvas></div>
       <p id="diagram-description" class="note"></p>
     </section>
@@ -31,6 +32,19 @@
     <section class="panel"><h2>Measurements</h2><dl id="measurements"></dl></section>
     <section class="panel"><h2>Calculate step by step</h2><p>Follow the calculation for the current settings.</p><details id="live-solution"><summary>Show calculation steps</summary><ol class="steps" id="live-steps"></ol></details></section>
   </div>
+  <section class="panel">
+    <h2>Move the outer shell farther away</h2>
+    <p>Start with a = 7.0 cm and b = 14.0 cm. Increase b to 45.0 cm while keeping a and Q fixed, then switch to Isolated sphere. Compare the capacitances.</p>
+    <details>
+      <summary>Show how the isolated-sphere formula follows</summary>
+      <ol class="steps">
+        <li>For two shells, ΔV = V(a) − V(b) = kₑQ(1/a − 1/b).</li>
+        <li>As b approaches infinity, 1/b approaches zero.</li>
+        <li>Then ΔV = V(a) − V(∞) = kₑQ/a.</li>
+        <li>Using C = Q/ΔV gives C = a/kₑ = 4πε₀a.</li>
+      </ol>
+    </details>
+  </section>
   <section class="panel practice"><h2>Check your understanding</h2><p id="practice-question"></p>
     <form id="practice-form"><label for="answer" id="answer-label"></label><div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button type="submit">Check answer</button></div></form>
     <p id="answer-feedback" class="feedback" role="status"></p>
