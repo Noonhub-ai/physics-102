@@ -1,0 +1,190 @@
+'use strict';
+
+const ink = '#26354a';
+const teal = '#287a77';
+const purple = '#7964a5';
+const plusColor = '#b75948';
+const minusColor = '#426e9a';
+const surface = '#f8fbfe';
+
+function drawDiagram(canvas, diagram) {
+  const pen = canvas.getContext('2d');
+  pen.setTransform(2, 0, 0, 2, 0, 0);
+  pen.fillStyle = surface;
+  pen.fillRect(0, 0, 540, 285);
+  pen.lineCap = 'round';
+  pen.lineJoin = 'round';
+
+  function path(points, color = ink, width = 2.4) {
+    pen.beginPath();
+    pen.moveTo(...points[0]);
+    for (const point of points.slice(1)) pen.lineTo(...point);
+    pen.lineWidth = width;
+    pen.strokeStyle = color;
+    pen.stroke();
+  }
+
+  function dot(x, y, radius, fill, stroke) {
+    pen.beginPath();
+    pen.arc(x, y, radius, 0, 2 * Math.PI);
+    if (fill) {
+      pen.fillStyle = fill;
+      pen.fill();
+    }
+    if (stroke) {
+      pen.strokeStyle = stroke;
+      pen.lineWidth = 2;
+      pen.stroke();
+    }
+  }
+
+  function label(value, x, y, color = ink, size = 18, align = 'center') {
+    pen.font = '650 ' + size + 'px system-ui, sans-serif';
+    pen.textAlign = align;
+    pen.textBaseline = 'middle';
+    pen.fillStyle = color;
+    pen.fillText(value, x, y);
+  }
+
+  function arrow(x1, y1, x2, y2, color = teal) {
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    path([[x1, y1], [x2, y2]], color, 2);
+    path([[x2 - 9 * Math.cos(angle - .45), y2 - 9 * Math.sin(angle - .45)], [x2, y2],
+      [x2 - 9 * Math.cos(angle + .45), y2 - 9 * Math.sin(angle + .45)]], color, 2);
+  }
+
+  function graph({ q, v, maxQ, maxV, slope, area }) {
+    const x = value => 80 + 410 * value / maxQ;
+    const y = value => 225 - 180 * value / maxV;
+    for (let i = 0; i <= 4; i++) {
+      const tickQ = maxQ * i / 4;
+      const tickV = maxV * i / 4;
+      if (i > 0) {
+        path([[x(0), y(tickV)], [x(maxQ), y(tickV)]], '#d9e4ee', 1);
+        label(f(tickV), 69, y(tickV), ink, 15, 'right');
+      }
+      path([[x(tickQ), y(0)], [x(tickQ), y(maxV)]], '#d9e4ee', 1);
+      label(f(tickQ), x(tickQ), 241, ink, 15);
+    }
+    if (area) {
+      pen.beginPath();
+      pen.moveTo(x(0), y(0));
+      pen.lineTo(x(q), y(v));
+      pen.lineTo(x(q), y(0));
+      pen.closePath();
+      pen.fillStyle = '#dcd4f4';
+      pen.fill();
+    }
+    path([[x(0), y(maxV)], [x(0), y(0)], [x(maxQ) + 6, y(0)]]);
+    const endQ = Math.min(maxV / slope, maxQ);
+    path([[x(0), y(0)], [x(endQ), y(endQ * slope)]], teal, 3);
+    pen.setLineDash([4, 5]);
+    path([[x(0), y(v)], [x(q), y(v)], [x(q), y(0)]], purple, 1.5);
+    pen.setLineDash([]);
+    dot(x(q), y(v), 6.5, purple, '#fff');
+    label('ΔV (V)', 80, 22);
+    label('Charge q (μC)', 285, 267);
+    if (area) label('Shaded area = stored energy', 486, 22, purple, 16, 'right');
+  }
+
+  function plates({ gap, height, dielectric, warning }) {
+    const distance = 105 + gap * 245;
+    const left = 270 - distance / 2;
+    const right = 270 + distance / 2;
+    const halfHeight = 41 + 54 * height;
+    const top = 143 - halfHeight;
+    const bottom = 143 + halfHeight;
+    pen.fillStyle = dielectric ? '#e4daf5' : '#e4f3f1';
+    pen.fillRect(left, top, distance, bottom - top);
+    path([[left, top], [left, bottom]], plusColor, 12);
+    path([[right, top], [right, bottom]], minusColor, 12);
+    const arrowColor = warning ? plusColor : teal;
+    for (const fraction of [.28, .50, .72]) {
+      const y = top + (bottom - top) * fraction;
+      label('+', left - 20, y, plusColor);
+      label('−', right + 20, y, minusColor);
+      if (dielectric) {
+        label('−', left + 15, y, purple, 15);
+        label('+', right - 15, y, purple, 15);
+      }
+      const inset = dielectric ? 30 : 17;
+      arrow(left + inset, y, right - inset, y, arrowColor);
+    }
+    label(dielectric ? 'Dielectric' : 'Air gap', 270, top - 18, purple);
+    const y = Math.min(256, bottom + 24);
+    path([[left, y - 6], [left, y + 6]], ink, 1.5);
+    path([[right, y - 6], [right, y + 6]], ink, 1.5);
+    path([[left, y], [right, y]], ink, 1.5);
+    label('gap d', 270, y + 16, ink, 15);
+  }
+
+  function rings({ ratio, isolated, inner, outer }) {
+    const x = 206;
+    const y = 145;
+    const boundary = 104;
+    const r = isolated ? 40 : Math.max(12, boundary * ratio);
+    if (!isolated) dot(x, y, boundary, '#e6eff9', minusColor);
+    dot(x, y, r, '#fbe5dc', plusColor);
+    for (let i = 0; i < 8; i++) {
+      const angle = (i + .5) * Math.PI / 4;
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      const end = isolated ? 114 : boundary - 5;
+      arrow(x + (r + 4) * dx, y + (r + 4) * dy, x + end * dx, y + end * dy);
+    }
+    label('+', x, y, plusColor, 24);
+    label(inner, 350, 110, plusColor, 18, 'left');
+    label(isolated ? 'V∞ = 0' : outer, 350, 145, minusColor, 18, 'left');
+    label('Radial field', 350, 180, teal, 17, 'left');
+  }
+
+  function circuit({ network, layout, voltage }) {
+    const left = 55;
+    const right = 485;
+    const center = 141;
+    const top = 86;
+    const bottom = 198;
+    function capacitor(x, y, value) {
+      path([[x - 6, y - 19], [x - 6, y + 19]], purple, 3.5);
+      path([[x + 6, y - 19], [x + 6, y + 19]], purple, 3.5);
+      label(f(value) + ' μF', x, y - 33, purple);
+    }
+    function branch(x1, x2, y, values) {
+      let start = x1;
+      values.forEach((value, i) => {
+        const x = x1 + (x2 - x1) * (i + 1) / (values.length + 1);
+        path([[start, y], [x - 6, y]]);
+        capacitor(x, y, value);
+        start = x + 6;
+      });
+      path([[start, y], [x2, y]]);
+    }
+    function parallel(x1, x2, rows) {
+      path([[x1, top], [x1, bottom]]);
+      path([[x2, top], [x2, bottom]]);
+      branch(x1, x2, top, rows[0]);
+      branch(x1, x2, bottom, rows[1]);
+      dot(x1, center, 4, ink);
+      dot(x2, center, 4, ink);
+    }
+    if (layout === 'series') branch(left, right, center, network[0]);
+    if (layout === 'parallelSeries') parallel(left, right, network);
+    if (layout === 'parallelThenSeries') {
+      parallel(left, 337, network);
+      branch(337, right, center, network[2]);
+    }
+    if (layout === 'seriesAroundParallel') {
+      branch(left, 169, center, network[0]);
+      parallel(169, 371, [[network[1][0]], [network[1][1]]]);
+      branch(371, right, center, network[2]);
+    }
+    dot(left, center, 5, plusColor);
+    dot(right, center, 5, minusColor);
+    label('a (+)', 38, center + 22, plusColor, 16);
+    label('b (−)', 502, center + 22, minusColor, 16);
+    label('ΔV = ' + f(voltage) + ' V', 270, 252, teal);
+  }
+
+  const handlers = { graph, plates, rings, circuit };
+  handlers[diagram.type](diagram);
+}

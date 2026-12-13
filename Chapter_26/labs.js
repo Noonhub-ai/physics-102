@@ -1,0 +1,337 @@
+'use strict';
+
+const epsilon0 = 8.8541878128e-12;
+const ke = 1 / (4 * Math.PI * epsilon0);
+const format = new Intl.NumberFormat('en', { maximumSignificantDigits: 4, useGrouping: false });
+const f = value => format.format(value);
+const series = (...capacitors) => 1 / capacitors.reduce((sum, c) => sum + 1 / c, 0);
+const range = (id, label, unit, min, max, step, value) => ({ id, label, unit, min, max, step, value });
+const select = (id, label, options, value = 0) => ({ id, label, options, value });
+const prediction = (question, options, correct, why) => ({ question, options, correct, why });
+const practice = (question, unit, value, hint, steps) => ({ question, unit, value, hint, steps });
+const result = (measurements, steps, diagram) => ({ measurements, steps, diagram });
+
+const circuits = [
+  {
+    name: '26-19 · Two series branches', voltage: 90, network: [[3, 6], [2, 4]], layout: 'parallelSeries',
+    reduce: () => [
+      ['C for the 3 and 6 μF branch', series(3, 6)],
+      ['C for the 2 and 4 μF branch', series(2, 4)],
+      ['Equivalent capacitance Cₑq', series(3, 6) + series(2, 4)]
+    ],
+    readings: v => [[3, series(3, 6) * v], [6, series(3, 6) * v], [2, series(2, 4) * v], [4, series(2, 4) * v]],
+    steps: ['Top branch: 1/C = 1/3 + 1/6, so C = 2 μF.', 'Bottom branch: 1/C = 1/2 + 1/4, so C = 4/3 μF.', 'The two branches are in parallel. Cₑq = 2 + 4/3 = 10/3 μF.', 'Each branch sees the full terminal voltage. Multiply its equivalent C by ΔV to find the charge on each capacitor in that branch.'],
+    description: 'Between terminals a and b, the top branch has 3 and 6 μF in series, and the bottom branch has 2 and 4 μF in series.'
+  },
+  {
+    name: '26-23 · Parallel group in series with 20 μF', voltage: 15, network: [[15, 3], [6], [20]], layout: 'parallelThenSeries',
+    reduce: () => [
+      ['C for the 15 and 3 μF branch', series(15, 3)],
+      ['C for the parallel group', series(15, 3) + 6],
+      ['Equivalent capacitance Cₑq', series(series(15, 3) + 6, 20)]
+    ],
+    readings(v) {
+      const q = this.reduce().at(-1)[1] * v;
+      const groupV = q / 8.5;
+      return [[15, 2.5 * groupV], [3, 2.5 * groupV], [6, 6 * groupV], [20, q]];
+    },
+    steps: ['The 15 and 3 μF capacitors are in series. Their equivalent is (15 × 3)/(15 + 3) = 2.5 μF.', 'The 2.5 μF group is in parallel with 6 μF. The grouping gives 8.5 μF.', 'The 8.5 and 20 μF groups are in series. Cₑq = (8.5 × 20)/(8.5 + 20) ≈ 5.965 μF.', 'The 20 μF capacitor and the whole parallel group carry the same charge. Divide by 8.5 μF to find the voltage across either parallel branch.'],
+    description: 'The 15 and 3 μF series branch is in parallel with 6 μF. That group is in series with 20 μF.'
+  },
+  {
+    name: '26-26 · Parallel group between two 8 μF capacitors', voltage: 9, network: [[8], [6, 2], [8]], layout: 'seriesAroundParallel',
+    reduce: () => [['C for the 6 and 2 μF group', 8], ['Equivalent capacitance Cₑq', series(8, 8, 8)]],
+    readings(v) {
+      const q = this.reduce().at(-1)[1] * v;
+      return [[8, q], [6, 6 * q / 8], [2, 2 * q / 8], [8, q]];
+    },
+    steps: ['The 6 and 2 μF capacitors are in parallel. Their equivalent is 6 + 2 = 8 μF.', 'The reduced network contains three 8 μF elements in series. 1/Cₑq = 3/8 (μF)⁻¹.', 'Cₑq = 8/3 μF. All three elements carry the same charge and have the same voltage.', 'Use the voltage across the parallel group to find Q on the 6 and 2 μF capacitors separately.'],
+    description: 'From a to b, an 8 μF capacitor is followed by a parallel pair of 6 and 2 μF, then a second 8 μF capacitor.'
+  }
+];
+
+const labs = {
+  1: {
+    controls: [range('c', 'Capacitance C', 'μF', 1, 8, .5, 4), range('q', 'Magnitude Q on one plate', 'μC', 0, 80, 2, 24)],
+    predict: prediction('At fixed capacitance, what happens to ΔV if the magnitude of plate charge doubles?', ['It halves', 'It doubles', 'It stays the same'], 1, 'ΔV = Q/C. Doubling Q doubles ΔV at fixed C.'),
+    practice: practice('Problem 26-2. Two conductors carry +10.0 μC and −10.0 μC at 10.0 V. If their charges become +100 μC and −100 μC with the same geometry, find the new voltage.', 'V', 100, 'Use the magnitude on either plate to find C, then keep C fixed.', ['C = Q/ΔV', 'C = (10.0 μC)/(10.0 V) = 1.00 μF', 'ΔV = (100 μC)/(1.00 μF)', 'ΔV = 100 V']),
+    compute({ c, q }) {
+      const v = q / c;
+      return result([['Capacitance C', f(c) + ' μF'], ['Plate charges', q ? '+' + f(q) + ' μC and −' + f(q) + ' μC' : '0 μC on each plate'], ['Net charge of both plates', '0 μC'], ['Potential difference ΔV', f(v) + ' V']], [
+        'The charge Q is the magnitude on either plate.',
+        '1 F = 1 C/V. Using μC and μF gives volts directly.',
+        'ΔV = Q/C',
+        'ΔV = (' + f(q) + ' μC)/(' + f(c) + ' μF)',
+        'ΔV = ' + f(v) + ' V',
+        'At Q = 0, ΔV = 0. Read C from the reciprocal slope of the graph.'
+      ], { type: 'graph', q, v, maxQ: 80, maxV: 80, slope: 1 / c, caption: 'Voltage versus charge for a fixed capacitance. The point marks Q = ' + f(q) + ' μC and ΔV = ' + f(v) + ' V. The two plates carry equal and opposite charge.' });
+    }
+  },
+  2: {
+    controls: [range('a', 'Area A of each plate', 'cm²', 1, 10, .1, 2.3), range('d', 'Plate separation d', 'mm', .5, 5, .1, 1.5), range('v', 'Battery voltage ΔV', 'V', 3, 30, 1, 12)],
+    predict: prediction('The battery stays connected. What happens to the field if you double the gap?', ['It doubles', 'It halves', 'It stays the same'], 1, 'E = ΔV/d. A fixed battery voltage across twice the distance produces half the field.'),
+    practice: practice('Problem 26-8. A = 2.30 cm², d = 1.50 mm and ΔV = 12.0 V. Find the magnitude of charge on either plate.', 'pC', epsilon0 * 2.30e-4 / 1.50e-3 * 12 * 1e12, 'Convert area and gap to SI first. Then use Q = CΔV.', ['A = 2.30 × 10⁻⁴ m²', 'd = 1.50 × 10⁻³ m', 'C = ε₀A/d ≈ 1.36 pF', 'Q = CΔV ≈ 16.3 pC', 'The field is E = 12.0/(1.50 × 10⁻³) = 8.00 × 10³ V/m.']),
+    compute({ a, d, v }) {
+      const c = epsilon0 * a * 1e-4 / (d * 1e-3) * 1e12;
+      const e = v / (d * 1e-3);
+      return result([['Capacitance C', f(c) + ' pF'], ['Magnitude Q on either plate', f(c * v) + ' pC'], ['Electric field E', f(e / 1000) + ' kV/m']], [
+        'A = ' + f(a) + ' × 10⁻⁴ m²',
+        'd = ' + f(d) + ' × 10⁻³ m',
+        'C = ε₀A/d = ' + f(c) + ' pF',
+        'Q = CΔV = (' + f(c) + ' pF)(' + f(v) + ' V) ≈ ' + f(c * v) + ' pC',
+        'E = ΔV/d = ' + f(e / 1000) + ' kV/m'
+      ], { type: 'plates', gap: d / 5, height: a / 10, caption: 'The field arrows point from the positive plate to the negative plate. The drawing shows the uniform-field approximation, with fringing neglected.' });
+    }
+  },
+  3: {
+    controls: [range('l', 'Cable length L', 'm', 10, 100, 1, 50), range('a', 'Inner conductor diameter 2a', 'mm', 1, 4, .01, 2.58), range('b', 'Outer conductor inner diameter 2b', 'mm', 5, 12, .01, 7.27), range('q', 'Charge magnitude Q', 'μC', 1, 15, .1, 8.1)],
+    predict: prediction('With the same inner diameter and length, what happens to C if the outer conductor moves farther from the center?', ['It increases', 'It decreases', 'It stays the same'], 1, 'A larger b makes ln(b/a) larger, so C decreases.'),
+    practice: practice('Problem 26-5. An air-filled coaxial cable is 50.0 m long. Its conductor diameters at the gap are 2.58 mm and 7.27 mm. Find C.', 'nF', 2 * Math.PI * epsilon0 * 50 / Math.log(7.27 / 2.58) * 1e9, 'The diameter ratio equals the radius ratio. Use a natural logarithm.', ['b/a = 7.27/2.58 ≈ 2.818', 'C = 2πε₀L / ln(b/a)', 'C = 2πε₀(50.0 m)/ln(7.27/2.58)', 'C ≈ 2.69 nF']),
+    compute({ l, a, b, q }) {
+      const ratio = b / a;
+      const c = 2 * Math.PI * epsilon0 * l / Math.log(ratio) * 1e9;
+      return result([['Radius ratio b/a', f(ratio)], ['Capacitance C', f(c) + ' nF'], ['Potential difference ΔV', f(q / c) + ' kV']], [
+        'λ = Q/L and E(r) = 2kₑλ/r between the conductors.',
+        'Integrate E(r) from a to b to get ΔV = 2kₑλ ln(b/a).',
+        'b/a = (2b)/(2a) = ' + f(b) + '/' + f(a) + ' ≈ ' + f(ratio),
+        'C = Q/ΔV = 2πε₀L/ln(b/a) ≈ ' + f(c) + ' nF',
+        'ΔV = Q/C ≈ ' + f(q / c) + ' kV'
+      ], { type: 'rings', ratio: a / b, inner: 'a = ' + f(a / 2) + ' mm', outer: 'b = ' + f(b / 2) + ' mm', caption: 'Cross-section of a long coaxial cable. The inner conductor has radius a. The inner surface of the outer conductor has radius b. Fringing at the ends is neglected.' });
+    }
+  },
+  4: {
+    controls: [select('mode', 'Geometry', ['Concentric shells', 'Isolated sphere']), range('a', 'Inner radius a', 'cm', 2, 10, .5, 7), range('b', 'Outer shell radius b', 'cm', 12, 45, .5, 14), range('q', 'Charge magnitude Q', 'μC', .5, 6, .5, 4)],
+    predict: prediction('What does the two-shell result approach as the outer shell moves very far away?', ['Zero capacitance', 'The capacitance of an isolated sphere', 'Infinite capacitance'], 1, 'As b approaches infinity, 1/b approaches zero and C approaches 4πε₀a.'),
+    practice: practice('Problem 26-4. Two concentric conducting shells have radii 7.00 cm and 14.0 cm. Find the capacitance of this air-filled capacitor.', 'pF', 1e12 / (ke * (1 / .07 - 1 / .14)), 'Convert both radii to meters before calculating.', ['a = 0.0700 m', 'b = 0.140 m', 'C = 1/[kₑ(1/a − 1/b)]', 'C ≈ 15.6 pF']),
+    compute({ mode, a, b, q }) {
+      const isolated = mode === 1;
+      const c = 1e12 / (ke * (1 / (a * .01) - (isolated ? 0 : 1 / (b * .01))));
+      const v = 1000 * q / c;
+      return result([['Capacitance C', f(c) + ' pF'], ['Potential difference ΔV', f(v) + ' kV']], [
+        'a = ' + f(a * .01) + ' m',
+        isolated ? 'Choose V = 0 at infinity.' : 'b = ' + f(b * .01) + ' m',
+        isolated ? 'ΔV = kₑQ/a.' : 'Integrate E(r) = kₑQ/r² from a to b. ΔV = kₑQ(1/a − 1/b).',
+        isolated ? 'C = a/kₑ = 4πε₀a ≈ ' + f(c) + ' pF' : 'C = 1/[kₑ(1/a − 1/b)] ≈ ' + f(c) + ' pF',
+        'ΔV = Q/C ≈ ' + f(v) + ' kV'
+      ], { type: 'rings', isolated, ratio: a / b, inner: 'a = ' + f(a) + ' cm', outer: 'b = ' + f(b) + ' cm', caption: isolated ? 'An isolated conducting sphere. The reference potential is zero at infinity, and the field outside points radially away from the positive sphere.' : 'Cross-section of two concentric conducting shells. The field in the gap points radially from the positive inner shell to the negative outer shell.' });
+    }
+  }
+};
+
+function twoCapacitorLab(inSeries) {
+  return {
+    controls: [range('c1', 'Capacitance C₁', 'μF', 1, 12, .5, 3), range('c2', 'Capacitance C₂', 'μF', 1, 12, .5, 6), range('v', 'Terminal voltage ΔV', 'V', 3, 30, 1, 12)],
+    predict: inSeries
+      ? prediction('If C₁ is smaller than C₂, which capacitor has the larger voltage drop?', ['C₁', 'C₂', 'Both are equal'], 0, 'Both carry the same charge magnitude. The smaller C gives the larger ΔV = Q/C.')
+      : prediction('If C₁ is smaller than C₂, which capacitor stores the larger plate charge magnitude?', ['C₁', 'C₂', 'Both are equal'], 1, 'Both share the same voltage. The larger C gives the larger Q = CΔV.'),
+    practice: inSeries
+      ? practice('A 3.0 μF capacitor and a 6.0 μF capacitor are in series across 12.0 V. Find the voltage across the 3.0 μF capacitor.', 'V', 8, 'Find the equivalent capacitance and the common charge first.', ['Cₑq = (3.0 × 6.0)/(3.0 + 6.0) = 2.0 μF', 'Q = CₑqΔV = (2.0 μF)(12.0 V) = 24 μC', 'ΔV₁ = (24 μC)/(3.0 μF) = 8.0 V'])
+      : practice('A 3.0 μF capacitor and a 6.0 μF capacitor are in parallel across 12.0 V. Find the charge delivered by the battery to the positive terminal.', 'μC', 108, 'Add the two capacitances, then use the terminal voltage.', ['Cₑq = 3.0 μF + 6.0 μF = 9.0 μF', 'Q₁ = (3.0 μF)(12.0 V) = 36 μC', 'Q₂ = (6.0 μF)(12.0 V) = 72 μC', 'Q = Q₁ + Q₂ = 108 μC']),
+    compute({ c1, c2, v }) {
+      const c = inSeries ? series(c1, c2) : c1 + c2;
+      const q = c * v;
+      const q1 = inSeries ? q : c1 * v;
+      const q2 = inSeries ? q : c2 * v;
+      const v1 = q1 / c1;
+      const v2 = q2 / c2;
+      return result([['Equivalent capacitance Cₑq', f(c) + ' μF'], ['Charge delivered at positive terminal', f(q) + ' μC'], ['Plate charge magnitude on C₁', f(q1) + ' μC'], ['Plate charge magnitude on C₂', f(q2) + ' μC'], ['Voltage across C₁', f(v1) + ' V'], ['Voltage across C₂', f(v2) + ' V']], inSeries ? [
+        '1/Cₑq = 1/C₁ + 1/C₂',
+        'Cₑq = (' + f(c1) + ' × ' + f(c2) + ')/(' + f(c1) + ' + ' + f(c2) + ') ≈ ' + f(c) + ' μF',
+        'Q₁ = Q₂ = CₑqΔV ≈ ' + f(q) + ' μC',
+        'ΔV₁ = Q₁/C₁ ≈ ' + f(v1) + ' V',
+        'ΔV₂ = Q₂/C₂ ≈ ' + f(v2) + ' V',
+        'Check: ΔV₁ + ΔV₂ = ' + f(v) + ' V.'
+      ] : [
+        'Cₑq = C₁ + C₂',
+        'Cₑq = ' + f(c1) + ' μF + ' + f(c2) + ' μF = ' + f(c) + ' μF',
+        'ΔV₁ = ΔV₂ = ' + f(v) + ' V',
+        'Q₁ = C₁ΔV = ' + f(q1) + ' μC',
+        'Q₂ = C₂ΔV = ' + f(q2) + ' μC',
+        'Q₁ + Q₂ = ' + f(q) + ' μC'
+      ], { type: 'circuit', network: inSeries ? [[c1, c2]] : [[c1], [c2]], layout: inSeries ? 'series' : 'parallelSeries', voltage: v, caption: inSeries ? 'C₁ is on the left and C₂ is on the right. The capacitors share a single path between terminals a and b.' : 'C₁ is on the upper branch and C₂ is on the lower branch. Both connect to the same pair of nodes, a and b.' });
+    }
+  };
+}
+
+labs[5] = twoCapacitorLab(false);
+labs[6] = twoCapacitorLab(true);
+
+labs[7] = {
+  controls: [select('circuit', 'Chapter problem', circuits.map(circuit => circuit.name)), range('v', 'Terminal voltage ΔV', 'V', 3, 100, 1, 90)],
+  onChange(id, state) {
+    if (id === 'circuit') state.v = circuits[state.circuit].voltage;
+  },
+  predict: prediction('In Problem 26-26, the 6 μF and 2 μF capacitors connect to the same two nodes. What do they share?', ['The same charge', 'The same voltage', 'The same stored energy'], 1, 'The two share the same voltage because they are in parallel.'),
+  practice: practice('Problem 26-26. At 9.0 V across the entire network, find the plate charge magnitude on the 6 μF capacitor.', 'μC', 18, 'First combine 6 μF and 2 μF in parallel. Then find the voltage across that group.', ['C for the parallel group = 6 μF + 2 μF = 8 μF', 'Cₑq = 8/3 μF for the three equal series elements.', 'Each series element drops 9.0 V/3 = 3.0 V.', 'Q on the 6 μF capacitor = (6 μF)(3.0 V) = 18 μC']),
+  compute({ circuit, v }) {
+    const selected = circuits[circuit];
+    const reductions = selected.reduce();
+    const equivalent = reductions.at(-1)[1];
+    const readings = selected.readings(v);
+    const labels = readings.map(([cap, q], i) => {
+      const duplicate = readings.filter(([other]) => other === cap).length > 1;
+      const label = f(cap) + ' μF' + (duplicate ? (i === 0 ? ' (left)' : ' (right)') : '');
+      return [label, f(q) + ' μC · ' + f(q / cap) + ' V'];
+    });
+    return result([...reductions.map(([label, value]) => [label, f(value) + ' μF']), ['Charge at the positive terminal', f(equivalent * v) + ' μC'], ...labels], [
+      ...selected.steps,
+      'Terminal charge: Q = CₑqΔV ≈ ' + f(equivalent * v) + ' μC.',
+      ...readings.map(([cap, q], i) => labels[i][0] + ': Q ≈ ' + f(q) + ' μC. ΔV = Q/C ≈ ' + f(q / cap) + ' V.')
+    ], { type: 'circuit', network: selected.network, layout: selected.layout, voltage: v, caption: selected.description + ' The readings list charge magnitude and voltage for each component.' });
+  }
+};
+
+labs[8] = {
+  controls: [range('c', 'Capacitance C', 'μF', 1, 10, .5, 3), range('v', 'Potential difference ΔV', 'V', 1, 24, 1, 12), range('d', 'Gap for the energy density calculation', 'mm', .5, 5, .5, 2)],
+  predict: prediction('At fixed capacitance, what happens to U if the voltage is halved?', ['It stays the same', 'It is halved', 'It becomes one quarter'], 2, 'U is proportional to (ΔV)². Halving ΔV multiplies U by (½)² = ¼.'),
+  practice: practice('Problem 26-32. Find the energy stored in a 3.00 μF capacitor connected to a 6.00 V battery.', 'μJ', 54, 'Use ½C(ΔV)² and square the voltage before multiplying.', ['U = ½C(ΔV)²', 'U = ½(3.00 μF)(6.00 V)²', 'U = 54.0 μJ', 'At 12.0 V, the energy would be 216 μJ.']),
+  compute({ c, v, d }) {
+    const q = c * v;
+    const u = .5 * c * v ** 2;
+    const e = v / (d * 1e-3);
+    const density = .5 * epsilon0 * e ** 2;
+    return result([['Plate charge magnitude Q', f(q) + ' μC'], ['Stored energy U', f(u) + ' μJ'], ['Field in the separate vacuum-gap example', f(e / 1000) + ' kV/m'], ['Vacuum energy density u', f(density * 1e6) + ' μJ/m³']], [
+      'At intermediate charge q, the capacitor voltage is q/C.',
+      'Integrate (q/C)dq from 0 to Q. The triangle gives U = ½QΔV.',
+      'Q = CΔV = (' + f(c) + ' μF)(' + f(v) + ' V) = ' + f(q) + ' μC',
+      'U = ½(' + f(c) + ' μF)(' + f(v) + ' V)² = ' + f(u) + ' μJ',
+      'For a separate ideal vacuum gap, E = ΔV/d = ' + f(e / 1000) + ' kV/m.',
+      'u = ½ε₀E² ≈ ' + f(density * 1e6) + ' μJ/m³'
+    ], { type: 'graph', q, v, maxQ: 250, maxV: 25, slope: 1 / c, area: true, caption: 'The shaded area under the voltage–charge curve up to the marked point is the stored energy. The gap control belongs to the separate energy-density example below.' });
+  }
+};
+
+labs[9] = {
+  controls: [select('connection', 'Battery condition', ['Battery connected', 'Capacitor isolated'], 1), select('filled', 'Final state', ['No dielectric', 'Gap fully filled'], 1), range('k', 'Relative permittivity κ', '', 1, 8, .5, 5), range('c0', 'Empty-gap capacitance C₀', 'nF', .2, 4, .1, .4), range('v0', 'Voltage of the empty capacitor ΔV₀', 'V', 20, 500, 5, 500)],
+  predict: prediction('A dielectric fully fills the gap of an isolated, charged capacitor. What stays fixed?', ['Charge Q', 'Voltage ΔV', 'Stored energy U'], 0, 'An isolated capacitor keeps its free plate charge. C increases, so ΔV and U both decrease.'),
+  practice: practice('Problem 26-49. A mica-filled 2.00 nF capacitor at 100 V is isolated. The mica (κ = 5.00) is withdrawn slowly. How much work must an external agent do?', 'μJ', 40, 'Hold Q fixed and subtract the initial energy from the final energy.', ['Q = (2.00 nF)(100 V) = 200 nC', 'After withdrawal, C = 2.00 nF/5.00 = 0.400 nF.', 'ΔV after withdrawal = (200 nC)/(0.400 nF) = 500 V', 'Uᵢ = ½(2.00 nF)(100 V)² = 10.0 μJ', 'U𝒻 = ½(0.400 nF)(500 V)² = 50.0 μJ', 'W = U𝒻 − Uᵢ = 40.0 μJ']),
+  compute({ connection, filled, k, c0, v0 }) {
+    const isolated = connection === 1;
+    const factor = filled ? k : 1;
+    const c = c0 * factor;
+    const q0 = c0 * v0;
+    const v = isolated ? v0 / factor : v0;
+    const q = c * v;
+    return result([['Capacitance C', f(c) + ' nF'], ['Plate charge magnitude Q', f(q) + ' nC'], ['Potential difference ΔV', f(v) + ' V'], ['Stored energy U', f(.0005 * c * v ** 2) + ' μJ'], ['Empty-gap stored energy U₀', f(.0005 * c0 * v0 ** 2) + ' μJ']], [
+      'Compare to an empty capacitor at ΔV₀ = ' + f(v0) + ' V.',
+      'C = ' + f(factor) + ' × ' + f(c0) + ' nF = ' + f(c) + ' nF',
+      isolated ? 'The free plate charge stays fixed: Q = C₀ΔV₀ = ' + f(q0) + ' nC.' : 'The battery keeps ΔV fixed at ' + f(v0) + ' V.',
+      isolated ? 'ΔV = Q/C = ' + f(v) + ' V' : 'Q = CΔV = ' + f(q) + ' nC',
+      'U = ½C(ΔV)² = ' + f(.0005 * c * v ** 2) + ' μJ'
+    ], { type: 'plates', gap: .62, height: .7, dielectric: Boolean(filled), caption: (filled ? 'The dielectric fills the gap. Its bound surface charges appear inside the slab with signs opposite the nearby plate charges. ' : 'The gap between the plates contains air. ') + (isolated ? 'The capacitor is isolated, so Q stays fixed.' : 'The battery is connected, so ΔV stays fixed.') });
+  }
+};
+
+labs[10] = {
+  controls: [range('a', 'Area A of each plate', 'cm²', .5, 5, .05, 1.75), range('d', 'Plate separation d', 'mm', .02, .2, .005, .04), range('k', 'Relative permittivity κ', '', 1, 8, .1, 2.1), range('strength', 'Dielectric strength Eₘₐₓ', 'MV/m', 5, 80, 1, 60), range('v', 'Applied voltage ΔV', 'kV', .1, 10, .1, 1.2)],
+  predict: prediction('For the same material, what happens to the breakdown voltage if the gap is doubled?', ['It doubles', 'It halves', 'It stays the same'], 0, 'The ideal threshold is ΔVₘₐₓ = Eₘₐₓd. Doubling the gap doubles the threshold voltage.'),
+  practice: practice('Problem 26-45. For the given Teflon model, Eₘₐₓ = 60 MV/m and d = 0.040 mm. Find the ideal breakdown voltage.', 'kV', 2.4, 'Use 1 MV/m × 1 mm = 1 kV.', ['d = 4.0 × 10⁻⁵ m', 'Eₘₐₓ = 6.0 × 10⁷ V/m', 'ΔVₘₐₓ = Eₘₐₓd = 2400 V = 2.4 kV', 'Using κ = 2.1 and A = 1.75 cm² gives C ≈ 81.35 pF before breakdown.']),
+  compute({ a, d, k, strength, v }) {
+    const c = k * epsilon0 * a * 1e-4 / (d * 1e-3) * 1e12;
+    const limit = strength * d;
+    const field = v / d;
+    const threshold = Math.abs(v - limit) < 1e-9;
+    const exceeds = v > limit && !threshold;
+    const status = threshold ? 'At the threshold' : exceeds ? 'Above the threshold' : 'Below the threshold';
+    return result([['Ideal capacitance before breakdown', f(c) + ' pF'], ['Applied field E', f(field) + ' MV/m'], ['Ideal breakdown voltage', f(limit) + ' kV'], ['Model comparison', status]], [
+      'A = ' + f(a) + ' × 10⁻⁴ m²',
+      'd = ' + f(d) + ' × 10⁻³ m',
+      'C = κε₀A/d ≈ ' + f(c) + ' pF for an insulating gap.',
+      'ΔVₘₐₓ = (' + f(strength) + ' MV/m)(' + f(d) + ' mm) = ' + f(limit) + ' kV',
+      'E = ΔV/d = ' + f(field) + ' MV/m',
+      'Compare with ' + f(strength) + ' MV/m. ' + status + '.'
+    ], { type: 'plates', dielectric: true, gap: d / .2, height: a / 5, warning: exceeds || threshold, caption: status + ' in the ideal uniform-field model. Actual operating voltage ratings depend on the capacitor and its construction.' });
+  }
+};
+
+const byId = id => document.getElementById(id);
+const lab = labs[Number(document.querySelector('[data-lab]').dataset.lab)];
+const state = {};
+const controls = new Map();
+const make = (tag, content) => {
+  const element = document.createElement(tag);
+  if (content !== undefined) element.textContent = content;
+  return element;
+};
+
+function refresh() {
+  for (const [id, { input, control, output }] of controls) {
+    input.value = state[id];
+    if (output) output.value = f(state[id]) + (control.unit ? ' ' + control.unit : '');
+    if (id === 'b' && 'mode' in state) input.disabled = state.mode === 1;
+  }
+  const { measurements, steps, diagram } = lab.compute(state);
+  byId('measurements').replaceChildren(...measurements.map(([label, value]) => {
+    const row = make('div');
+    row.className = 'metric';
+    row.append(make('dt', label), make('dd', value));
+    return row;
+  }));
+  byId('live-steps').replaceChildren(...steps.map(step => make('li', step)));
+  byId('diagram-description').textContent = diagram.caption;
+  drawDiagram(byId('diagram'), diagram);
+}
+
+for (const control of lab.controls) {
+  const { id, label, value, options } = control;
+  state[id] = value;
+  const wrapper = make('label');
+  wrapper.className = 'control';
+  const title = make('span', label);
+  const input = make(options ? 'select' : 'input');
+  input.id = 'control-' + id;
+  let output;
+  if (options) {
+    options.forEach((option, index) => {
+      const item = make('option', option);
+      item.value = index;
+      input.append(item);
+    });
+  } else {
+    input.type = 'range';
+    input.min = control.min;
+    input.max = control.max;
+    input.step = control.step;
+    output = make('output');
+    output.htmlFor.add(input.id);
+    title.append(output);
+  }
+  wrapper.append(title, input);
+  byId('controls').append(wrapper);
+  controls.set(id, { input, output, control });
+  input.addEventListener(options ? 'change' : 'input', () => {
+    state[id] = Number(input.value);
+    lab.onChange?.(id, state);
+    refresh();
+  });
+}
+
+const check = lab.predict;
+byId('prediction-text').textContent = check.question;
+check.options.forEach((option, index) => {
+  const button = make('button', option);
+  button.type = 'button';
+  button.addEventListener('click', () => {
+    byId('prediction-feedback').textContent = (index === check.correct ? 'Correct. ' : 'Try again. ') + check.why;
+  });
+  byId('choices').append(button);
+});
+
+const exercise = lab.practice;
+byId('practice-question').textContent = exercise.question;
+byId('answer-label').textContent = 'Your answer in ' + exercise.unit;
+byId('practice-steps').replaceChildren(...exercise.steps.map(step => make('li', step)));
+byId('practice-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const guess = byId('answer').valueAsNumber;
+  const correct = Math.abs(guess - exercise.value) <= Math.abs(exercise.value) * .02;
+  byId('answer-feedback').textContent = correct ? 'Correct.' : exercise.hint;
+});
+byId('answer').addEventListener('input', () => { byId('answer-feedback').textContent = ''; });
+byId('reset').addEventListener('click', () => {
+  for (const control of lab.controls) state[control.id] = control.value;
+  byId('prediction-feedback').textContent = '';
+  byId('live-solution').open = false;
+  refresh();
+});
+refresh();
