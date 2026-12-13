@@ -5,32 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf9ff">
   <title>Lab 01 — Charge, Voltage and Capacitance | Physics 102</title>
-  <link rel="stylesheet" href="chapter.css">
+  <link rel="stylesheet" href="chapter.css?v=2">
   <script defer src="diagrams.js"></script>
-  <script defer src="labs.js"></script>
+  <script defer src="labs.js?v=2"></script>
 </head>
 <body>
 <div class="wrap" data-lab="1">
 <nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 26</strong><div><a href="index.html">← All Chapter 26 labs</a> · <a href="../index.html">Course home</a></div></nav>
 <header class="hero">
   <div class="eyebrow">Interactive Laboratory 01 · Capacitance and Dielectrics</div>
-  <h1>Charge, Voltage and Capacitance</h1><p class="subtitle">Change charge on a pair of plates and read voltage from the graph.</p>
-  <div class="eq">C = Q / ΔV</div>
+  <h1>Charge, Voltage and Capacitance</h1><p class="subtitle">Change the charge on a capacitor and see how its voltage responds. Then compare capacitors at the same charge.</p>
+  <div class="eq">Q = CΔV</div>
+  <p class="note">Q is the magnitude of charge on one plate. ΔV is the potential of the positive plate minus that of the negative plate. A capacitance of 1 μF means 1 μC per volt.</p>
 </header>
 <main>
   <noscript><p>Enable JavaScript to use the interactive controls and answer checks.</p></noscript>
   <div class="layout">
-    <section class="panel"><h2 id="visual-title">Experiment diagram</h2>
+    <section class="panel"><h2 id="visual-title">Voltage versus charge</h2>
       <div class="visual"><canvas id="diagram" width="1080" height="570" role="img" aria-labelledby="visual-title diagram-description">Read the description below for the current diagram.</canvas></div>
       <p id="diagram-description" class="note"></p>
+      <div class="plate-readings" aria-label="Charges on the two plates">
+        <div><span>Positive plate</span><strong id="positive-plate">+24 μC</strong></div>
+        <div><span>Negative plate</span><strong id="negative-plate">−24 μC</strong></div>
+      </div>
     </section>
-    <section class="panel"><h2>Experiment controls</h2><div id="controls"></div><button type="button" class="secondary" id="reset">Reset experiment</button></section>
+    <section class="panel"><h2>Experiment controls</h2><div id="controls"></div>
+      <p class="note">Changing C selects a different capacitor. Changing Q moves along the line for the selected capacitor.</p>
+      <button type="button" class="secondary" id="reset">Reset experiment</button></section>
   </div>
   <section class="panel" id="prediction"><h2>Make a prediction</h2><p id="prediction-text"></p><div class="actions" id="choices"></div><p class="feedback" id="prediction-feedback" role="status"></p></section>
   <div class="layout">
     <section class="panel"><h2>Measurements</h2><dl id="measurements"></dl></section>
     <section class="panel"><h2>Calculate step by step</h2><p>Follow the calculation for the current settings.</p><details id="live-solution"><summary>Show calculation steps</summary><ol class="steps" id="live-steps"></ol></details></section>
   </div>
+  <section class="panel">
+    <h2>Try two comparisons</h2>
+    <ul class="steps">
+      <li>Keep C at 4 μF. Raise Q from 24 μC to 48 μC. How does ΔV change?</li>
+      <li>Keep Q at 24 μC. Raise C from 4 μF to 8 μF. How does ΔV change?</li>
+    </ul>
+  </section>
   <section class="panel practice"><h2>Check your understanding</h2><p id="practice-question"></p>
     <form id="practice-form"><label for="answer" id="answer-label"></label><div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button type="submit">Check answer</button></div></form>
     <p id="answer-feedback" class="feedback" role="status"></p>

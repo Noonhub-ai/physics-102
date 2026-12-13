@@ -57,14 +57,31 @@ const labs = {
     practice: practice('Problem 26-2. Two conductors carry +10.0 μC and −10.0 μC at 10.0 V. If their charges become +100 μC and −100 μC with the same geometry, find the new voltage.', 'V', 100, 'Use the magnitude on either plate to find C, then keep C fixed.', ['C = Q/ΔV', 'C = (10.0 μC)/(10.0 V) = 1.00 μF', 'ΔV = (100 μC)/(1.00 μF)', 'ΔV = 100 V']),
     compute({ c, q }) {
       const v = q / c;
-      return result([['Capacitance C', f(c) + ' μF'], ['Plate charges', q ? '+' + f(q) + ' μC and −' + f(q) + ' μC' : '0 μC on each plate'], ['Net charge of both plates', '0 μC'], ['Potential difference ΔV', f(v) + ' V']], [
-        'The charge Q is the magnitude on either plate.',
-        '1 F = 1 C/V. Using μC and μF gives volts directly.',
-        'ΔV = Q/C',
+      const positive = (q ? '+' : '') + f(q) + ' μC';
+      const negative = (q ? '−' : '') + f(q) + ' μC';
+      const graphQ = q || 4 * c;
+      const graphV = graphQ / c;
+      return result([
+        ['Capacitance C', f(c) + ' μF'],
+        ['Magnitude Q on either plate', f(q) + ' μC'],
+        ['Net charge of both plates', '0 μC'],
+        ['Potential difference ΔV', f(v) + ' V'],
+        ['Graph slope 1/C', f(1 / c) + ' V/μC']
+      ], [
+        'Start with Q = CΔV.',
+        'Rearrange to find ΔV = Q/C.',
         'ΔV = (' + f(q) + ' μC)/(' + f(c) + ' μF)',
         'ΔV = ' + f(v) + ' V',
-        'At Q = 0, ΔV = 0. Read C from the reciprocal slope of the graph.'
-      ], { type: 'graph', q, v, maxQ: 80, maxV: 80, slope: 1 / c, caption: 'Voltage versus charge for a fixed capacitance. The point marks Q = ' + f(q) + ' μC and ΔV = ' + f(v) + ' V. The two plates carry equal and opposite charge.' });
+        q === 0
+          ? 'The origin gives 0/0 if you try to recover C. Use another point on the same line at Q = ' + f(graphQ) + ' μC.'
+          : 'To find C from the graph, use the marked point and the origin. The slope is the change in voltage divided by the change in charge.',
+        'Slope = (' + f(graphV) + ' V − 0 V)/(' + f(graphQ) + ' μC − 0 μC) ≈ ' + f(1 / c) + ' V/μC',
+        'C = 1/slope = ' + f(c) + ' μF'
+      ], {
+        type: 'graph', q, v, maxQ: 80, maxV: v <= 20 ? 20 : v <= 40 ? 40 : 80, slope: 1 / c,
+        plateCharges: { positive, negative },
+        caption: 'The point shows Q = ' + f(q) + ' μC and ΔV = ' + f(v) + ' V. The slope of this graph is 1/C. The voltage axis expands when needed.'
+      });
     }
   },
   2: {
@@ -269,6 +286,12 @@ function refresh() {
   }));
   byId('live-steps').replaceChildren(...steps.map(step => make('li', step)));
   byId('diagram-description').textContent = diagram.caption;
+  if (diagram.plateCharges) {
+    const positivePlate = byId('positive-plate');
+    const negativePlate = byId('negative-plate');
+    if (positivePlate) positivePlate.textContent = diagram.plateCharges.positive;
+    if (negativePlate) negativePlate.textContent = diagram.plateCharges.negative;
+  }
   drawDiagram(byId('diagram'), diagram);
 }
 
