@@ -20,7 +20,21 @@ const circuits = [
       ['Equivalent capacitance Cₑq', series(3, 6) + series(2, 4)]
     ],
     readings: v => [[3, series(3, 6) * v], [6, series(3, 6) * v], [2, series(2, 4) * v], [4, series(2, 4) * v]],
-    steps: ['Top branch: 1/C = 1/3 + 1/6, so C = 2 μF.', 'Bottom branch: 1/C = 1/2 + 1/4, so C = 4/3 μF.', 'The two branches are in parallel. Cₑq = 2 + 4/3 = 10/3 μF.', 'Each branch sees the full terminal voltage. Multiply its equivalent C by ΔV to find the charge on each capacitor in that branch.'],
+    steps: [
+      'Combine 3 μF and 6 μF in series. C for the top branch = (3 × 6)/(3 + 6) μF = 2 μF.',
+      'Combine 2 μF and 4 μF in series. C for the bottom branch = (2 × 4)/(2 + 4) μF = 4/3 μF.',
+      'The two reduced branches connect to the same nodes. Cₑq = (2 + 4/3) μF = 10/3 μF.'
+    ],
+    stages: [
+      { title: 'Replace each series branch with one capacitor', layout: 'parallelSeries', network: [[2], [4 / 3]] }
+    ],
+    backtrack({ v }) {
+      return [
+        'Both branches have the full terminal voltage: ' + f(v) + ' V.',
+        'Top branch: Q = (2 μF)(' + f(v) + ' V) = ' + f(2 * v) + ' μC on each capacitor.',
+        'Bottom branch: Q = (4/3 μF)(' + f(v) + ' V) ≈ ' + f(4 * v / 3) + ' μC on each capacitor.'
+      ];
+    },
     description: 'Between terminals a and b, the top branch has 3 and 6 μF in series, and the bottom branch has 2 and 4 μF in series.'
   },
   {
@@ -35,7 +49,24 @@ const circuits = [
       const groupV = q / 8.5;
       return [[15, 2.5 * groupV], [3, 2.5 * groupV], [6, 6 * groupV], [20, q]];
     },
-    steps: ['The 15 and 3 μF capacitors are in series. Their equivalent is (15 × 3)/(15 + 3) = 2.5 μF.', 'The 2.5 μF group is in parallel with 6 μF. The grouping gives 8.5 μF.', 'The 8.5 and 20 μF groups are in series. Cₑq = (8.5 × 20)/(8.5 + 20) ≈ 5.965 μF.', 'The 20 μF capacitor and the whole parallel group carry the same charge. Divide by 8.5 μF to find the voltage across either parallel branch.'],
+    steps: [
+      'Combine 15 μF and 3 μF in series. Their equivalent capacitance is (15 × 3)/(15 + 3) μF = 2.5 μF.',
+      'Combine 2.5 μF and 6 μF in parallel. C for that group = 2.5 μF + 6 μF = 8.5 μF.',
+      'Combine 8.5 μF and 20 μF in series. Cₑq = (8.5 × 20)/(8.5 + 20) μF ≈ 5.965 μF.'
+    ],
+    stages: [
+      { title: 'Replace the 15 μF and 3 μF series pair', layout: 'parallelThenSeries', network: [[2.5], [6], [20]] },
+      { title: 'Replace the 2.5 μF and 6 μF parallel group', layout: 'series', network: [[8.5, 20]] }
+    ],
+    backtrack({ q }) {
+      const groupV = q / 8.5;
+      return [
+        'The 20 μF capacitor and the 8.5 μF parallel group share the terminal charge magnitude.',
+        'Voltage across either parallel branch = (' + f(q) + ' μC)/(8.5 μF) ≈ ' + f(groupV) + ' V.',
+        'Charge on the 15 μF and 3 μF capacitors = (2.5 μF)(' + f(groupV) + ' V) ≈ ' + f(2.5 * groupV) + ' μC each.',
+        'Charge on the 6 μF capacitor = (6 μF)(' + f(groupV) + ' V) ≈ ' + f(6 * groupV) + ' μC.'
+      ];
+    },
     description: 'The 15 and 3 μF series branch is in parallel with 6 μF. That group is in series with 20 μF.'
   },
   {
@@ -45,7 +76,22 @@ const circuits = [
       const q = this.reduce().at(-1)[1] * v;
       return [[8, q], [6, 6 * q / 8], [2, 2 * q / 8], [8, q]];
     },
-    steps: ['The 6 and 2 μF capacitors are in parallel. Their equivalent is 6 + 2 = 8 μF.', 'The reduced network contains three 8 μF elements in series. 1/Cₑq = 3/8 (μF)⁻¹.', 'Cₑq = 8/3 μF. All three elements carry the same charge and have the same voltage.', 'Use the voltage across the parallel group to find Q on the 6 and 2 μF capacitors separately.'],
+    steps: [
+      'Combine 6 μF and 2 μF in parallel. C for the middle group = 6 μF + 2 μF = 8 μF.',
+      'The reduced circuit has three 8 μF elements in series. 1/Cₑq = 1/(8 μF) + 1/(8 μF) + 1/(8 μF).',
+      'Invert to find Cₑq = 8/3 μF.'
+    ],
+    stages: [
+      { title: 'Replace the middle parallel pair', layout: 'series', network: [[8, 8, 8]] }
+    ],
+    backtrack({ v, q }) {
+      return [
+        'The three 8 μF series elements each drop ' + f(v) + ' V / 3 ≈ ' + f(v / 3) + ' V.',
+        'The 6 μF and 2 μF capacitors each have the full voltage of the middle group.',
+        'Charge on the 6 μF capacitor = (6 μF)(' + f(v / 3) + ' V) ≈ ' + f(6 * q / 8) + ' μC.',
+        'Charge on the 2 μF capacitor = (2 μF)(' + f(v / 3) + ' V) ≈ ' + f(2 * q / 8) + ' μC.'
+      ];
+    },
     description: 'From a to b, an 8 μF capacitor is followed by a parallel pair of 6 and 2 μF, then a second 8 μF capacitor.'
   }
 ];
@@ -329,22 +375,31 @@ labs[7] = {
     if (id === 'circuit') state.v = circuits[state.circuit].voltage;
   },
   predict: prediction('In Problem 26-26, the 6 μF and 2 μF capacitors connect to the same two nodes. What do they share?', ['The same charge', 'The same voltage', 'The same stored energy'], 1, 'The two share the same voltage because they are in parallel.'),
-  practice: practice('Problem 26-26. At 9.0 V across the entire network, find the plate charge magnitude on the 6 μF capacitor.', 'μC', 18, 'First combine 6 μF and 2 μF in parallel. Then find the voltage across that group.', ['C for the parallel group = 6 μF + 2 μF = 8 μF', 'Cₑq = 8/3 μF for the three equal series elements.', 'Each series element drops 9.0 V/3 = 3.0 V.', 'Q on the 6 μF capacitor = (6 μF)(3.0 V) = 18 μC']),
+  practice: practice('Problem 26-26. Two 8 μF capacitors are in series with a middle group of 6 μF and 2 μF in parallel. At 9.0 V across the whole circuit, find the plate charge magnitude on the 6 μF capacitor.', 'μC', 18, 'First combine 6 μF and 2 μF in parallel. Then find the voltage across that group.', ['C for the parallel group = 6 μF + 2 μF = 8 μF', 'Cₑq = 8/3 μF for the three equal series elements.', 'Each series element drops 9.0 V/3 = 3.0 V.', 'Q on the 6 μF capacitor = (6 μF)(3.0 V) = 18 μC']),
   compute({ circuit, v }) {
     const selected = circuits[circuit];
     const reductions = selected.reduce();
     const equivalent = reductions.at(-1)[1];
+    const terminalCharge = equivalent * v;
     const readings = selected.readings(v);
     const labels = readings.map(([cap, q], i) => {
       const duplicate = readings.filter(([other]) => other === cap).length > 1;
       const label = f(cap) + ' μF' + (duplicate ? (i === 0 ? ' (left)' : ' (right)') : '');
       return [label, f(q) + ' μC · ' + f(q / cap) + ' V'];
     });
-    return result([...reductions.map(([label, value]) => [label, f(value) + ' μF']), ['Charge at the positive terminal', f(equivalent * v) + ' μC'], ...labels], [
+    return result([...reductions.map(([label, value]) => [label, f(value) + ' μF']), ['Charge at the positive terminal', f(terminalCharge) + ' μC'], ...labels], [
       ...selected.steps,
-      'Terminal charge: Q = CₑqΔV ≈ ' + f(equivalent * v) + ' μC.',
-      ...readings.map(([cap, q], i) => labels[i][0] + ': Q ≈ ' + f(q) + ' μC. ΔV = Q/C ≈ ' + f(q / cap) + ' V.')
-    ], { type: 'circuit', network: selected.network, layout: selected.layout, voltage: v, caption: selected.description + ' The readings list charge magnitude and voltage for each component.' });
+      'Terminal charge: Q = CₑqΔV ≈ (' + f(equivalent) + ' μF)(' + f(v) + ' V) ≈ ' + f(terminalCharge) + ' μC.',
+      ...selected.backtrack({ v, q: terminalCharge }),
+      ...readings.map(([cap, q], i) => labels[i][0] + ': ΔV = Q/C ≈ (' + f(q) + ' μC)/(' + f(cap) + ' μF) ≈ ' + f(q / cap) + ' V.')
+    ], {
+      type: 'circuit', network: selected.network, layout: selected.layout, voltage: v,
+      caption: selected.description + ' The readings list charge magnitude and voltage for each component.',
+      reductions: [
+        ...selected.stages,
+        { title: 'Replace the entire network with its equivalent capacitance', layout: 'series', network: [[equivalent]] }
+      ]
+    });
   }
 };
 
@@ -443,6 +498,25 @@ function refresh() {
     if (negativePlate) negativePlate.textContent = diagram.plateCharges.negative;
   }
   drawDiagram(byId('diagram'), diagram);
+  const reducedDiagrams = byId('reduced-diagrams');
+  if (reducedDiagrams && diagram.reductions) {
+    reducedDiagrams.replaceChildren(...diagram.reductions.map(({ title, layout, network }, index) => {
+      const section = make('section');
+      const heading = make('h3', (index + 1) + '. ' + title);
+      const frame = make('div');
+      frame.className = 'visual';
+      const canvas = make('canvas');
+      canvas.width = 1080;
+      canvas.height = 570;
+      canvas.setAttribute('role', 'img');
+      const values = network.map(row => row.map(f).join(' and ') + ' μF').join(', ');
+      canvas.setAttribute('aria-label', title + '. Capacitances shown: ' + values + '.');
+      frame.append(canvas);
+      section.append(heading, frame);
+      drawDiagram(canvas, { type: 'circuit', layout, network, voltage: diagram.voltage });
+      return section;
+    }));
+  }
 }
 
 for (const control of lab.controls) {
