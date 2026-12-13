@@ -404,22 +404,61 @@ labs[7] = {
 };
 
 labs[8] = {
-  controls: [range('c', 'Capacitance C', 'μF', 1, 10, .5, 3), range('v', 'Potential difference ΔV', 'V', 1, 24, 1, 12), range('d', 'Gap for the energy density calculation', 'mm', .5, 5, .5, 2)],
+  controls: [
+    range('c', 'Capacitance C', 'μF', 1, 10, .5, 3),
+    range('v', 'Potential difference ΔV', 'V', 1, 24, 1, 12),
+    { ...range('d', 'Vacuum gap d', 'mm', .5, 5, .5, 2), target: 'density-controls' }
+  ],
   predict: prediction('At fixed capacitance, what happens to U if the voltage is halved?', ['It stays the same', 'It is halved', 'It becomes one quarter'], 2, 'U is proportional to (ΔV)². Halving ΔV multiplies U by (½)² = ¼.'),
-  practice: practice('Problem 26-32. Find the energy stored in a 3.00 μF capacitor connected to a 6.00 V battery.', 'μJ', 54, 'Use ½C(ΔV)² and square the voltage before multiplying.', ['U = ½C(ΔV)²', 'U = ½(3.00 μF)(6.00 V)²', 'U = 54.0 μJ', 'At 12.0 V, the energy would be 216 μJ.']),
+  practice: practice(
+    'Problem 26-32. Find the energy stored in a 3.00 μF capacitor connected to a 6.00 V battery.',
+    'μJ', 54, 'Use ½C(ΔV)² and square the voltage before multiplying.',
+    [
+      'U = ½C(ΔV)²',
+      'U = ½(3.00 μF)(6.00 V)²',
+      'U = ½(3.00 μF)(36.0 V²)',
+      'U = 54.0 μJ',
+      'At 12.0 V the energy would be 216 μJ, four times as large.'
+    ]
+  ),
   compute({ c, v, d }) {
     const q = c * v;
     const u = .5 * c * v ** 2;
     const e = v / (d * 1e-3);
-    const density = .5 * epsilon0 * e ** 2;
-    return result([['Plate charge magnitude Q', f(q) + ' μC'], ['Stored energy U', f(u) + ' μJ'], ['Field in the separate vacuum-gap example', f(e / 1000) + ' kV/m'], ['Vacuum energy density u', f(density * 1e6) + ' μJ/m³']], [
-      'At intermediate charge q, the capacitor voltage is q/C.',
-      'Integrate (q/C)dq from 0 to Q. The triangle gives U = ½QΔV.',
-      'Q = CΔV = (' + f(c) + ' μF)(' + f(v) + ' V) = ' + f(q) + ' μC',
-      'U = ½(' + f(c) + ' μF)(' + f(v) + ' V)² = ' + f(u) + ' μJ',
-      'For a separate ideal vacuum gap, E = ΔV/d = ' + f(e / 1000) + ' kV/m.',
-      'u = ½ε₀E² ≈ ' + f(density * 1e6) + ' μJ/m³'
-    ], { type: 'graph', q, v, maxQ: 250, maxV: 25, slope: 1 / c, area: true, caption: 'The shaded area under the voltage–charge curve up to the marked point is the stored energy. The gap control belongs to the separate energy-density example below.' });
+    const density = .5 * epsilon0 * e ** 2 * 1e6;
+    return result([
+      ['Plate charge magnitude Q', f(q) + ' μC'],
+      ['Stored energy U', f(u) + ' μJ']
+    ], [
+      'At intermediate charge q, the voltage is q/C. It rises from zero to the final ΔV.',
+      'The shaded region is a triangle with base Q and height ΔV.',
+      'Q = CΔV',
+      'Q = (' + f(c) + ' μF)(' + f(v) + ' V) = ' + f(q) + ' μC',
+      'U = ½QΔV',
+      'U = ½(' + f(q) + ' μC)(' + f(v) + ' V) = ' + f(u) + ' μJ',
+      'Since Q = CΔV, the same result follows from ½C(ΔV)². Here, 1 μC·V = 1 μJ.'
+    ], {
+      type: 'graph', q, v, maxQ: Math.ceil(c * 25 / 20) * 20, maxV: 24, slope: 1 / c, area: true, energy: u,
+      caption: 'The triangle has base Q = ' + f(q) + ' μC and height ΔV = ' + f(v) + ' V. Its area is ' + f(u) + ' μJ. The charge axis rescales when capacitance changes.',
+      density: {
+        measurements: [
+          ['Electric field E', f(e / 1000) + ' kV/m'],
+          ['Energy density u', f(density) + ' μJ/m³']
+        ],
+        steps: [
+          'd = ' + f(d) + ' mm = ' + f(d) + ' × 10⁻³ m',
+          'E = ΔV/d',
+          'E = (' + f(v) + ' V)/(' + f(d) + ' × 10⁻³ m) ≈ ' + f(e) + ' V/m',
+          'For an ideal vacuum gap, substitute C = ε₀A/d and ΔV = Ed into U = ½C(ΔV)².',
+          'U = ½ε₀E²(Ad), where Ad is the volume of the field region.',
+          'u = U/(Ad) = ½ε₀E²',
+          'u ≈ ½(8.854 × 10⁻¹² F/m)(' + f(e) + ' V/m)²',
+          'u ≈ ' + f(density) + ' μJ/m³'
+        ],
+        drawing: { type: 'plates', gap: d / 5, height: .55, plateVoltage: v, separation: d, vacuum: true },
+        caption: 'The potential difference is ' + f(v) + ' V across a ' + f(d) + ' mm vacuum gap. The arrows show the field direction from the positive plate to the negative plate.'
+      }
+    });
   }
 };
 
@@ -483,12 +522,15 @@ function refresh() {
     if (id === 'b' && 'mode' in state) input.disabled = state.mode === 1;
   }
   const { measurements, steps, diagram } = lab.compute(state);
-  byId('measurements').replaceChildren(...measurements.map(([label, value]) => {
-    const row = make('div');
-    row.className = 'metric';
-    row.append(make('dt', label), make('dd', value));
-    return row;
-  }));
+  const renderReadings = (id, readings) => {
+    byId(id).replaceChildren(...readings.map(([label, value]) => {
+      const row = make('div');
+      row.className = 'metric';
+      row.append(make('dt', label), make('dd', value));
+      return row;
+    }));
+  };
+  renderReadings('measurements', measurements);
   byId('live-steps').replaceChildren(...steps.map(step => make('li', step)));
   byId('diagram-description').textContent = diagram.caption;
   if (diagram.plateCharges) {
@@ -498,6 +540,14 @@ function refresh() {
     if (negativePlate) negativePlate.textContent = diagram.plateCharges.negative;
   }
   drawDiagram(byId('diagram'), diagram);
+  const densityDiagram = byId('density-diagram');
+  if (densityDiagram && diagram.density) {
+    const { measurements, steps, drawing, caption } = diagram.density;
+    renderReadings('density-measurements', measurements);
+    byId('density-steps').replaceChildren(...steps.map(step => make('li', step)));
+    byId('density-description').textContent = caption;
+    drawDiagram(densityDiagram, drawing);
+  }
   const reducedDiagrams = byId('reduced-diagrams');
   if (reducedDiagrams && diagram.reductions) {
     reducedDiagrams.replaceChildren(...diagram.reductions.map(({ title, layout, network }, index) => {
@@ -544,7 +594,7 @@ for (const control of lab.controls) {
     title.append(output);
   }
   wrapper.append(title, input);
-  byId('controls').append(wrapper);
+  (byId(control.target || 'controls') || byId('controls')).append(wrapper);
   controls.set(id, { input, output, control });
   input.addEventListener(options ? 'change' : 'input', () => {
     state[id] = Number(input.value);
@@ -579,6 +629,7 @@ byId('reset').addEventListener('click', () => {
   for (const control of lab.controls) state[control.id] = control.value;
   byId('prediction-feedback').textContent = '';
   byId('live-solution').open = false;
+  if (byId('density-solution')) byId('density-solution').open = false;
   refresh();
 });
 refresh();

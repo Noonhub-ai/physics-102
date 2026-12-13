@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#faf9ff">
   <title>Lab 08 — Stored Energy and Energy Density | Physics 102</title>
   <link rel="stylesheet" href="chapter.css">
-  <script defer src="diagrams.js"></script>
-  <script defer src="labs.js"></script>
+  <script defer src="diagrams.js?v=7"></script>
+  <script defer src="labs.js?v=9"></script>
 </head>
 <body>
 <div class="wrap" data-lab="8">
@@ -20,17 +20,38 @@
 <main>
   <noscript><p>Enable JavaScript to use the interactive controls and answer checks.</p></noscript>
   <div class="layout">
-    <section class="panel"><h2 id="visual-title">Experiment diagram</h2>
+    <section class="panel"><h2 id="visual-title">Stored energy on the voltage–charge graph</h2>
       <div class="visual"><canvas id="diagram" width="1080" height="570" role="img" aria-labelledby="visual-title diagram-description">Read the description below for the current diagram.</canvas></div>
       <p id="diagram-description" class="note"></p>
     </section>
-    <section class="panel"><h2>Experiment controls</h2><div id="controls"></div><button type="button" class="secondary" id="reset">Reset experiment</button></section>
+    <section class="panel"><h2>Capacitor controls</h2><div id="controls"></div><button type="button" class="secondary" id="reset">Reset experiment</button></section>
   </div>
   <section class="panel" id="prediction"><h2>Make a prediction</h2><p id="prediction-text"></p><div class="actions" id="choices"></div><p class="feedback" id="prediction-feedback" role="status"></p></section>
   <div class="layout">
-    <section class="panel"><h2>Measurements</h2><dl id="measurements"></dl></section>
+    <section class="panel"><h2>Charge and stored energy</h2><dl id="measurements"></dl></section>
     <section class="panel"><h2>Calculate step by step</h2><p>Follow the calculation for the current settings.</p><details id="live-solution"><summary>Show calculation steps</summary><ol class="steps" id="live-steps"></ol></details></section>
   </div>
+  <div class="layout">
+    <section class="panel">
+      <h2>Energy density in a vacuum gap</h2>
+      <p>This separate parallel-plate example uses the voltage selected above. Its gap slider changes the field and energy density here.</p>
+      <div class="visual"><canvas id="density-diagram" width="1080" height="570" role="img" aria-describedby="density-description" aria-label="Electric field in the vacuum gap"></canvas></div>
+      <p id="density-description" class="note"></p>
+    </section>
+    <section class="panel">
+      <h2>Vacuum gap measurements</h2>
+      <div id="density-controls"></div>
+      <dl id="density-measurements"></dl>
+      <details id="density-solution"><summary>Show energy density calculations</summary><ol class="steps" id="density-steps"></ol></details>
+    </section>
+  </div>
+  <section class="panel">
+    <h2>Try two comparisons</h2>
+    <ul class="steps">
+      <li>Keep C at 3 μF and change the voltage from 12 V to 6 V. Compare the two shaded areas and stored energies.</li>
+      <li>Reset, then double the vacuum gap from 2 mm to 4 mm. Compare the electric field and energy density at the same voltage.</li>
+    </ul>
+  </section>
   <section class="panel practice"><h2>Check your understanding</h2><p id="practice-question"></p>
     <form id="practice-form"><label for="answer" id="answer-label"></label><div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button type="submit">Check answer</button></div></form>
     <p id="answer-feedback" class="feedback" role="status"></p>

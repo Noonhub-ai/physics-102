@@ -53,7 +53,7 @@ function drawDiagram(canvas, diagram) {
       [x2 - 9 * Math.cos(angle + .45), y2 - 9 * Math.sin(angle + .45)]], color, 2);
   }
 
-  function graph({ q, v, maxQ, maxV, slope, area }) {
+  function graph({ q, v, maxQ, maxV, slope, area, energy }) {
     const x = value => 80 + 410 * value / maxQ;
     const y = value => 225 - 180 * value / maxV;
     for (let i = 0; i <= 4; i++) {
@@ -84,10 +84,10 @@ function drawDiagram(canvas, diagram) {
     dot(x(q), y(v), 6.5, purple, '#fff');
     label('ΔV (V)', 80, 22);
     label('Charge q (μC)', 285, 267);
-    if (area) label('Shaded area = stored energy', 486, 22, purple, 16, 'right');
+    if (area) label(energy === undefined ? 'Shaded area = stored energy' : 'Shaded area = ' + f(energy) + ' μJ', 486, 22, purple, 17, 'right');
   }
 
-  function plates({ gap, height, dielectric, warning, plateVoltage, separation }) {
+  function plates({ gap, height, dielectric, warning, plateVoltage, separation, vacuum }) {
     const distance = 105 + gap * 245;
     const left = 270 - distance / 2;
     const right = 270 + distance / 2;
@@ -110,7 +110,7 @@ function drawDiagram(canvas, diagram) {
       const inset = dielectric ? 30 : 17;
       arrow(left + inset, y, right - inset, y, arrowColor);
     }
-    label(dielectric ? 'Dielectric' : 'Air gap', 270, top - 18, purple);
+    label(dielectric ? 'Dielectric' : vacuum ? 'Vacuum gap' : 'Air gap', 270, top - 18, purple);
     if (plateVoltage !== undefined) {
       label('+' + f(plateVoltage) + ' V', left, top - 18, plusColor);
       label('0 V', right, top - 18, minusColor);
