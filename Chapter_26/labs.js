@@ -247,15 +247,29 @@ function twoCapacitorLab(inSeries) {
       : prediction('If C₁ is smaller than C₂, which capacitor stores the larger plate charge magnitude?', ['C₁', 'C₂', 'Both are equal'], 1, 'Both share the same voltage. The larger C gives the larger Q = CΔV.'),
     practice: inSeries
       ? practice('A 3.0 μF capacitor and a 6.0 μF capacitor are in series across 12.0 V. Find the voltage across the 3.0 μF capacitor.', 'V', 8, 'Find the equivalent capacitance and the common charge first.', ['Cₑq = (3.0 × 6.0)/(3.0 + 6.0) = 2.0 μF', 'Q = CₑqΔV = (2.0 μF)(12.0 V) = 24 μC', 'ΔV₁ = (24 μC)/(3.0 μF) = 8.0 V'])
-      : practice('A 3.0 μF capacitor and a 6.0 μF capacitor are in parallel across 12.0 V. Find the charge delivered by the battery to the positive terminal.', 'μC', 108, 'Add the two capacitances, then use the terminal voltage.', ['Cₑq = 3.0 μF + 6.0 μF = 9.0 μF', 'Q₁ = (3.0 μF)(12.0 V) = 36 μC', 'Q₂ = (6.0 μF)(12.0 V) = 72 μC', 'Q = Q₁ + Q₂ = 108 μC']),
+      : practice(
+        'A 3.0 μF capacitor and a 6.0 μF capacitor are connected in parallel across 12.0 V. Find the total charge on their positive plates.',
+        'μC', 108, 'Each capacitor has 12.0 V across it. Find each charge, then add the two charges.',
+        [
+          'ΔV₁ = ΔV₂ = 12.0 V',
+          'Q₁ = C₁ΔV₁',
+          'Q₁ = (3.0 μF)(12.0 V) = 36 μC',
+          'Q₂ = C₂ΔV₂',
+          'Q₂ = (6.0 μF)(12.0 V) = 72 μC',
+          'Qₜₒₜ = Q₁ + Q₂',
+          'Qₜₒₜ = 36 μC + 72 μC = 108 μC',
+          'Check: Cₑq = 3.0 μF + 6.0 μF = 9.0 μF.',
+          'CₑqΔV = (9.0 μF)(12.0 V) = 108 μC'
+        ]
+      ),
     compute({ c1, c2, v }) {
       const c = inSeries ? series(c1, c2) : c1 + c2;
       const q = c * v;
       const q1 = inSeries ? q : c1 * v;
       const q2 = inSeries ? q : c2 * v;
-      const v1 = q1 / c1;
-      const v2 = q2 / c2;
-      return result([['Equivalent capacitance Cₑq', f(c) + ' μF'], ['Charge delivered at positive terminal', f(q) + ' μC'], ['Plate charge magnitude on C₁', f(q1) + ' μC'], ['Plate charge magnitude on C₂', f(q2) + ' μC'], ['Voltage across C₁', f(v1) + ' V'], ['Voltage across C₂', f(v2) + ' V']], inSeries ? [
+      const v1 = inSeries ? q1 / c1 : v;
+      const v2 = inSeries ? q2 / c2 : v;
+      return result([['Equivalent capacitance Cₑq', f(c) + ' μF'], [inSeries ? 'Charge delivered at positive terminal' : 'Total charge on the positive plates', f(q) + ' μC'], ['Plate charge magnitude on C₁', f(q1) + ' μC'], ['Plate charge magnitude on C₂', f(q2) + ' μC'], ['Voltage across C₁', f(v1) + ' V'], ['Voltage across C₂', f(v2) + ' V']], inSeries ? [
         '1/Cₑq = 1/C₁ + 1/C₂',
         'Cₑq = (' + f(c1) + ' × ' + f(c2) + ')/(' + f(c1) + ' + ' + f(c2) + ') ≈ ' + f(c) + ' μF',
         'Q₁ = Q₂ = CₑqΔV ≈ ' + f(q) + ' μC',
@@ -266,10 +280,23 @@ function twoCapacitorLab(inSeries) {
         'Cₑq = C₁ + C₂',
         'Cₑq = ' + f(c1) + ' μF + ' + f(c2) + ' μF = ' + f(c) + ' μF',
         'ΔV₁ = ΔV₂ = ' + f(v) + ' V',
-        'Q₁ = C₁ΔV = ' + f(q1) + ' μC',
-        'Q₂ = C₂ΔV = ' + f(q2) + ' μC',
-        'Q₁ + Q₂ = ' + f(q) + ' μC'
-      ], { type: 'circuit', network: inSeries ? [[c1, c2]] : [[c1], [c2]], layout: inSeries ? 'series' : 'parallelSeries', voltage: v, caption: inSeries ? 'C₁ is on the left and C₂ is on the right. The capacitors share a single path between terminals a and b.' : 'C₁ is on the upper branch and C₂ is on the lower branch. Both connect to the same pair of nodes, a and b.' });
+        'Q₁ = C₁ΔV₁',
+        'Q₁ = (' + f(c1) + ' μF)(' + f(v) + ' V) = ' + f(q1) + ' μC',
+        'Q₂ = C₂ΔV₂',
+        'Q₂ = (' + f(c2) + ' μF)(' + f(v) + ' V) = ' + f(q2) + ' μC',
+        'Qₜₒₜ = Q₁ + Q₂',
+        'Qₜₒₜ = ' + f(q1) + ' μC + ' + f(q2) + ' μC = ' + f(q) + ' μC',
+        'Check: CₑqΔV = (' + f(c) + ' μF)(' + f(v) + ' V) = ' + f(q) + ' μC'
+      ], {
+        type: 'circuit',
+        network: inSeries ? [[c1, c2]] : [[c1], [c2]],
+        layout: inSeries ? 'series' : 'parallelSeries',
+        voltage: v,
+        parallelCharges: inSeries ? undefined : [q1, q2],
+        caption: inSeries
+          ? 'C₁ is on the left and C₂ is on the right. The capacitors share a single path between terminals a and b.'
+          : 'The two branches connect to the same nodes. With b as the 0 V reference, both branches have ' + f(v) + ' V across them. Q₁ and Q₂ are the positive plate charges.'
+      });
     }
   };
 }

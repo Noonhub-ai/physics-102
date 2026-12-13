@@ -6,21 +6,21 @@
   <meta name="theme-color" content="#faf9ff">
   <title>Lab 05 — Capacitors in Parallel | Physics 102</title>
   <link rel="stylesheet" href="chapter.css">
-  <script defer src="diagrams.js"></script>
-  <script defer src="labs.js"></script>
+  <script defer src="diagrams.js?v=5"></script>
+  <script defer src="labs.js?v=6"></script>
 </head>
 <body>
 <div class="wrap" data-lab="5">
 <nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 26</strong><div><a href="index.html">← All Chapter 26 labs</a> · <a href="../index.html">Course home</a></div></nav>
 <header class="hero">
   <div class="eyebrow">Interactive Laboratory 05 · Capacitance and Dielectrics</div>
-  <h1>Capacitors in Parallel</h1><p class="subtitle">Compare the common voltage and the individual charges of two capacitors.</p>
-  <div class="eq">Cₑq = C₁ + C₂</div>
+  <h1>Capacitors in Parallel</h1><p class="subtitle">Both capacitors connect to the same two nodes, so they share the battery voltage. Change either capacitor to see how its charge changes.</p>
+  <div class="actions"><div class="eq">ΔV₁ = ΔV₂ = ΔV</div><div class="eq">Cₑq = C₁ + C₂</div></div>
 </header>
 <main>
   <noscript><p>Enable JavaScript to use the interactive controls and answer checks.</p></noscript>
   <div class="layout">
-    <section class="panel"><h2 id="visual-title">Experiment diagram</h2>
+    <section class="panel"><h2 id="visual-title">Two branches, two shared nodes</h2>
       <div class="visual"><canvas id="diagram" width="1080" height="570" role="img" aria-labelledby="visual-title diagram-description">Read the description below for the current diagram.</canvas></div>
       <p id="diagram-description" class="note"></p>
     </section>
@@ -31,6 +31,13 @@
     <section class="panel"><h2>Measurements</h2><dl id="measurements"></dl></section>
     <section class="panel"><h2>Calculate step by step</h2><p>Follow the calculation for the current settings.</p><details id="live-solution"><summary>Show calculation steps</summary><ol class="steps" id="live-steps"></ol></details></section>
   </div>
+  <section class="panel">
+    <h2>Change one setting at a time</h2>
+    <ul class="steps">
+      <li>At 12 V, increase C₁ from 3 μF to 6 μF. Which branch charge changes? What happens to the total charge?</li>
+      <li>Reset, then increase the battery voltage from 12 V to 24 V. What happens to each branch charge and to the equivalent capacitance?</li>
+    </ul>
+  </section>
   <section class="panel practice"><h2>Check your understanding</h2><p id="practice-question"></p>
     <form id="practice-form"><label for="answer" id="answer-label"></label><div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button type="submit">Check answer</button></div></form>
     <p id="answer-feedback" class="feedback" role="status"></p>
