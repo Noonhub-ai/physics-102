@@ -132,17 +132,51 @@ const labs = {
   3: {
     controls: [range('l', 'Cable length L', 'm', 10, 100, 1, 50), range('a', 'Inner conductor diameter 2a', 'mm', 1, 4, .01, 2.58), range('b', 'Outer conductor inner diameter 2b', 'mm', 5, 12, .01, 7.27), range('q', 'Charge magnitude Q', 'μC', 1, 15, .1, 8.1)],
     predict: prediction('With the same inner diameter and length, what happens to C if the outer conductor moves farther from the center?', ['It increases', 'It decreases', 'It stays the same'], 1, 'A larger b makes ln(b/a) larger, so C decreases.'),
-    practice: practice('Problem 26-5. An air-filled coaxial cable is 50.0 m long. Its conductor diameters at the gap are 2.58 mm and 7.27 mm. Find C.', 'nF', 2 * Math.PI * epsilon0 * 50 / Math.log(7.27 / 2.58) * 1e9, 'The diameter ratio equals the radius ratio. Use a natural logarithm.', ['b/a = 7.27/2.58 ≈ 2.818', 'C = 2πε₀L / ln(b/a)', 'C = 2πε₀(50.0 m)/ln(7.27/2.58)', 'C ≈ 2.69 nF']),
-    compute({ l, a, b, q }) {
+    practice: practice(
+      'Problem 26-5. A 50.0 m air-filled cable has conductor diameters of 2.58 mm and 7.27 mm at the gap. The inner conductor carries +8.10 μC and the outer conductor carries −8.10 μC. Find the voltage across the gap.',
+      'kV', 8.10 / (2 * Math.PI * epsilon0 * 50 / Math.log(7.27 / 2.58) * 1e9),
+      'Find the capacitance using the diameter ratio. Then use ΔV = Q/C.',
+      [
+        'a = 2.58 mm/2 = 1.29 mm',
+        'b = 7.27 mm/2 = 3.635 mm',
+        'b/a = 7.27/2.58 ≈ 2.818',
+        'C = 2πε₀L / ln(b/a)',
+        'C ≈ 2π(8.854 × 10⁻¹² F/m)(50.0 m) / ln(7.27/2.58)',
+        'C ≈ 2.69 nF',
+        'ΔV = Q/C',
+        'ΔV ≈ (8.10 μC)/(2.685 nF)',
+        'ΔV ≈ 3.02 kV'
+      ]
+    ),
+    compute({ l, a: innerDiameter, b: outerDiameter, q }) {
+      const a = innerDiameter / 2;
+      const b = outerDiameter / 2;
       const ratio = b / a;
-      const c = 2 * Math.PI * epsilon0 * l / Math.log(ratio) * 1e9;
-      return result([['Radius ratio b/a', f(ratio)], ['Capacitance C', f(c) + ' nF'], ['Potential difference ΔV', f(q / c) + ' kV']], [
-        'λ = Q/L and E(r) = 2kₑλ/r between the conductors.',
-        'Integrate E(r) from a to b to get ΔV = 2kₑλ ln(b/a).',
-        'b/a = (2b)/(2a) = ' + f(b) + '/' + f(a) + ' ≈ ' + f(ratio),
-        'C = Q/ΔV = 2πε₀L/ln(b/a) ≈ ' + f(c) + ' nF',
-        'ΔV = Q/C ≈ ' + f(q / c) + ' kV'
-      ], { type: 'rings', ratio: a / b, inner: 'a = ' + f(a / 2) + ' mm', outer: 'b = ' + f(b / 2) + ' mm', caption: 'Cross-section of a long coaxial cable. The inner conductor has radius a. The inner surface of the outer conductor has radius b. Fringing at the ends is neglected.' });
+      const logarithm = Math.log(ratio);
+      const c = 2 * Math.PI * epsilon0 * l / logarithm * 1e9;
+      const v = q / c;
+      return result([
+        ['Inner conductor radius a', f(a) + ' mm'],
+        ['Outer conductor inner radius b', f(b) + ' mm'],
+        ['Radius ratio b/a', f(ratio)],
+        ['Capacitance C', f(c) + ' nF'],
+        ['Potential difference ΔV', f(v) + ' kV']
+      ], [
+        'a = ' + f(innerDiameter) + ' mm / 2 = ' + f(a) + ' mm',
+        'b = ' + f(outerDiameter) + ' mm / 2 = ' + f(b) + ' mm',
+        'b/a = (2b)/(2a) = ' + f(outerDiameter) + '/' + f(innerDiameter) + ' ≈ ' + f(ratio),
+        'ln(b/a) ≈ ' + f(logarithm),
+        'C = 2πε₀L / ln(b/a)',
+        'C ≈ 2π(8.854 × 10⁻¹² F/m)(' + f(l) + ' m) / ln(' + f(outerDiameter) + '/' + f(innerDiameter) + ')',
+        'C ≈ ' + f(c) + ' × 10⁻⁹ F = ' + f(c) + ' nF',
+        'ΔV = Q/C',
+        'ΔV ≈ (' + f(q) + ' μC)/(' + f(c) + ' nF)',
+        'ΔV ≈ ' + f(v) + ' kV'
+      ], {
+        type: 'rings', coaxial: true, ratio: a / b,
+        inner: 'a = ' + f(a) + ' mm', outer: 'b = ' + f(b) + ' mm',
+        caption: 'The arrows point out from the positive core to the negative conducting shell. In the air gap, the radial field weakens as distance from the axis increases. The drawing shows field direction and treats the cable as long enough to neglect end effects.'
+      });
     }
   },
   4: {

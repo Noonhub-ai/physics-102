@@ -122,12 +122,17 @@ function drawDiagram(canvas, diagram) {
     label(separation === undefined ? 'gap d' : 'd = ' + f(separation) + ' mm', 270, y + 16, ink, 17);
   }
 
-  function rings({ ratio, isolated, inner, outer }) {
+  function rings({ ratio, isolated, inner, outer, coaxial }) {
     const x = 206;
     const y = 145;
     const boundary = 104;
-    const r = isolated ? 40 : Math.max(12, boundary * ratio);
-    if (!isolated) dot(x, y, boundary, '#e6eff9', minusColor);
+    const r = isolated ? 40 : coaxial ? boundary * ratio : Math.max(12, boundary * ratio);
+    if (coaxial) {
+      dot(x, y, boundary + 11, '#b8cee7', minusColor);
+      dot(x, y, boundary, '#eef7fa', minusColor);
+    } else if (!isolated) {
+      dot(x, y, boundary, '#e6eff9', minusColor);
+    }
     dot(x, y, r, '#fbe5dc', plusColor);
     for (let i = 0; i < 8; i++) {
       const angle = (i + .5) * Math.PI / 4;
@@ -135,6 +140,21 @@ function drawDiagram(canvas, diagram) {
       const dy = Math.sin(angle);
       const end = isolated ? 114 : boundary - 5;
       arrow(x + (r + 4) * dx, y + (r + 4) * dy, x + end * dx, y + end * dy);
+    }
+    if (coaxial) {
+      path([[x - r, y], [x, y]], plusColor);
+      path([[x, y], [x + boundary, y]], minusColor);
+      dot(x - r, y, 2.5, plusColor);
+      dot(x + boundary, y, 3, minusColor);
+      dot(x, y, 3, ink);
+      label('a', x - r / 2 - 4, y - 13, plusColor, 17);
+      label('b', x + boundary / 2, y + 14, minusColor, 17);
+      label('Inner conductor (+)', 350, 83, plusColor, 16, 'left');
+      label('Outer shell (−)', 350, 153, minusColor, 16, 'left');
+      label(inner, 350, 110, plusColor, 18, 'left');
+      label(outer, 350, 180, minusColor, 18, 'left');
+      label('Radial field in air', 350, 220, teal, 14, 'left');
+      return;
     }
     label('+', x, y, plusColor, 24);
     label(inner, 350, 110, plusColor, 18, 'left');
