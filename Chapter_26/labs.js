@@ -134,7 +134,7 @@ const labs = {
     controls: [range('a', 'Area A of each plate', 'cm²', 1, 10, .1, 2.3), range('d', 'Plate separation d', 'mm', .5, 5, .1, 1.5), range('v', 'Battery voltage ΔV', 'V', 3, 30, 1, 12)],
     predict: prediction('The battery stays connected. What happens to the field if you double the gap?', ['It doubles', 'It halves', 'It stays the same'], 1, 'E = ΔV/d. A fixed battery voltage across twice the distance produces half the field.'),
     practice: practice(
-      'Problem 26-8. A = 2.30 cm², d = 1.50 mm and ΔV = 12.0 V. Find the magnitude of charge on either plate.',
+      'Problem 26-8. For parallel plates in vacuum, A = 2.30 cm², d = 1.50 mm and ΔV = 12.0 V. Find the magnitude of charge on either plate.',
       'pC', epsilon0 * 2.30e-4 / 1.50e-3 * 12 * 1e12,
       'Convert the area and gap to SI units. Then find C before calculating Q.',
       [
@@ -369,13 +369,14 @@ function twoCapacitorLab(inSeries) {
 labs[5] = twoCapacitorLab(false);
 labs[6] = twoCapacitorLab(true);
 
+const startingCircuit = 2; // Problem 26-26 is used by both questions.
 labs[7] = {
-  controls: [select('circuit', 'Chapter problem', circuits.map(circuit => circuit.name)), range('v', 'Terminal voltage ΔV', 'V', 3, 100, 1, 90)],
+  controls: [select('circuit', 'Chapter problem', circuits.map(circuit => circuit.name), startingCircuit), range('v', 'Terminal voltage ΔV', 'V', 3, 100, 1, circuits[startingCircuit].voltage)],
   onChange(id, state) {
     if (id === 'circuit') state.v = circuits[state.circuit].voltage;
   },
   predict: prediction('In Problem 26-26, the 6 μF and 2 μF capacitors connect to the same two nodes. What do they share?', ['The same charge', 'The same voltage', 'The same stored energy'], 1, 'The two share the same voltage because they are in parallel.'),
-  practice: practice('Problem 26-26. Two 8 μF capacitors are in series with a middle group of 6 μF and 2 μF in parallel. At 9.0 V across the whole circuit, find the plate charge magnitude on the 6 μF capacitor.', 'μC', 18, 'First combine 6 μF and 2 μF in parallel. Then find the voltage across that group.', ['C for the parallel group = 6 μF + 2 μF = 8 μF', 'Cₑq = 8/3 μF for the three equal series elements.', 'Each series element drops 9.0 V/3 = 3.0 V.', 'Q on the 6 μF capacitor = (6 μF)(3.0 V) = 18 μC']),
+  practice: practice('Problem 26-26. Two 8 μF capacitors are in series with a middle group of 6 μF and 2 μF in parallel. At 9.0 V across the whole circuit, find the plate charge magnitude on the 6 μF capacitor.', 'μC', 18, 'First combine 6 μF and 2 μF in parallel. Then find the voltage across that group.', ['The two capacitors share both nodes, so add them in parallel. Cₚ = 6 μF + 2 μF = 8 μF.', 'The three 8 μF elements are in series. 1/Cₑq = 3/(8 μF), so Cₑq = 8/3 μF.', 'Each series element drops 9.0 V/3 = 3.0 V.', 'Q on the 6 μF capacitor = (6 μF)(3.0 V) = 18 μC']),
   compute({ circuit, v }) {
     const selected = circuits[circuit];
     const reductions = selected.reduce();
@@ -681,6 +682,9 @@ check.options.forEach((option, index) => {
 });
 
 const exercise = lab.practice;
+const practiceNote = make('p', 'Use the values in this question even if you changed the experiment. Answers within 2% are accepted.');
+practiceNote.className = 'note';
+byId('practice-question').before(practiceNote);
 byId('practice-question').textContent = exercise.question;
 byId('answer-label').textContent = 'Your answer in ' + exercise.unit;
 byId('practice-steps').replaceChildren(...exercise.steps.map(step => make('li', step)));
@@ -688,13 +692,14 @@ byId('practice-form').addEventListener('submit', event => {
   event.preventDefault();
   const guess = byId('answer').valueAsNumber;
   const correct = Math.abs(guess - exercise.value) <= Math.abs(exercise.value) * .02;
-  byId('answer-feedback').textContent = correct ? 'Correct.' : exercise.hint;
+  byId('answer-feedback').textContent = correct ? 'Correct. ' + f(exercise.value) + ' ' + exercise.unit + ' is the calculated result.' : exercise.hint;
 });
 byId('answer').addEventListener('input', () => { byId('answer-feedback').textContent = ''; });
 byId('reset').addEventListener('click', () => {
   for (const control of lab.controls) state[control.id] = control.value;
   byId('prediction-feedback').textContent = '';
   byId('live-solution').open = false;
+  if (byId('circuit-reductions')) byId('circuit-reductions').open = false;
   if (byId('density-solution')) byId('density-solution').open = false;
   refresh();
 });
