@@ -6,62 +6,276 @@
   <meta name="theme-color" content="#faf9ff">
   <title>Lab 03 — Coaxial Capacitor | Physics 102</title>
   <link rel="stylesheet" href="chapter.css">
-  <script defer src="diagrams.js?v=3"></script>
-  <script defer src="labs.js?v=11"></script>
+<style>
+.hero .eq{margin:0 5px 5px 0}
+svg{width:100%;display:block;font:13px system-ui;touch-action:pan-y}
+.readout{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:700;padding:10px 14px;background:#ebf1fb;color:#514488}
+.readout strong{color:#12655f}
+#experiment{scroll-margin:10px}
+#controls .control{margin:10px 0}
+#controls .control span{font-size:1rem}
+#controls output{white-space:nowrap}
+#controls input{display:block;margin-bottom:0}
+#controls .plate-readings{margin:12px 0}
+#controls .note{margin-bottom:0}
+#prediction{margin:18px 0}
+#prediction article+article{border-top:1px solid #ead2bb;margin-top:18px;padding-top:14px}
+#prediction h3{margin-top:0}
+button[aria-pressed=true]{color:white;background:#226a67;border-color:#226a67}
+.feedback:empty{display:none}
+.feedback.retry{color:#963d22}
+#practice-question{font-weight:600;color:var(--ink)}
+#practice-form label{display:block;margin-bottom:6px}
+#progress{font-size:.92rem}
+#next{margin-top:12px}
+#comparison{background:#f2edff;padding:10px 13px;border-radius:10px;color:#514488}
+@media(max-width:740px){
+header.hero{padding:4px 0 0}
+.layout{gap:10px;margin:12px 0}
+#experiment .panel{padding:13px}
+#experiment h2{font-size:1.08rem;margin-bottom:8px}
+#experiment .note{margin:7px 0}
+#controls .control span{font-size:.92rem}
+.actions button{padding:8px 10px}
+}
+
+svg{max-width:465px;margin:auto;text-anchor:middle;font-size:15px;font-weight:650}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);font-size:.89rem;text-align:center;padding:10px 4px}
+.readout strong{display:block}
+#comparison{font-size:.93rem}
+.metric{flex-wrap:wrap;gap:4px}
+
+#controls span{gap:4px;flex-wrap:wrap}
+#controls output{margin-left:auto}
+#probe{margin-bottom:0}
+#sample{font-weight:700;color:#624693}
+</style>
 </head>
 <body>
 <div class="wrap" data-lab="3">
 <nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 26</strong><div><a href="index.html">← All Chapter 26 labs</a> · <a href="../index.html">Course home</a></div></nav>
 <header class="hero">
   <div class="eyebrow">Interactive Laboratory 03 · Capacitance and Dielectrics</div>
-  <h1>Coaxial Capacitor</h1><p class="subtitle">See how cable length and the sizes of the two conductors affect capacitance and voltage.</p>
-  <div class="eq">C = 2πε₀L / ln(b/a)</div>
-  <p class="note">The two conductors share an axis. The central conductor has radius <strong>a</strong>, and the surrounding conductor has inner radius <strong>b</strong>. The controls give their diameters, <strong>2a</strong> and <strong>2b</strong>.</p>
+  <h1>Coaxial Capacitor</h1>
+<p class="subtitle">A cable has a conducting core inside a conducting shell. If you make the cable twice as long and keep the total charge fixed, what happens to the voltage?</p>
+<div class="eq">C = 2πε₀L / ln(b/a)</div><div class="eq">ΔV = Q/C</div>
 </header>
 <main>
-  <noscript><p>Enable JavaScript to use the interactive controls and answer checks.</p></noscript>
-  <div class="layout">
-    <section class="panel"><h2 id="visual-title">Cable cross-section</h2>
-      <div class="visual"><canvas id="diagram" width="1080" height="570" role="img" aria-labelledby="visual-title diagram-description">Read the description below for the current diagram.</canvas></div>
-      <p id="diagram-description" class="note"></p>
-    </section>
-    <section class="panel"><h2>Experiment controls</h2><div id="controls"></div><button type="button" class="secondary" id="reset">Reset experiment</button></section>
-  </div>
-  <section class="panel" id="prediction"><h2>Make a prediction</h2><p id="prediction-text"></p><div class="actions" id="choices"></div><p class="feedback" id="prediction-feedback" role="status"></p></section>
-  <div class="layout">
-    <section class="panel"><h2>Measurements</h2><dl id="measurements"></dl></section>
-    <section class="panel"><h2>Calculate step by step</h2><p>Follow the calculation for the current settings.</p><details id="live-solution"><summary>Show calculation steps</summary><ol class="steps" id="live-steps"></ol></details></section>
-  </div>
-  <section class="panel">
-    <h2>Why the logarithm appears</h2>
-    <details>
-      <summary>Show the derivation from Gauss’s law</summary>
-      <ol class="steps">
-        <li>For the positive inner conductor, the charge per unit length is λ = Q/L.</li>
-        <li>Between the conductors, a cylindrical Gaussian surface gives E(r) = λ/(2πε₀r).</li>
-        <li>Choose ΔV = V(a) − V(b). Integrate E(r) outward from a to b.</li>
-        <li>ΔV = [λ/(2πε₀)] ln(b/a).</li>
-        <li>Using C = Q/ΔV and Q = λL gives C = 2πε₀L / ln(b/a).</li>
-      </ol>
-    </details>
-  </section>
-  <section class="panel">
-    <h2>Change one setting at a time</h2>
-    <p>Reset before each comparison. Compare the capacitance and the potential difference.</p>
-    <ul class="steps">
-      <li>Double the cable length from 50 m to 100 m at the same charge.</li>
-      <li>Increase the surrounding conductor’s inner diameter from 7.27 mm to 10.00 mm.</li>
-      <li>Set Q to 6.0 μC, then double it to 12.0 μC. Keep the cable dimensions fixed.</li>
-    </ul>
-  </section>
-  <section class="panel practice"><h2>Check your understanding</h2><p id="practice-question"></p>
-    <form id="practice-form"><label for="answer" id="answer-label"></label><div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button type="submit">Check answer</button></div></form>
-    <p id="answer-feedback" class="feedback" role="status"></p>
-    <details id="practice-solution"><summary>Show worked solution</summary><ol class="steps" id="practice-steps"></ol></details>
-  </section>
+<noscript>Enable JavaScript to use the experiment.</noscript>
+<div class="layout" id="experiment">
+<section class="panel">
+<h2>1. Explore the cable cross-section</h2>
+<div class="visual">
+<svg viewBox="0 0 340 256" id="diagram" role="img"></svg>
+<div class="readout" id="readings"></div>
+</div>
+<p class="note">The field points from the positive core toward the negative shell. Move the purple point across the air gap to see how the field changes.</p>
+<label class="control" id="probe" for="position"><span>Probe radius r <output for="position" id="radius"></output></span>
+<input type="range" min="1" max="99" value="50" id="position"></label>
+<div id="sample"></div>
+<p id="comparison" hidden role="status"></p>
+</section>
+<section class="panel" id="controls">
+<h2>2. Change one quantity</h2>
+<label class="control" for="l"><span>Cable length L<output id="lOut" for="l"></output></span><input type="range" id="l" min="10" max="100" step="1" value="50"></label>
+<label class="control" for="a"><span>Core diameter 2a<output id="aOut" for="a"></output></span><input type="range" id="a" min="1" max="4" step="0.01" value="2.58"></label>
+<label class="control" for="b"><span>Shell inner diameter 2b<output id="bOut" for="b"></output></span><input type="range" id="b" min="5" max="12" step="0.01" value="7.27"></label>
+<label class="control" for="q"><span>Charge magnitude Q<output id="qOut" for="q"></output></span><input type="range" id="q" min="1" max="15" step="0.1" value="8.1"></label>
+<button id="reset" class="secondary">Reset experiment</button>
+<p class="note">The sliders give diameters. Measure both radii from the central axis. The core ends at a and the shell begins at b.</p>
+<p class="note">Each conductor carries the same charge magnitude Q. We treat air as vacuum and neglect end effects.</p>
+</section>
+</div>
+<section class="panel" id="prediction">
+<h2>3. Predict, then test</h2>
+<p>Each test uses a 50 m cable with diameters of 2.58 mm and 7.27 mm. Only the named quantity changes. Choose your answer, then compare the readings.</p>
+<div id="tests"></div>
+</section>
+<div class="layout">
+<section class="panel">
+<h2>4. Read your measurements</h2>
+<dl id="measurements"></dl>
+<p class="note">You can divide the two diameters directly. The factors of two cancel, so (2b)/(2a) = b/a. Use the natural logarithm, ln.</p>
+</section>
+<section class="panel">
+<h2>5. Calculate step by step</h2>
+<p>Use ε₀ ≈ 8.854 × 10⁻¹² F/m.</p>
+<details id="live"><summary>Show calculation steps</summary><ol class="steps" id="steps"></ol></details>
+<p class="note">The steps follow the sliders. Round only at the end.</p>
+
+</section></div>
+<section class="panel practice">
+  <h2>6. Practice problems</h2>
+  <p>Give three significant figures where needed. Answers within 1% are accepted.</p><div id="tabs" class="actions"></div>
+  <p id="progress" role="status"></p>
+  <p id="practice-question"></p>
+  <form id="practice-form">
+    <label for="answer" id="answer-label"></label>
+    <div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button>Check answer</button></div>
+  </form>
+  <p class="feedback" id="feedback" role="status"></p>
+  <details id="solution"><summary>Show worked solution</summary><ol class="steps" id="worked"></ol></details>
+  <button class="secondary" id="next">Next question →</button>
+</section>
 </main>
 <nav class="lab-nav" aria-label="Lab navigation"><a href="lab_02.html">← Previous lab</a><a href="lab_04.html">Next lab →</a></nav>
 </div>
 <footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer>
+
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const fmt=n=>Number(n.toPrecision(4));
+const inputs=['l','a','b','q'].map(el);
+const initial=[50,2.58,7.27,8.1], epsilon=8.8541878128e-12;
+function readings(l,A,B,q){
+ const C=2*Math.PI*epsilon*l/Math.log(B/A)*1e9;
+ return [C,q/C];
+}
+function draw(a,b,r){
+ const A=a*16,B=b*16;
+ const label=(x,y,t,color)=>'<text x="'+x+'" y="'+y+'" fill="'+color+'">'+t+'</text>';
+ let s=label(84,19,'Core (+Q)','#a33d27')+label(253,19,'Shell (−Q)','#315f99');
+ s+='<g transform="translate(170 132)"><circle r="'+(B+5)+'" fill="#effaf7" stroke="#315f99" stroke-width="10"/><circle r="'+A+'" fill="#c14c2c"/>';
+ const tip=Math.min(8,(B-A)*.36);
+ for(let i=1;i<12;i++){
+  s+='<g transform="rotate('+i*30+')"><path stroke="#17776f" stroke-width="1.8" d="M '+(A+1)+' 0 H '+(B-tip)+'"/><path fill="#17776f" d="M '+(B-1)+' 0 l -'+tip+' -'+tip*.55+' v '+tip*1.1+' Z"/></g>';
+ }
+ s+='<path d="M0 0 H'+B+'" stroke="#664195" stroke-width="2"/><circle r="2.5" fill="white"/><circle cx="'+16*r+'" r="4" fill="#7542af" stroke="white" stroke-width="1.4"/></g>';
+ el('diagram').innerHTML=s+label(84,251,'a = '+fmt(a)+' mm','#a33d27')+label(253,251,'b = '+fmt(b)+' mm','#315f99');
+ el('diagram').setAttribute('aria-label','Field points radially outward from core radius '+fmt(a)+' mm to shell inner radius '+fmt(b)+' mm. Probe at '+fmt(r)+' mm.');
+}
+let baseline=null;
+function render(){
+ const [l,A,B,q]=inputs.map(i=>+i.value);
+ const a=A/2,b=B/2,r=a+(b-a)*el('position').value/100;
+ const [C,V]=readings(l,A,B,q);
+ const E=q*1e-6/(2*Math.PI*epsilon*l*r*1e-3)/1000;
+ const ratio=B/A;
+ el('lOut').value=l+' m';
+ el('aOut').value=A.toFixed(2)+' mm';
+ el('bOut').value=B.toFixed(2)+' mm';
+ el('qOut').value=q.toFixed(2)+' μC';
+ el('radius').value=fmt(r)+' mm';
+ el('position').setAttribute('aria-valuetext',fmt(r)+' millimetres from the axis');
+ el('sample').textContent='E(r) ≈ '+fmt(E)+' kV/m';
+ draw(a,b,r);
+ const values=[q+' μC',fmt(C)+' nF',fmt(V)+' kV'];
+ el('readings').innerHTML=['Q','C','ΔV'].map((k,i)=>'<span>'+k+'<strong>'+values[i]+'</strong></span>').join('');
+ el('comparison').hidden=!baseline;
+ if(baseline){
+  const start=readings(...baseline);
+  el('comparison').innerHTML='<b>Before → after</b><br>Q &nbsp; '+baseline[3]+' → '+values[0]+'<br>C &nbsp; '+fmt(start[0])+' → '+values[1]+'<br>ΔV &nbsp; '+fmt(start[1])+' → '+values[2];
+ }
+ el('measurements').innerHTML=[['Core radius a',fmt(a)+' mm'],['Shell inner radius b',fmt(b)+' mm'],['Radius ratio b/a',fmt(ratio)],['Capacitance C',values[1]],['Voltage V(a) − V(b)',values[2]],['Charge per length λ',fmt(q*1000/l)+' nC/m'],['Field at the probe',fmt(E)+' kV/m']].map(([k,t])=>'<div class="metric"><dt>'+k+'</dt><dd>'+t+'</dd></div>').join('');
+ el('steps').innerHTML=[
+ 'a = '+A+' mm / 2 = '+fmt(a)+' mm',
+ 'b = '+B+' mm / 2 = '+fmt(b)+' mm',
+ 'b/a = '+B+' / '+A+' ≈ '+fmt(ratio),
+ 'ln(b/a) ≈ '+fmt(Math.log(ratio)),
+ 'C = 2πε₀L / ln(b/a)',
+ 'C ≈ 2π(8.854 × 10⁻¹² F/m)('+l+' m) / ln('+B+'/'+A+')',
+ 'C ≈ '+fmt(C)+' × 10⁻⁹ F = '+values[1],
+ 'ΔV = Q/C',
+ 'ΔV ≈ ('+values[0]+') / ('+values[1]+')',
+ '1 μC / 1 nF = 10³ V = 1 kV',
+ 'ΔV ≈ '+values[2],
+ 'λ = Q/L ≈ '+fmt(q*1e-6/l)+' C/m',
+ 'r ≈ '+fmt(r)+' × 10⁻³ m',
+ 'E(r) = λ/(2πε₀r) ≈ '+fmt(E)+' kV/m'
+ ].map(t=>'<li>'+t+'</li>').join('');
+}
+function setExperiment(settings,start=null){
+ inputs.forEach((input,i)=>input.value=settings[i]);
+ el('position').value=50;
+ baseline=start;
+ render();
+}
+inputs.forEach(input=>input.oninput=()=>{baseline=null;render()});
+el('position').oninput=render;
+const options=['It increases','It decreases','It stays the same'];
+const trials=[
+ ['A. Double L from 50 m to 100 m at Q = 8.10 μC. What happens to ΔV?',options,1,[100,2.58,7.27,8.1],'Twice the length doubles C. The same charge is spread over twice the length, so ΔV halves.',initial],
+ ['B. Increase the shell’s inner diameter from 7.27 mm to 10.00 mm at Q = 8.10 μC. What happens to ΔV?',options,0,[50,2.58,10,8.1],'A larger b increases ln(b/a). Capacitance falls, so the same charge produces a higher voltage.',initial],
+ ['C. Double Q from 6.00 μC to 12.0 μC. What happens to C?',options,2,[50,2.58,7.27,12],'Only the charge changes. The geometry and material determine C, so C stays fixed while ΔV doubles.',[50,2.58,7.27,6]]
+];
+for(const [prompt,options,key,settings,why,start] of trials){
+  const article=document.createElement('article');
+  article.innerHTML='<h3>'+prompt+'</h3><div class="actions"></div><p class="feedback" role="status"></p><button class="secondary" hidden>Compare readings ↑</button>';
+  const group=article.querySelector('div'), feedback=article.querySelector('p'), compare=article.querySelector('button');
+  options.forEach((option,i)=>{
+    const btn=document.createElement('button');
+    btn.textContent=option;
+    btn.setAttribute('aria-pressed','false');
+    btn.onclick=()=>{
+      for(const b of group.children)b.setAttribute('aria-pressed',String(b===btn));
+      feedback.textContent=(i===key?'Correct. ':'Check your prediction. ')+why;
+      feedback.classList.toggle('retry',i!==key);
+      compare.hidden=false;
+    };
+    group.append(btn);
+  });
+  compare.onclick=()=>{
+    setExperiment(settings,start);
+    el('experiment').scrollIntoView();
+  };
+  el('tests').append(article);
+}
+el('reset').onclick=()=>{
+  setExperiment(initial);
+  el('live').open=false;
+  document.querySelectorAll('#tests .feedback').forEach(p=>p.textContent='');
+  document.querySelectorAll('#tests .secondary').forEach(b=>b.hidden=true);
+  document.querySelectorAll('#tests [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
+};
+
+
+const problems=[
+ ['A cable has a core diameter of 2.00 mm and a shell inner diameter of 6.00 mm. Find the ratio b/a.','dimensionless units',3,'Divide the larger diameter by the smaller one.',['a = 2.00 mm / 2 = 1.00 mm','b = 6.00 mm / 2 = 3.00 mm','b/a = 3.00 mm / 1.00 mm = 3.00. The units cancel.']],
+ ['Find the capacitance of a 20.0 m air-filled cable with a = 1.00 mm and b = 3.00 mm.','nF',readings(20,2,6,1)[0],'Use ln(3) and convert farads to nanofarads.',['b/a = 3.00','ln(3.00) ≈ 1.0986','C = 2πε₀L / ln(b/a)','C ≈ 2π(8.854 × 10⁻¹² F/m)(20.0 m) / 1.0986','C ≈ 1.013 × 10⁻⁹ F ≈ 1.01 nF']],
+ ['Problem 26-5. A 50.0 m air-filled cable has a core diameter of 2.58 mm and a shell inner diameter of 7.27 mm. The conductors carry +8.10 μC and −8.10 μC. Find the potential difference across the gap.','kV',readings(...initial)[1],'Use the charge magnitude on one conductor. Divide it by C.',['a = 1.29 mm','b = 3.635 mm','b/a = 7.27/2.58 ≈ 2.818','C = 2πε₀L / ln(b/a)','C ≈ 2π(8.854 × 10⁻¹² F/m)(50.0 m) / ln(7.27/2.58)','C ≈ 2.685 nF','ΔV = Q/C','ΔV ≈ (8.10 μC)/(2.685 nF) ≈ 3.02 kV']],
+ ['Inside the air gap, the field is 900 kV/m at r = 1.50 mm. What is its magnitude at r = 3.00 mm in the same gap?','kV/m',450,'For the same cable and charge, E is proportional to 1/r.',['E(r) = λ/(2πε₀r)','E₂/E₁ = r₁/r₂','E₂ = (900 kV/m)(1.50 mm)/(3.00 mm)','E₂ = 450 kV/m']]
+];
+let current=0;
+const solved=new Set(), answers=[], answer=el('answer');
+function updateProgress(){
+  el('progress').textContent=solved.size===problems.length?'All four problems solved.':solved.size+' of '+problems.length+' solved';
+  [...el('tabs').children].forEach((btn,i)=>{
+    btn.textContent='Q'+(i+1)+(solved.has(i)?' ✓':'');
+    btn.setAttribute('aria-pressed',String(i===current));
+  });
+}
+function showProblem(i){
+  answers[current]=answer.value;
+  current=i;
+  const [prompt,unit,,,steps]=problems[i];
+  el('practice-question').textContent=prompt;
+  el('answer-label').textContent=i===0?'Your answer (no units)':'Your answer in '+unit;
+  answer.value=answers[i]||'';
+  el('feedback').textContent='';
+  el('solution').open=false;
+  el('worked').innerHTML=steps.map(step=>'<li>'+step+'</li>').join('');
+  el('next').textContent=i===problems.length-1?'Back to question 1':'Next question →';
+  updateProgress();
+}
+problems.forEach((_,i)=>{
+  const btn=document.createElement('button');
+  btn.onclick=()=>showProblem(i);
+  el('tabs').append(btn);
+});
+el('next').onclick=()=>showProblem((current+1)%problems.length);
+answer.oninput=()=>el('feedback').textContent='';
+el('practice-form').onsubmit=e=>{
+  e.preventDefault();
+  const [,unit,value,hint]=problems[current];
+  const correct=Math.abs(answer.valueAsNumber-value)<=0.01*value;
+  if(correct)solved.add(current);
+  el('feedback').textContent=correct?'Correct. '+Number(value.toPrecision(3))+(current===0?'':' '+unit)+'.':'Try again. '+hint;
+  el('feedback').classList.toggle('retry',!correct);
+  updateProgress();
+};
+showProblem(0);
+render();
+</script>
 </body>
 </html>
