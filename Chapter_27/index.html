@@ -1,0 +1,169 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Current and Resistance | Physics 102</title><style>:root{--ink:#26354a;--muted:#53647a;--green:#287a77;--border:#e3deed;--bg:#faf9ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse 70% 31% at 85% 0%,#e8e4ff 0,transparent 78%),radial-gradient(ellipse 60% 28% at 0% 48%,#e6f7f1 0,transparent 80%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(1080px,calc(100% - 32px));margin:auto}nav{padding:17px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.92rem}nav a,a{color:var(--green)}nav a{text-decoration:none;font-weight:700}
+.eyebrow{font-size:.77rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--green)}header.hero{padding:22px 0 13px}h1{font-size:clamp(1.85rem,4.1vw,3.05rem);line-height:1.12;letter-spacing:-.035em;margin:9px 0 12px}p{color:var(--muted)}.subtitle{max-width:780px;margin:0 0 17px}
+.eq{display:inline-block;background:#e8f7f1;border:1px solid #c3e3d8;border-radius:12px;padding:9px 13px;color:#1d5b55;font-weight:800}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(275px,.8fr);gap:19px;margin:18px 0}.panel{background:#fff;border:1px solid var(--border);border-radius:19px;padding:22px;box-shadow:0 6px 20px #3e47630a;min-width:0}
+
+h2{font-size:1.2rem;line-height:1.3;margin:0 0 12px}
+h3{font-size:1rem;margin:16px 0 7px}
+.panel p{margin:8px 0 14px}
+.visual{border:1px solid #dce8eb;border-radius:15px;background:#f8fbfe;overflow:hidden}
+canvas{display:block;width:100%;height:auto}
+.control{display:block;margin:14px 0 17px}
+.control span{display:flex;gap:8px;justify-content:space-between;font-size:.92rem;font-weight:650}
+.control output{color:var(--green);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#287a77;min-height:32px;margin:3px 0}
+button,select,input[type=number],.btn{font:inherit;border-radius:10px;border:1px solid #b6d7cd;padding:9px 12px;min-height:44px}
+select{width:100%;margin-top:6px;color:var(--ink);background:white}
+button,.btn{background:#d8f2eb;color:#1d5452;font-weight:750;cursor:pointer}
+button:hover,.btn:hover{background:#c5e9df}
+button.secondary{background:#f2edfa;color:#5e518e;border-color:#dfd5ec}
+:focus-visible{outline:3px solid #9168ac;outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+input[type=number]{width:min(100%,12rem);color:var(--ink)}
+.metric{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #e9edf2;padding:7px 0;margin:0;font-size:.94rem}
+.metric dd{margin:0;text-align:right;font-weight:750;font-variant-numeric:tabular-nums}
+.metric dt{color:var(--muted)}
+.feedback{min-height:25px;color:#1d635d;font-weight:700}
+#prediction{background:#fff4e9;border-color:#f1ddc4}
+.practice{margin:18px 0;background:#f0f9f5;border-color:#c9e2d9}
+details{margin-top:12px;border:1px solid #e0e9f0;border-radius:12px;background:#f7fafc;padding:10px 14px}
+summary{cursor:pointer;font-weight:750;color:#1d5452;padding:5px 0}
+.steps{padding-left:23px}
+.steps li{margin:8px 0;overflow-wrap:anywhere}
+.note,footer{font-size:.87rem;color:#53647a}
+footer{border-top:1px solid var(--border);padding:21px 0;margin-top:32px}
+.lab-nav{border-top:1px solid var(--border)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0 42px}
+.card{display:flex;flex-direction:column}
+.card p{flex:1}
+.card .btn{align-self:flex-start;text-decoration:none}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){.layout{grid-template-columns:1fr}.panel{padding:16px}.wrap{width:calc(100% - 26px)}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.plate-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.plate-readings div{display:grid;gap:3px;padding:9px;border:1px solid #efdbcf;border-radius:10px;background:#fff0e6;color:#773f36;text-align:center}
+.plate-readings div+div{background:#e6eff9;border-color:#d5e2f3;color:#345879}
+.plate-readings span{font-size:.85rem}
+
+
+.hero,.bar{display:flex;justify-content:space-between;align-items:center;gap:16px}.hero svg{width:37%;flex-shrink:0;border:1px solid #d5d7e5;border-radius:24px;background:linear-gradient(135deg,#fff,#e9f7f6)}.hero p{max-width:56ch}.btn{display:inline-block;text-decoration:none}.bar{background:#e1f3ef;border-radius:16px;padding:17px 20px;flex-wrap:wrap;margin-top:14px}.bar a{font-weight:bold;color:#165955}.card h2,#prediction h2,.panel .eyebrow+h2{margin-top:8px}.card p{margin-top:0}.card:nth-child(3n+2) .eyebrow{color:#79519a}.card:nth-child(3n) .eyebrow{color:#ac492b}#prediction{margin-top:17px}#prediction button{background:white;color:#684023;border-color:#e3c3aa}#prediction button.picked{background:#704121;color:white}#reason:not(:empty){margin-top:14px}#drawing svg{display:block;width:100%;max-width:480px;margin:auto;background:linear-gradient(#fff,#f5f8fc);border-radius:14px;margin-bottom:12px}.plate-readings div{overflow-wrap:anywhere}.control{display:block;margin:12px 0}.control output{float:right}input[type=range]{display:block;clear:both}.steps li{padding-left:4px}.steps li::marker{color:#267772;font-weight:bold}sub{font-size:.75em}label{max-width:100%}#inputs label{overflow:auto}.note{margin-bottom:0}.panel{overflow-wrap:anywhere}.practice input{display:block} @media(max-width:680px){.hero{display:block}.hero svg{display:none}.bar{gap:6px}.wrap nav{gap:7px}.plate-readings{font-size:.91rem}.panel{padding:14px}.actions button{flex-grow:1}}
+</style></head><body><div class="wrap"><nav><strong>PHYSICS 102 / LABS</strong><a href="../index.html">← Course home</a></nav><main id="app"></main><footer>Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</footer></div><script>const $=id=>document.getElementById(id),M=Math,pi=M.PI
+const F=x=>{if(!x)return '0';let p=M.floor(M.log10(M.abs(x)));return p>=4||p< -2?+(x/10**p).toPrecision(4)+' × 10'+String(p).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''):+x.toPrecision(4)+''}
+const teal='#147c77',plum='#7253a8',rust='#b45128',ink='#273950'
+const line=(x,y,X,Y,c=ink,w=2)=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+c+'" stroke-width="'+w+'"/>',
+dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>',
+label=(x,y,s,c=ink,size=16)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" fill="'+c+'" font-weight="650">'+s+'</text>',
+rect=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>',
+arrow=(x,X,y,c)=>line(x,y,X,y,c,3)+line(X,y,X-8*M.sign(X-x),y-6,c,3)+line(X,y,X-8*M.sign(X-x),y+6,c,3),
+many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join(''),
+svg=(a,alt)=>'<svg role="img" aria-label="'+alt+'" viewBox="0 0 400 230">'+a+'</svg>'
+function graph(fn,x,max,top,xn,yn,tan=0){
+ const X=t=>59+307*t/max,Y=v=>184-147*v/top
+ let s=label(85,21,yn)+label(340,218,xn)
+ for(let i=0;i<=4;i++){
+ let y=Y(top*i/4),u=X(max*i/4)
+ s+=line(59,y,366,y,'#dce4ee',1)+line(u,37,u,184,'#dce4ee',1)+label(30,y+5,+((top*i/4).toFixed(2)),ink,13)+label(u,201,+(max*i/4).toFixed(2),ink,13)
+ }
+ s+=line(59,37,59,184)+line(59,184,366,184)+many(100,i=>line(X(max*i/100),Y(fn(max*i/100)),X(max*(i+1)/100),Y(fn(max*(i+1)/100)),teal,3))
+ if(tan){let a=M.max(0,x-fn(x)/tan,x-.6),b=M.min(max,x+(top-fn(x))/tan,x+.6);s+=line(X(a),Y(fn(x)+tan*(a-x)),X(b),Y(fn(x)+tan*(b-x)),rust,3)}
+ return s+line(X(x),184,X(x),Y(fn(x)),plum)+dot(X(x),Y(fn(x)),6,plum)
+}
+function wire(l,d,metal='#d08b57'){
+ let w=110+180*l,h=13+62*d,x=200-w/2
+ return rect(x,110-h/2,w,h,metal)+rect(x,110-h*.3,w,h*.15,'#ffffff55')+'<ellipse cx="'+(x+w)+'" cy="110" rx="'+h/4+'" ry="'+h/2+'" fill="#ffe0bd" stroke="#925533" stroke-width="2"/>'+line(x,46,x+w,46)+line(x,40,x,52)+line(x+w,40,x+w,52)+line(x+w,110-h/2,x+w,110+h/2,rust)
+}
+const names=['Black','Brown','Red','Orange','Yellow','Green','Blue','Violet','Gray','White','Gold','Silver'],colors=['#202331','#8b4b29','#dc3438','#f68225','#ffdb37','#2d924c','#3261bf','#8749af','#808692','#fff','#c79d31','#bfc5cf']
+function bands(a,b,c,d){
+return line(15,110,385,110,'#738497',8)+rect(62,77,276,66,'#eac795',22)+[a,b,c,d].map((n,i)=>rect([102,143,184,282][i],77,20,66,colors[n])+label([112,153,194,292][i],i%2?182:59,names[n],ink,13)).join('')+label(200,213,'Digits   ·   Multiplier   ·   Tolerance',plum,14)
+}
+function circuit(v,i,load,power){
+return line(63,48,337,48)+line(63,48,63,100)+line(63,122,63,179)+line(63,179,337,179)+line(337,48,337,179)+line(37,100,89,100,plum,4)+line(49,122,77,122,plum,4)+label(26,98,'+',plum)+label(26,128,'−',plum)+label(123,118,F(v)+' V',plum)+arrow(130,249,48,teal)+label(190,34,'I = '+F(i)+' A',teal)+dot(337,112,41,'rgba(238,140,45,'+M.min(.8,power/1800)+')')+rect(322,78,30,68,'#fff1d1',5)+many(8,j=>line(j%2?347:327,82+7*j,j%2?327:347,89+7*j,rust,3))+label(251,118,load,rust)+label(200,213,F(power)+' W',rust)
+}
+const labs=[
+['Charge and current','Count the protons that hit a target during a timed exposure.','3–5, 29 · 27-5','I = ΔQ / Δt','If the beam runs twice as long at the same current, what happens to the proton count?',['It doubles','It stays fixed','It halves'],0,'Each second delivers the same number of protons. Doubling the time doubles the charge.',[['Beam current','μA',0,250,5,125],['Exposure','s',1,60,1,23]],(i,t)=>{
+let q=i*t*1e-6,n=q/1.6e-19
+return [rect(33,75,315,73,'#dff2ee',12)+rect(348,47,15,137,plum,4)+many(M.ceil(i/10),j=>dot(52+j%8*37,86+M.floor(j/8)*17,6,teal)+label(52+j%8*37,89,'+','#fff',10))+label(183,36,'Proton beam',teal)+(i?arrow(70,315,59,teal):"")+label(350,205,'Target',plum)+label(155,185,F(n)+' protons'),['Charge|'+F(q)+' C','Protons|'+F(n)],['I = '+i+' × 10⁻⁶ A','ΔQ = I Δt = '+F(i*1e-6)+' × '+t+' = '+F(q)+' C','N = ΔQ / e = '+F(q)+' / (1.60 × 10⁻¹⁹)','N = '+F(n)+' protons'],'Dots illustrate beam intensity. The arrow shows conventional current for a nonzero beam.'] 
+}],
+['Instantaneous current','Move along a charge–time graph and measure the slope of its tangent.','4, 30 · 27-9','I = dq / dt   ·   J = I / A','At a fixed instant, double the area while keeping the same current. What happens to J?',['It doubles','It halves','It stays fixed'],1,'The same charge flow spreads over twice the area.',[['Time','s',0,2,.05,1],['Area','cm²',.5,5,.1,2]],(t,a)=>{
+let q=x=>4*x**3+5*x+6,i=12*t*t+5,j=i/(a*1e-4)
+return [graph(q,t,2,48,'t (s)','q (C)',i),['Current|'+F(i)+' A','Current density|'+F(j)+' A/m²'],['q(t) = 4t³ + 5t + 6 C   (t in seconds)','I = 12t² + 5 = 12('+t+')² + 5 = '+F(i)+' A','A = '+a+' × 10⁻⁴ m²','J = '+F(i)+' / ('+a+' × 10⁻⁴) = '+F(j)+' A/m²'],'The orange tangent gives the instantaneous current. The height of the teal curve gives charge.']
+}],
+['Electron drift','Reverse the current in copper and compare electron motion with conventional current.','5–10 · Copper example','I = n e A v<sub>d</sub>','Conventional current points right. Which way do electrons drift?',['Right','No net drift','Left'],2,'Electrons are negatively charged. Their average drift opposes conventional current.',[['Signed current','A',-2,2,.05,.65],['Area','mm²',.5,5,.1,2.5]],(i,a)=>{
+let v=M.abs(i)/(8.5e28*1.6e-19*a*1e-6),s=M.sign(i),h=40+10*a
+return [rect(21,112-h/2,358,h,'#dbe9f9',16)+many(12,k=>dot(44+k%6*61,112+(k<6?-13:13),10,plum)+label(44+k%6*61,116+(k<6?-13:13),'−','white',13))+(i?arrow(200-s*120,200+s*120,49,teal)+arrow(200+s*120,200-s*120,176,plum):'')+label(200,26,i?'Conventional current':'No current',teal)+label(200,209,i?'Electron drift':'Random motion only',plum),['Drift speed|'+F(v)+' m/s','In μm/s|'+F(v*1e6)],['n = 8.50 × 10²⁸ electrons/m³','A = '+a+' × 10⁻⁶ m²','v<sub>d</sub> = |I| / (n e A)','v<sub>d</sub> = '+M.abs(i)+' / '+F(8.5e28*1.6e-19*a*1e-6)+' = '+F(v)+' m/s'],'Positive current points right. At zero current, thermal motion continues. Arrows show direction only.']
+}],
+['Conductivity and field','Use atmospheric measurements to connect current density, field and resistivity.','11–15, 33 · 27-23','J = σE   ·   ρ = 1/σ','In one ohmic material at fixed temperature, what happens to J when E triples?',['It triples','It falls to a third','It stays fixed'],0,'At fixed conductivity, J is directly proportional to E.',[['Field E','V/m',10,200,5,100],['Measured J','pA/m²',.1,2,.1,.6]],(e,j)=>{
+let s=j*1e-12/e
+return [graph(x=>j*x/e,e,200,M.ceil(200*j/e*2)/2,'E (V/m)','J (pA/m²)'),['Conductivity|'+F(s)+' S/m','Resistivity|'+F(1/s)+' Ω·m'],['J = '+j+' × 10⁻¹² A/m²','σ = J/E = '+F(j*1e-12)+' / '+e,'σ = '+F(s)+' S/m','ρ = 1/σ = '+F(1/s)+' Ω·m'],'Each pair of measurements defines a sample. The slope gives its conductivity after converting pA to A.']
+}],
+['Ohm’s law and I–V curves','Compare a fixed resistor with a model filament that heats as voltage rises.','16, 23–24, 31 · 27-14','I = ΔV / R','On a graph with I vertical and ΔV horizontal, what is the slope for a fixed resistor?',['R','1/R','I²R'],1,'I = (1/R) ΔV. A steeper straight line means a smaller resistance.',[['Device',['Fixed resistor','Model filament'],0],['Voltage','V',0,180,5,120],['Resistance at 120 V','Ω',120,480,20,240]],(m,v,r)=>{
+let R=x=>m?r*(.5+x/240):r,I=x=>x/R(x)
+return [graph(I,v,180,1.6,'ΔV (V)','I (A)'),['Current|'+F(I(v))+' A','Model resistance|'+F(R(v))+' Ω'],[m?'R(V) = R₁₂₀ (0.5 + V/240), with V in volts':'R is constant at fixed temperature.','R = '+F(R(v))+' Ω','I = '+v+' / '+F(R(v))+' = '+F(I(v))+' A'],m?'Illustrative filament model. Move the voltage slider to see how the ratio V/I changes for nonzero V.':'At 120 V and 240 Ω the current is 0.50 A. A real bulb need not keep that resistance at other voltages.']
+}],
+['Resistor color bands','Read a four-band resistor and find the limits of its tolerance range.','17–19','R = (10a + b) × 10ᶜ Ω','Change only the tolerance band from gold to silver. What changes?',['Nominal R doubles','The range narrows','The range widens'],2,'Silver permits ±10%, twice the ±5% tolerance of gold.',[['First digit',names.slice(1,10),3],['Second digit',names.slice(0,10),7],['Multiplier',names.slice(0,10),2],['Tolerance',['Gold ±5%','Silver ±10%','Brown ±1%','Red ±2%'],0]],(a,b,c,d)=>{
+let r=(10*(a+1)+b)*10**c,t=[5,10,1,2][d],u=r*t/100
+return [bands(a+1,b,c,[10,11,1,2][d]),['Nominal|'+F(r)+' Ω','Tolerance|±'+t+'%'],['First two digits = '+(a+1)+b,'R = '+(10*(a+1)+b)+' × 10^'+c+' = '+F(r)+' Ω','Allowed deviation = '+F(u)+' Ω','Minimum = '+F(r-u)+' Ω','Maximum = '+F(r+u)+' Ω'],'Read from the end opposite the separated tolerance band. Each menu lists the available colors.']
+}],
+['Wire resistance','Change the length, area and material of a wire at 20 °C.','20–22, 35 · 27-16','R = ρL / A','Stretch a wire to twice its length at constant volume and resistivity. How does R change?',['It quadruples','It doubles','It halves'],0,'Doubling L halves A at fixed volume. Both changes increase R by a factor of two.',[['Metal',['Silver','Copper','Aluminum','Tungsten'],3],['Length','m',.5,5,.1,1.5],['Area','mm²',.1,3,.1,.6],['Voltage','V',0,2,.05,.9]],(m,l,a,v)=>{
+let p=[1.59,1.7,2.82,5.6][m]*1e-8,r=p*l/(a*1e-6)
+return [wire(l/5,M.sqrt(a/3),['#a2b2c3','#c97748','#9cb5c2','#656c81'][m])+label(200,31,l+' m')+label(200,188,'A = '+a+' mm²'),['Resistance|'+F(r)+' Ω','Current|'+F(v/r)+' A'],['ρ = '+F(p)+' Ω·m','A = '+a+' × 10⁻⁶ m²','R = ρL/A = '+F(p*l)+' / '+F(a*1e-6)+' = '+F(r)+' Ω','I = ΔV/R = '+F(v/r)+' A'],'The sketch shows relative changes. Hold the material fixed to separate resistance from resistivity.']
+}],
+['Identify the metal','Measure a wire and compare its resistivity with common metals at 20 °C.','32–34 · 27-15','ρ = ΔV A / (I L)','If you accidentally use diameter as radius, how large will your calculated area be?',['Twice the true area','Four times the true area','Half the true area'],1,'A = πr². Using 2r in place of r gives 4πr².',[['Diameter','mm',.5,4,.1,2],['Length','m',10,100,1,50],['Voltage','V',1,15,.01,9.11],['Current','A',5,60,1,36]],(d,l,v,i)=>{
+let a=pi*(d*.0005)**2,p=v/i*a/l,ref=[1.59,1.7,2.82,5.6],k=ref.map(x=>M.abs(p*1e8/x-1)),m=k.indexOf(M.min(...k))
+return [wire(l/100,d/4)+label(200,31,l+' m')+label(200,184,'Diameter = '+d+' mm'),['Resistivity|'+F(p)+' Ω·m','Within 3%|'+(k[m]<=.03?['Silver','Copper','Aluminum','Tungsten'][m]:'No match')],['r = d/2 = '+F(d*.0005)+' m','A = πr² = '+F(a)+' m²','R = '+v+' / '+i+' = '+F(v/i)+' Ω','ρ = RA/L = '+F(p)+' Ω·m'],'Reference values in 10⁻⁸ Ω·m at 20 °C — Ag 1.59, Cu 1.70, Al 2.82, W 5.60. The sliders represent independent measurements.']
+}],
+['Power and energy','Find the current and operating resistance of a waffle iron, then track energy use.','25–28, 36 · 27-39','P = I ΔV   ·   W = Pt','If a heater runs twice as long at constant power, what happens to its energy use?',['It halves','It quadruples','It doubles'],2,'Power is energy per second. Twice the time means twice the energy.',[['Rated power','W',100,2000,50,1000],['Rated voltage','V',100,240,5,120],['Time','min',1,60,1,15]],(p,v,t)=>{
+let r=v*v/p
+return [circuit(v,p/v,F(r)+' Ω',p),['Current|'+F(p/v)+' A','Energy|'+F(p*t/60000)+' kWh'],['I = P/ΔV = '+p+' / '+v+' = '+F(p/v)+' A','R = (ΔV)²/P = '+F(r)+' Ω','t = '+t+' × 60 = '+t*60+' s','W = Pt = '+F(p*t*60)+' J','W = '+F(p/1000)+' kW × '+F(t/60)+' h = '+F(p*t/60000)+' kWh'],'Each rating describes a different resistive appliance at its operating voltage. The battery supplies energy and the load converts it to heat.']
+}],
+['Design a wire resistor','Choose a power target and find the length of wire needed to reach it.','28, 37 · 27-57','P = (ΔV)² / R   ·   L = RA / ρ','At fixed voltage, area and resistivity, what happens to the required length if target power doubles?',['It halves','It doubles','It stays fixed'],0,'Twice the power at the same voltage requires half the resistance and therefore half the length.',[['Target power','W',12,96,2,48],['Voltage','V',5,30,1,20],['Area','mm²',1,6,.5,4],['Resistivity','× 10⁻⁸ Ω·m',1,8,.5,3]],(p,v,a,r)=>{
+let R=v*v/p,l=R*a*100/r
+return [circuit(v,p/v,F(R)+' Ω',p),['Wire length|'+F(l)+' m','Resistance|'+F(R)+' Ω'],['R = '+v+'² / '+p+' = '+F(R)+' Ω','A = '+a+' × 10⁻⁶ m²','L = RA/ρ = '+F(R*a*1e-6)+' / '+F(r*1e-8),'L = '+F(l)+' m','Check P = I²R = '+F(p)+' W'],'A larger cross section reduces resistance per metre. Try increasing A while holding the required power fixed.']
+}]]
+const checks=[
+['A steady 2 A current flows for 8 s. How much charge passes?','C',16,'ΔQ = IΔt = 2 × 8 = 16 C.'],
+['For q(t) = 4t³ + 5t + 6 in SI units, find I at 2 s.','A',53,'I = 12t² + 5 = 48 + 5 = 53 A.'],
+['A copper wire carries 1.36 A. Its area is 1 mm² and n = 8.5 × 10²⁸ m⁻³. Use e = 1.6 × 10⁻¹⁹ C. Find the drift speed.','μm/s',100,'v = 1.36/(8.5 × 10²⁸ × 1.6 × 10⁻¹⁹ × 10⁻⁶) = 10⁻⁴ m/s = 100 μm/s.'],
+['A material has σ = 4 S/m. Find J when E = 3 V/m.','A/m²',12,'J = σE = 4 × 3 = 12 A/m².'],
+['A 30 Ω resistor is connected across 12 V. Find I.','A',.4,'I = 12/30 = 0.40 A.'],
+['Find the nominal resistance for brown, black, orange and gold.','Ω',10000,'10 × 10³ = 10,000 Ω. Gold gives ±5%.'],
+['A 2 m wire has area 1 mm² and ρ = 2 × 10⁻⁸ Ω·m. Find R.','Ω',.04,'R = (2 × 10⁻⁸)(2)/(10⁻⁶) = 0.04 Ω.'],
+['A circular wire is 4 mm in diameter. Find its area.','mm²',4*pi,'r = 2 mm. A = π(2)² = 12.57 mm².'],
+['A 600 W heater runs for 30 minutes. How much energy does it use?','kWh',.3,'0.600 kW × 0.50 h = 0.300 kWh.'],
+['Find the resistance needed to dissipate 36 W at 12 V.','Ω',4,'R = 12²/36 = 4 Ω.']]
+const num=i=>String(i+1).padStart(2,'0'),link=i=>'#lab-'+num(i)
+function home(){
+ $('app').innerHTML='<header class="hero"><div><div class="eyebrow">Chapter 27 · Physics 102</div><h1>Current and Resistance</h1><p>Follow charge through a wire, read a resistor and design a heating element. Each lab starts with a prediction and ends with a calculation.</p><a class="btn" href="#lab-01">Start Lab 01 →</a></div>'+svg(circuit(12,2,'6 Ω',24),'A 12 V source driving 2 A through a 6 ohm resistor')+'</header><div class="bar"><b>10 interactive laboratories</b><a href="practice_quiz.html">Chapter 27 practice quiz →</a></div><div class="grid">'+labs.map((l,i)=>'<article class="panel card"><div class="eyebrow">Lab '+num(i)+'</div><h2>'+l[0]+'</h2><p>'+l[1]+'</p><a class="btn" href="'+link(i)+'">Open interactive lab →</a></article>').join('')+'</div>'
+}
+function openLab(i){
+ const [title,desc,ref,eq,ask,opts,key,why,controls,calc]=labs[i], [task,unit,answer,sol]=checks[i]
+ $('app').innerHTML='<nav><a href="#">← All labs</a><span>Chapter 27 · Lab '+num(i)+' / 10</span></nav><h1>'+title+'</h1><p>'+desc+'</p><div class="eq">'+eq+'</div><section class="panel" id="prediction"><div class="eyebrow">Predict</div><h2>'+ask+'</h2><div class="actions">'+opts.map(s=>'<button>'+s+'</button>').join('')+'</div><div role="status" id="reason"></div></section><div class="layout"><section class="panel"><div class="eyebrow">Experiment</div><div id="drawing"></div><div id="values" class="plate-readings"></div><p id="note" class="note"></p></section><section class="panel"><h2>Change the variables</h2><div id="inputs"></div><button class="secondary" id="reset">Reset example</button></section></div><section class="panel"><div class="eyebrow">Lecture pages '+ref+'</div><h2>Step-by-step solution</h2><ol class="steps" id="steps"></ol></section><section class="panel practice"><h2>Try it yourself</h2><p>'+task+'</p><form class="actions"><label>Answer ('+unit+') <input required type="number" step="any" id="ans"></label><button>Check answer</button></form><div class="feedback" role="status" id="mark"></div><details><summary>Show solution</summary>'+sol+'</details></section><nav class="lab-nav"><a href="'+(i?link(i-1):'#')+'">← '+(i?'Previous lab':'All labs')+'</a><a href="'+(i<9?link(i+1):'practice_quiz.html')+'">'+(i<9?'Next lab':'Practice quiz')+' →</a></nav>'
+ document.querySelectorAll('#prediction button').forEach((b,j)=>b.onclick=()=>{$('reason').textContent=(key===j?'Correct. ':'Think again. ')+why;document.querySelectorAll('#prediction button').forEach(x=>x.classList.toggle('picked',x===b))})
+ document.querySelector('form').onsubmit=e=>{e.preventDefault();$('mark').textContent=M.abs(+$('ans').value-answer)<=answer*.01?'Correct! '+sol:'Check your units and try again.'}
+ $('ans').oninput=()=>$('mark').textContent=''
+ function reset(){
+ $('inputs').innerHTML=controls.map(([name,u,a,b,step,v])=>'<label class="control">'+name+(Array.isArray(u)?'<select>'+u.map((s,j)=>'<option value="'+j+'" '+(j===a?'selected':'')+'>'+s+'</option>').join('')+'</select>':'<output></output><input type="range" min="'+a+'" max="'+b+'" step="'+step+'" value="'+v+'">')+'</label>').join('')
+ update()
+ }
+ function update(){
+ let vals=[...document.querySelectorAll('#inputs input,#inputs select')].map((el,j)=>{if(el.type==='range')el.previousElementSibling.textContent=el.value+' '+controls[j][1];return +el.value})
+ const [art,metrics,steps,note]=calc(...vals)
+ $('drawing').innerHTML=svg(art,title+' — '+metrics.join(', ').replaceAll('|',' '))
+ $('values').innerHTML=metrics.map(x=>'<div><span>'+x.split('|')[0]+'</span><b>'+x.split('|')[1]+'</b></div>').join('')
+ $('steps').innerHTML=steps.map(x=>'<li>'+x+'</li>').join('')
+ $('note').textContent=note
+ }
+ $('inputs').oninput=update;$('reset').onclick=reset;reset()
+}
+function route(){
+ const i=labs.findIndex((l,i)=>link(i)===location.hash)
+ document.title=(i<0?'Current and Resistance':labs[i][0])+' | Physics 102 · Chapter 27'
+ if(i<0)home();else openLab(i)
+ window.scrollTo({top:0,behavior:'instant'})
+}
+window.onhashchange=route;route()
+</script></body></html>
