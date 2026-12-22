@@ -1,0 +1,569 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9ff"><title>Physics 102 | Chapter 26 Practice Center</title><style>:root{--bg:#faf9ff;--ink:#27364c;--muted:#647087;--line:#deddec;--mint:#def3eb;--lav:#e9e3f8;--purple:#65549f;--teal:#277a70;--good:#1e7758;--bad:#a44555}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#eee7fc,transparent 45%),radial-gradient(ellipse at 0% 65%,#e4f5ee,transparent 45%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:#356a89}header,main,footer{width:min(1100px,calc(100% - 32px));margin:auto}header{padding:24px 0 10px}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.15;margin:12px 0}h2{margin:0 0 12px;font-size:1.3rem}.eyebrow{font-size:.8rem;font-weight:850;letter-spacing:.13em;color:var(--purple);text-transform:uppercase}.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:290px 1fr;gap:20px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:23px;box-shadow:0 8px 22px #473c6b0a;margin:14px 0}.field{display:block;margin:13px 0 5px;font-weight:700;font-size:.92rem}select,input[type=number],textarea{width:100%;padding:11px;color:var(--ink);background:#fff;border:1px solid #c3c6db;border-radius:10px;min-height:45px}textarea{min-height:90px;resize:vertical}.btn{border:1px solid #cfc3eb;border-radius:11px;background:#f0ebfc;color:#42406b;padding:11px 16px;min-height:44px;font-weight:750}.btn.primary{background:var(--mint);border-color:#9acfc0;color:#195c51}.btn:disabled{opacity:.55;cursor:not-allowed}.btn:hover:not(:disabled){filter:brightness(.97)}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #a78ad2;outline-offset:2px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs .selected{background:#d9f0e8;border-color:#88bcae}.choices{display:grid;gap:10px;margin:19px 0}.choice{text-align:left;background:#faf9fe;border:1px solid #cdd0e0;border-radius:12px;padding:13px;min-height:48px;color:var(--ink)}.choice.chosen{background:#e9e2f9;border:2px solid #a28cce}.choice.correct{border-color:#76ba9b;background:#e6f6ee}.choice.wrong{border-color:#d98b9c;background:#ffeff2}.q{font-weight:700;font-size:1.1rem;white-space:pre-wrap;margin:18px 0}.small{font-size:.86rem;color:var(--muted)}.actions{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:22px}.feedback{margin-top:17px;border-radius:12px;background:#eff7f5;padding:15px;white-space:pre-wrap;border:1px solid #bbd8d1}.feedback.bad{background:#fff3f3;border-color:#e1b1b6}.progress{height:8px;background:#e8e4f0;border-radius:8px;overflow:hidden;margin:15px 0}.progress div{height:100%;background:#86cbb8}.hidden{display:none!important}.pill{background:#e8f4ee;color:#276653;border-radius:50px;padding:4px 10px;font-size:.8rem;font-weight:800}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.metric{text-align:center;background:#f8f7fc;padding:10px 5px;border-radius:10px}.metric strong{display:block;font-size:1.3rem;color:var(--teal)}.metric span{font-size:.78rem;color:var(--muted)}.results{display:grid;gap:8px;margin-top:15px}.result{background:#f7f7fd;border:1px solid var(--line);border-radius:10px;padding:12px}.answergrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.clock{font-weight:850;color:#8a54a5}.warn{background:#fff6e9;border-left:3px solid #dba35e;border-radius:8px;padding:12px;margin-top:16px}footer{padding:24px 0;border-top:1px solid var(--line);margin-top:34px;font-size:.8rem;color:var(--muted)}@media(max-width:780px){.layout{grid-template-columns:1fr}}@media(max-width:500px){.panel{padding:17px}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.actions .btn{flex:1}.layout{gap:6px}}section,aside{min-width:0}.muted,.small{color:#536077}.choice:disabled{opacity:1;cursor:default}.choice{overflow-wrap:anywhere}.diagram{display:block;width:100%;max-width:440px;margin:12px auto;background:#f4f8fa;border-radius:16px}.result summary{cursor:pointer}.result{overflow-wrap:anywhere}.choice.chosen{padding:12px}.btn.primary{background:#216d66;color:white}.q{font-size:1.15rem}#active,#summary{scroll-margin-top:12px}aside.busy{display:none}.layout:has(.busy){display:block;max-width:800px} @media print{aside,.actions,header a,footer{display:none}.layout{display:block}.result{break-inside:avoid}} </style></head><body>
+<header><a href="../index.html">← Physics 102 home</a> &nbsp;·&nbsp; <a href="index.html">Chapter 26 laboratories</a><div class="eyebrow" style="margin-top:20px">Physics 102 · Chapter 26</div><h1>Capacitance and Dielectrics</h1><p class="muted">Practice Center · 34 questions · Practice with explanations · Prepare for quizzes and exams</p></header>
+<main class="layout"><aside class="panel"><h2>Choose how to study</h2><div class="tabs"><button id="practiceTab" class="btn selected">Practice</button><button id="examTab" class="btn">Timed exam</button></div><p id="modeNote" class="small">Work through multiple-choice and numerical problems. Reveal short worked solutions.</p><label class="field" for="topic">Topic</label><select id="topic"><option value="all">All topics</option></select><label class="field" for="kind">Question type</label><select id="kind"><option value="all">All question types</option><option value="mc">Multiple choice</option><option value="numeric">Short answer &amp; solving</option></select><label class="field" for="count">Questions per session</label><select id="count"><option value="10">10 questions</option><option value="20" selected>20 questions</option><option value="all">All available questions</option></select><label class="field" for="order">Question order</label><select id="order"><option value="random">Shuffle</option><option value="source">Question bank order</option></select><p id="eligible" class="small"></p><button id="start" class="btn primary" style="width:100%">Start practice</button><p class="small">No account required. Scores stay only in this browser.</p><hr style="border:0;border-top:1px solid var(--line);margin:25px 0"><h2>Local progress</h2><div class="metrics"><div class="metric"><strong id="sessions">0</strong><span>Sessions</span></div><div class="metric"><strong id="correctTotal">0</strong><span>Correct</span></div><div class="metric"><strong id="attemptTotal">0</strong><span>Marked</span></div></div><button class="btn" id="clear" style="margin-top:15px">Clear history</button></aside>
+<section class="panel" aria-live="polite"><div id="welcome"><div class="eyebrow">Study at your pace</div><h2>Choose a topic or try a mixed session</h2><p>Practice mode includes 24 multiple-choice questions and 10 numerical problems across all ten labs.</p><p>Timed exam mode uses multiple-choice questions only. Answers and solutions appear after you submit.</p><div class="warn"><strong>One question, one appearance.</strong> If your selection has fewer questions than requested, you will get each available question once.</div><p>Assume ideal capacitors and negligible edge effects. For numerical questions, use the unit shown and give at least three significant figures unless the result is exact.</p></div>
+<div id="active" class="hidden"><div style="display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap"><span class="pill" id="tag"></span><span id="clock" class="clock"></span></div><div class="progress"><div id="bar"></div></div><div id="meta" class="small"></div><div id="question" class="q"></div><div id="fig"></div><div id="choices" class="choices"></div><div id="written" class="hidden"><div id="answers" class="answergrid"></div><label class="field" for="work">Your working (optional)</label><textarea id="work" placeholder="Write your steps here."></textarea></div><div id="feedback" class="feedback hidden"></div><div class="actions"><button id="check" class="btn primary">Check answer</button><button id="next" class="btn">Next →</button></div><button class="btn" id="end" style="margin-top:14px">End attempt early</button><p id="examNote" class="small hidden">Your selection is saved automatically. Solutions appear after submission.</p></div>
+<div id="summary" class="hidden"><div class="eyebrow">Session complete</div><h2 id="summaryTitle"></h2><p id="summaryLine"></p><div id="results" class="results"></div><div class="actions"><button class="btn primary" id="again">Start another session</button><button class="btn" id="print">Print results</button></div></div></section></main><footer>Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</footer>
+<script type="application/json" id="bank">[
+ {
+  "id": "Q01",
+  "topic": "Charge and capacitance",
+  "q": "Which expression is equivalent to one farad?",
+  "solution": "C = Q/ΔV. Dividing charge in coulombs by voltage in volts gives farads.",
+  "fig": "",
+  "type": "mc",
+  "options": [
+   "1 V/C",
+   "1 C/V",
+   "1 J/C",
+   "1 C·V"
+  ],
+  "correct": 1,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q02",
+  "topic": "Charge and capacitance",
+  "q": "The two plates carry +8 μC and −8 μC. What is the net charge of the pair?",
+  "solution": "Add the signed charges.\n(+8) + (−8) = 0 μC.\nThe charge magnitude on either plate is 8 μC.",
+  "fig": "",
+  "type": "mc",
+  "options": [
+   "0 μC",
+   "8 μC",
+   "16 μC",
+   "−8 μC"
+  ],
+  "correct": 0,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q03",
+  "topic": "Charge and capacitance",
+  "q": "A battery doubles the voltage across an ideal capacitor of fixed geometry and dielectric. What changes?",
+  "solution": "The geometry and material determine C.\nQ = CΔV, so doubling ΔV doubles Q.",
+  "fig": "",
+  "type": "mc",
+  "options": [
+   "Both Q and C double",
+   "Q stays constant and C doubles",
+   "Q halves and C stays constant",
+   "Q doubles and C stays constant"
+  ],
+  "correct": 3,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q04",
+  "topic": "Charge and capacitance",
+  "q": "A capacitor holds 36 μC on its positive plate at 9 V. Find its capacitance.",
+  "solution": "C = Q/ΔV\nC = 36 μC / 9 V = 4 μF",
+  "fig": "",
+  "type": "numeric",
+  "value": 4.0,
+  "unit": "μF",
+  "level": "Numerical"
+ },
+ {
+  "id": "Q05",
+  "topic": "Parallel plates",
+  "q": "The plate area doubles and the separation triples. What is the new capacitance in terms of the original C? The material is unchanged.",
+  "solution": "C = εA/d\nC′/C = (2A/A)(d/3d) = 2/3",
+  "fig": "",
+  "type": "mc",
+  "options": [
+   "3C/2",
+   "2C/3",
+   "6C",
+   "C/6"
+  ],
+  "correct": 1,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q06",
+  "topic": "Parallel plates",
+  "q": "A charged air capacitor is disconnected from its battery. The plate separation doubles. What happens to the field between the plates? Ignore edge effects.",
+  "solution": "Q and A are fixed.\nE = Q/(ε₀A), independent of separation. The voltage doubles.",
+  "fig": "",
+  "type": "mc",
+  "options": [
+   "It stays the same",
+   "It doubles",
+   "It halves",
+   "It falls to zero"
+  ],
+  "correct": 0,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q07",
+  "topic": "Parallel plates",
+  "q": "The left plate is at +12 V and the right plate at 0 V. They are 3 mm apart. What is the electric field between them?",
+  "solution": "E = ΔV/d = 12/(3 × 10⁻³) = 4,000 V/m.\nThe field points from higher to lower potential.",
+  "fig": "plates",
+  "type": "mc",
+  "options": [
+   "4,000 V/m to the left",
+   "4 V/m to the right",
+   "36,000 V/m to the left",
+   "4,000 V/m to the right"
+  ],
+  "correct": 3,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q08",
+  "topic": "Parallel plates",
+  "q": "A vacuum capacitor has a plate overlap area of 200 cm² and a gap of 2.00 mm. Find C in pF. Use ε₀ = 8.85 × 10⁻¹² F/m.",
+  "solution": "A = 200 × 10⁻⁴ = 0.0200 m²\nd = 0.00200 m\nC = ε₀A/d = 8.85 × 10⁻¹¹ F = 88.5 pF",
+  "fig": "",
+  "type": "numeric",
+  "value": 88.5,
+  "unit": "pF",
+  "level": "Numerical"
+ },
+ {
+  "id": "Q09",
+  "topic": "Coaxial capacitors",
+  "q": "A long coaxial cable has inner conductor radius a and outer conductor inner radius b. Which expression gives its vacuum capacitance per unit length?",
+  "solution": "Integrating the radial field gives ΔV = λ ln(b/a)/(2πε₀).\nC/L = λ/ΔV = 2πε₀/ln(b/a).",
+  "fig": "coax",
+  "type": "mc",
+  "options": [
+   "2πε₀ ln(b/a)",
+   "2πε₀ / ln(b/a)",
+   "2πε₀ / ln(a/b)",
+   "4πε₀(b/a)"
+  ],
+  "correct": 1,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q10",
+  "topic": "Coaxial capacitors",
+  "q": "Both radii of a long coaxial capacitor are doubled. Its length and dielectric stay fixed. What happens to C?",
+  "solution": "The ratio 2b/(2a) equals b/a.\nNeither ln(b/a) nor the length changes.",
+  "fig": "coax",
+  "type": "mc",
+  "options": [
+   "It is unchanged",
+   "It doubles",
+   "It quadruples",
+   "It halves"
+  ],
+  "correct": 0,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q11",
+  "topic": "Coaxial capacitors",
+  "q": "A coaxial cable has a capacitance of 80 pF per metre. What is the capacitance of a 2.5 m section?",
+  "solution": "C = (C/L)L\nC = (80 pF/m)(2.5 m) = 200 pF",
+  "fig": "",
+  "type": "numeric",
+  "value": 200.0,
+  "unit": "pF",
+  "level": "Numerical"
+ },
+ {
+  "id": "Q12",
+  "topic": "Spherical capacitors",
+  "q": "A spherical capacitor has inner radius a and outer radius b. As b approaches infinity, what does its vacuum capacitance approach?",
+  "solution": "C = 4πε₀a/(1 − a/b)\nAs b → ∞, a/b → 0. This gives the isolated sphere result.",
+  "fig": "sphere",
+  "type": "mc",
+  "options": [
+   "Zero",
+   "Infinity",
+   "4πε₀a",
+   "4πε₀a/3"
+  ],
+  "correct": 2,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q13",
+  "topic": "Spherical capacitors",
+  "q": "The outer radius of a spherical capacitor decreases toward the inner radius while the inner radius stays fixed. How does C change?",
+  "solution": "1/C = (1/a − 1/b)/(4πε₀).\nAs b decreases toward a, the difference shrinks, so C increases.",
+  "fig": "sphere",
+  "type": "mc",
+  "options": [
+   "It decreases",
+   "It increases",
+   "It stays constant",
+   "It becomes negative"
+  ],
+  "correct": 1,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q14",
+  "topic": "Spherical capacitors",
+  "q": "Two concentric conducting spheres in vacuum have radii 3 cm and 6 cm. Find C in pF. Use k = 9.00 × 10⁹ N·m²/C².",
+  "solution": "C = ab/[k(b − a)]\nC = (0.03)(0.06)/[(9 × 10⁹)(0.03)] F\nC = 6.67 pF",
+  "fig": "sphere",
+  "type": "numeric",
+  "value": 6.667,
+  "unit": "pF",
+  "level": "Numerical"
+ },
+ {
+  "id": "Q15",
+  "topic": "Parallel circuits",
+  "q": "A 2 μF and a 4 μF capacitor are connected in parallel across 12 V. Which quantity must be the same for both?",
+  "solution": "Each branch connects to the same two nodes. Both voltages are 12 V. The larger capacitor stores more charge and energy.",
+  "fig": "parallel",
+  "type": "mc",
+  "options": [
+   "Charge magnitude",
+   "Stored energy",
+   "Capacitance",
+   "Potential difference"
+  ],
+  "correct": 3,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q16",
+  "topic": "Parallel circuits",
+  "q": "A 3 μF capacitor is connected across an ideal 10 V battery. A second capacitor is added in parallel. What is the final charge magnitude on the original capacitor?",
+  "solution": "The battery maintains 10 V across the original branch.\nQ = (3 μF)(10 V) = 30 μC.",
+  "fig": "",
+  "type": "mc",
+  "options": [
+   "15 μC",
+   "60 μC",
+   "30 μC",
+   "0 μC"
+  ],
+  "correct": 2,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q17",
+  "topic": "Parallel circuits",
+  "q": "The two branches shown are connected across 12 V. Find the total charge supplied to the positive plates.",
+  "solution": "Ceq = 2 + 4 = 6 μF\nQ = Ceq ΔV = (6 μF)(12 V) = 72 μC",
+  "fig": "parallel",
+  "type": "numeric",
+  "value": 72.0,
+  "unit": "μC",
+  "level": "Numerical"
+ },
+ {
+  "id": "Q18",
+  "topic": "Series circuits",
+  "q": "Initially uncharged 3 μF and 6 μF capacitors are connected in series across 12 V. What voltage appears across the 3 μF capacitor?",
+  "solution": "Ceq = (3 × 6)/(3 + 6) = 2 μF\nQ = (2 μF)(12 V) = 24 μC\nΔV₃ = 24/3 = 8 V",
+  "fig": "series",
+  "type": "mc",
+  "options": [
+   "8 V",
+   "4 V",
+   "6 V",
+   "12 V"
+  ],
+  "correct": 0,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q19",
+  "topic": "Series circuits",
+  "q": "Why do two initially uncharged capacitors connected in series acquire equal charge magnitudes when connected to a battery?",
+  "solution": "No charge can enter or leave the isolated middle conductor. Its two plates acquire equal and opposite charges.",
+  "fig": "series",
+  "type": "mc",
+  "options": [
+   "The battery supplies equal voltage to each",
+   "The two capacitances become equal",
+   "Each capacitor stores the same energy",
+   "The isolated middle conductor retains zero net charge"
+  ],
+  "correct": 3,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q20",
+  "topic": "Series circuits",
+  "q": "Two capacitors in series have an equivalent capacitance of 3 μF. One is 12 μF. Find the other capacitance.",
+  "solution": "1/C₂ = 1/Ceq − 1/C₁\n1/C₂ = 1/3 − 1/12 = 1/4 in inverse μF\nC₂ = 4 μF",
+  "fig": "",
+  "type": "numeric",
+  "value": 4.0,
+  "unit": "μF",
+  "level": "Numerical"
+ },
+ {
+  "id": "Q21",
+  "topic": "Mixed networks",
+  "q": "What is the equivalent capacitance between A and B in the network shown?",
+  "solution": "The parallel pair gives 2 + 4 = 6 μF.\nThis is in series with 6 μF.\nCeq = (6 × 6)/(6 + 6) = 3 μF.",
+  "fig": "mixed",
+  "type": "mc",
+  "options": [
+   "12 μF",
+   "3 μF",
+   "6 μF",
+   "1 μF"
+  ],
+  "correct": 1,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q22",
+  "topic": "Mixed networks",
+  "q": "The initially uncharged network shown is connected across 12 V between A and B. What is the charge magnitude on the 4 μF capacitor?",
+  "solution": "The two 6 μF capacitors in parallel give 12 μF.\nCeq = (12 × 4)/(12 + 4) = 3 μF.\nThe series charge is (3 μF)(12 V) = 36 μC.",
+  "fig": "mixed2",
+  "type": "mc",
+  "options": [
+   "36 μC",
+   "48 μC",
+   "16 μC",
+   "24 μC"
+  ],
+  "correct": 0,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q23",
+  "topic": "Mixed networks",
+  "q": "In the network shown, what capacitance must replace X to give 5 μF between A and B?",
+  "solution": "The series branch must contribute 5 − 2 = 3 μF.\n1/X = 1/3 − 1/6 = 1/6 in inverse μF.\nX = 6 μF.",
+  "fig": "inverse",
+  "type": "numeric",
+  "value": 6.0,
+  "unit": "μF",
+  "level": "Numerical"
+ },
+ {
+  "id": "Q24",
+  "topic": "Energy and energy density",
+  "q": "A fixed capacitor is charged from 3 V to 9 V. By what factor does its stored energy increase?",
+  "solution": "U = ½C(ΔV)²\nU₂/U₁ = (9/3)² = 9",
+  "fig": "",
+  "type": "mc",
+  "options": [
+   "3",
+   "6",
+   "9",
+   "27"
+  ],
+  "correct": 2,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q25",
+  "topic": "Energy and energy density",
+  "q": "Two capacitors carry equal charge magnitudes. The first has twice the capacitance of the second. What is U₁/U₂?",
+  "solution": "U = Q²/(2C)\nAt fixed Q, U₁/U₂ = C₂/C₁ = 1/2.",
+  "fig": "",
+  "type": "mc",
+  "options": [
+   "2",
+   "1/2",
+   "4",
+   "1"
+  ],
+  "correct": 1,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q26",
+  "topic": "Energy and energy density",
+  "q": "Which expression gives the energy stored per unit volume in a vacuum electric field of magnitude E?",
+  "solution": "Divide U = ½C(ΔV)² by the volume Ad.\nSubstitute C = ε₀A/d and ΔV = Ed.\nu = ½ε₀E².",
+  "fig": "",
+  "type": "mc",
+  "options": [
+   "½ε₀E²",
+   "ε₀E²",
+   "½ε₀E",
+   "E²/(2ε₀)"
+  ],
+  "correct": 0,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q27",
+  "topic": "Energy and energy density",
+  "q": "A 20 μF capacitor discharges from 10 V to 6 V. How much energy does it release in mJ?",
+  "solution": "Energy released = ½C(Vᵢ² − Vf²)\n= ½(20 × 10⁻⁶)(100 − 36) J\n= 0.00064 J = 0.64 mJ",
+  "fig": "",
+  "type": "numeric",
+  "value": 0.64,
+  "unit": "mJ",
+  "level": "Numerical"
+ },
+ {
+  "id": "Q28",
+  "topic": "Dielectrics",
+  "q": "An isolated charged capacitor initially has a voltage of 12 V. A dielectric with κ = 3 fills the entire gap. What is the new voltage?",
+  "solution": "The battery is disconnected, so Q stays fixed.\nC′ = 3C\nΔV′ = Q/(3C) = 12/3 = 4 V",
+  "fig": "",
+  "type": "mc",
+  "options": [
+   "12 V",
+   "36 V",
+   "4 V",
+   "9 V"
+  ],
+  "correct": 2,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q29",
+  "topic": "Dielectrics",
+  "q": "A capacitor stays connected to a battery as a dielectric with κ = 4 fills the gap. How do charge magnitude and stored energy change?",
+  "solution": "The battery fixes ΔV and C′ = 4C.\nQ = CΔV and U = ½C(ΔV)² both scale with C.",
+  "fig": "",
+  "type": "mc",
+  "options": [
+   "Both become one quarter as large",
+   "Both become four times as large",
+   "Charge quadruples and energy stays constant",
+   "Charge stays constant and energy quadruples"
+  ],
+  "correct": 1,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q30",
+  "topic": "Dielectrics",
+  "q": "A dielectric slab fills half the plate area and spans the full gap. The other half is vacuum. Which model gives the capacitance when edge effects are negligible?",
+  "solution": "Both regions span the same potential difference. Their charges add, so the regions act in parallel.",
+  "fig": "slab",
+  "type": "mc",
+  "options": [
+   "Two capacitors in parallel with equal areas",
+   "Two capacitors in series with equal areas",
+   "One vacuum capacitor with twice the gap",
+   "One fully filled capacitor with the original area"
+  ],
+  "correct": 0,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q31",
+  "topic": "Dielectrics",
+  "q": "An air capacitor has C = 5 μF. With a material filling the gap, it holds 120 μC at 6 V. Find the dielectric constant κ. Treat air as vacuum.",
+  "solution": "C′ = Q/ΔV = 120/6 = 20 μF\nκ = C′/C = 20/5 = 4",
+  "fig": "",
+  "type": "numeric",
+  "value": 4.0,
+  "unit": "dimensionless",
+  "level": "Numerical"
+ },
+ {
+  "id": "Q32",
+  "topic": "Dielectric breakdown",
+  "q": "A material has a dielectric strength of 3.0 × 10⁶ V/m. At what voltage does breakdown begin across a 0.50 mm uniform gap?",
+  "solution": "d = 0.50 × 10⁻³ m\nVbreak = Emax d = (3.0 × 10⁶)(0.50 × 10⁻³) = 1,500 V",
+  "fig": "",
+  "type": "mc",
+  "options": [
+   "6,000 V",
+   "150 V",
+   "1,500 V",
+   "15,000 V"
+  ],
+  "correct": 2,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q33",
+  "topic": "Dielectric breakdown",
+  "q": "Two insulating materials have the same dielectric constant but different dielectric strengths. For identical capacitor geometry, which statement is correct?",
+  "solution": "C = κε₀A/d depends on κ.\nVbreak = Emax d depends on dielectric strength, a separate property.",
+  "fig": "",
+  "type": "mc",
+  "options": [
+   "They give different capacitances but equal breakdown voltages",
+   "They give equal capacitances but different breakdown voltages",
+   "Both capacitance and breakdown voltage must be equal",
+   "The stronger material must give a larger capacitance"
+  ],
+  "correct": 1,
+  "level": "Multiple choice"
+ },
+ {
+  "id": "Q34",
+  "topic": "Dielectric breakdown",
+  "q": "The field in a parallel-plate capacitor must stay at or below 2.0 × 10⁶ V/m at 800 V. Find the minimum gap in mm.",
+  "solution": "dmin = ΔV/Emax\n= 800/(2.0 × 10⁶) m\n= 4.0 × 10⁻⁴ m = 0.40 mm",
+  "fig": "",
+  "type": "numeric",
+  "value": 0.4,
+  "unit": "mm",
+  "level": "Numerical"
+ }
+]</script>
+<script>
+'use strict';
+const BANK=JSON.parse(document.getElementById('bank').textContent),$=id=>document.getElementById(id);
+const KEY='physics102_ch26_practice_v1';let mode='practice',session=[],pos=0,selected={},checked={},timer=null,deadline=0,complete=false;
+const topics=[...new Set(BANK.map(x=>x.topic))].sort();for(const t of topics){const o=document.createElement('option');o.value=t;o.textContent=t;$('topic').append(o)}
+const hist=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{sessions:0,correct:0,attempts:0}}catch{return {sessions:0,correct:0,attempts:0}}};
+function showHistory(){const h=hist();$('sessions').textContent=h.sessions;$('correctTotal').textContent=h.correct;$('attemptTotal').textContent=h.attempts}showHistory();
+$('clear').onclick=()=>{if(confirm('Clear locally saved session history?')){localStorage.removeItem(KEY);showHistory()}};
+function diagram(key){
+ if(!key)return '';
+ const path=d=>'<path d="'+d+'" stroke="#31465c" stroke-width="2.6" fill="none"/>',
+ txt=(x,y,v)=>'<text x="'+x+'" y="'+y+'" fill="#24465b" text-anchor="middle" font-size="16" font-weight="650">'+v+'</text>',
+ cap=(x,y,v)=>path('M'+(x-6)+' '+(y-15)+'v30m12 -30v30')+txt(x,y-22,v==='X'?'X':v+' μF');
+ let art='',alt='';
+ if(key==='coax'||key==='sphere'){
+ alt=key==='coax'?'Coaxial cable cross section. Inner conductor radius a and outer conductor inner radius b.':'Concentric spheres with inner radius a and outer radius b.';
+ art='<circle cx="160" cy="90" r="75" fill="#efeafb" stroke="#73609f" stroke-width="6"/><circle cx="160" cy="90" r="33" fill="#abdfd1" stroke="#277a70" stroke-width="3"/>'+path('M193 90H160V18')+txt(178,83,'a')+txt(147,45,'b');
+ }else if(key==='plates'){
+ alt='Left plate at +12 V and right plate at 0 V, separated by 3 mm.';
+ art=path('M96 20V158M224 20V158M96 90H224M106 84L96 90L106 96M214 84L224 90L214 96')+txt(49,96,'+12 V')+txt(269,96,'0 V')+txt(160,78,'3 mm');
+ }else if(key==='slab'){
+ alt='Dielectric on the left and vacuum on the right, both spanning the full gap.';
+ art='<rect x="30" y="36" width="130" height="108" fill="#a9dfd1"/>'+path('M30 36H290M30 144H290')+txt(95,96,'Dielectric')+txt(225,96,'Vacuum');
+ }else{
+ art=txt(15,97,'A')+txt(305,97,'B');
+ if(key==='series'){
+ alt='3 and 6 microfarads in series between A and B.';
+ art+=path('M28 90H94M106 90H214M226 90H292')+cap(100,90,3)+cap(220,90,6);
+ }else if(key==='inverse'){
+ alt='A 2 microfarad branch in parallel with a series combination of 6 microfarads and X.';
+ art+=path('M28 90H53M53 90V52H154M166 52H267V90H292M53 90V141H104M116 141H204M216 141H267V90')+cap(160,52,2)+cap(110,141,6)+cap(210,141,'X');
+ }else{
+ const [a,b,c]=key==='mixed2'?[6,6,4]:[2,4,key==='mixed'?6:0];
+ alt=a+' and '+b+' microfarads in parallel'+(c?', in series with '+c+' microfarads.':'.');
+ art+=path('M28 90H55M55 90V52H119M131 52H194V141H131M119 141H55V90M194 90H'+(c?'242M254 90H292':'292'))+cap(125,52,a)+cap(125,141,b)+(c?cap(248,90,c):'');
+ }
+ }
+ return '<svg class="diagram" role="img" aria-label="'+alt+'" viewBox="0 0 320 180">'+art+'</svg>';
+}
+
+function pool(){return BANK.filter(q=>($('topic').value==='all'||q.topic===$('topic').value)&&(mode==='exam'||$('kind').value==='all'||q.type===$('kind').value)&&(mode!=='exam'||q.type==='mc'))}
+function size(){return Math.min(pool().length,$('count').value==='all'?Infinity:+$('count').value)}
+function eligible(){$('start').textContent=(mode==='exam'?'Start exam':'Start practice')+' · '+size()+' questions';$('eligible').textContent=pool().length+' eligible questions'+(mode==='exam'?' (multiple choice only)':'');$('start').disabled=pool().length===0}
+['topic','kind','count'].forEach(x=>$(x).addEventListener('change',eligible));eligible();
+function setMode(m){mode=m;$('practiceTab').classList.toggle('selected',m==='practice');$('examTab').classList.toggle('selected',m==='exam');$('kind').disabled=m==='exam';$('count').value='20';$('modeNote').textContent=m==='exam'?'20 minutes · Multiple choice only. Solutions appear after submission.':'Practice questions one by one, with numerical checks and worked solutions.';eligible()}
+$('practiceTab').onclick=()=>setMode('practice');$('examTab').onclick=()=>setMode('exam');
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){let p=pool();if(!p.length)return;
+document.querySelector('aside').classList.add('busy');
+p=p.map(q=>{if(q.type!=='mc')return q;const answer=q.options[q.correct],options=shuffle([...q.options]);return {...q,options,correct:options.indexOf(answer)}});
+if($('order').value==='random')shuffle(p);session=p.slice(0,$('count').value==='all'?p.length:Math.min(+ $('count').value,p.length));selected={};checked={};pos=0;complete=false;clearInterval(timer);$('welcome').classList.add('hidden');$('summary').classList.add('hidden');$('active').classList.remove('hidden');$('examNote').classList.toggle('hidden',mode!=='exam');if(mode==='exam'){deadline=Date.now()+20*60*1000;timer=setInterval(tick,1000);tick()}else{$('clock').textContent=''}render();topQ()}
+function topQ(){$('active').scrollIntoView()}
+$('end').onclick=()=>{if(confirm('Finish now? Unanswered questions will count as missed.'))finish()};
+$('start').onclick=start;$('again').onclick=start;$('print').onclick=()=>{document.querySelectorAll('details').forEach(d=>d.open=true);window.print()};
+function tick(){const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));$('clock').textContent='Time '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(left===0&&!complete)finish()}
+function numericFields(q){return q.fields||[['Final answer ('+q.unit+')',q.value]]}
+function fieldsValid(q,vals){return numericFields(q).every((f,i)=>{const n=Number(vals[i]);return vals[i]!==''&&Number.isFinite(n)&&Math.abs(n-f[1])<=Math.max(Math.abs(f[1])*.01,1e-14)})}
+function render(){if(complete)return;const q=session[pos];$('fig').innerHTML=diagram(q.fig);$('tag').textContent=q.id+' · '+q.level;$('meta').textContent='Question '+(pos+1)+' of '+session.length+' · '+q.topic;$('bar').style.width=(100*pos/session.length)+'%';$('question').textContent=q.q;$('choices').replaceChildren();$('answers').replaceChildren();$('written').classList.toggle('hidden',q.type==='mc');$('feedback').classList.add('hidden');$('check').disabled=false;$('check').textContent='Check answer';$('check').hidden=mode==='exam';$('next').textContent=pos===session.length-1?(mode==='exam'?'Submit exam':'Finish session'):'Next →';$('work').value=(selected[q.id]||{}).work||'';
+if(q.type==='mc'){q.options.forEach((opt,i)=>{const b=document.createElement('button');b.className='choice'+(selected[q.id]?.choice===i?' chosen':'');b.textContent=String.fromCharCode(97+i)+') '+opt;b.onclick=()=>{selected[q.id]={choice:i};for(const el of $('choices').children){el.classList.toggle('chosen',el===b);el.setAttribute('aria-pressed',el===b)}$('check').textContent='Check answer'};$('choices').append(b)})}
+else{numericFields(q).forEach((f,i)=>{const lab=document.createElement('label');lab.className='field';lab.textContent=f[0];const inp=document.createElement('input');inp.type='number';inp.step='any';inp.inputMode='decimal';inp.placeholder='e.g. 1.2e-4';inp.value=(selected[q.id]?.values||[])[i]??'';inp.oninput=()=>{const a=selected[q.id]||{values:[]};a.values??=[];a.values[i]=inp.value;selected[q.id]=a};lab.append(inp);$('answers').append(lab)})}
+if(mode==='practice'&&checked[q.id])showFeedback(q)}
+function showFeedback(q){$('check').disabled=true;for(const el of document.querySelectorAll('.choice,#answers input'))el.disabled=true;const ans=selected[q.id]||{},ok=q.type==='mc'?ans.choice===q.correct:fieldsValid(q,ans.values||[]);$('feedback').classList.remove('hidden');$('feedback').classList.toggle('bad',!ok);$('feedback').textContent=(ok?'✓ Final answer correct.':'Review your answer.')+'\n\n'+(q.type==='mc'?'Correct choice: '+String.fromCharCode(97+q.correct)+') '+q.options[q.correct]+'\n\n':'')+q.solution+(q.type==='numeric'?'\n\nCompare your steps with the solution.':'');if(q.type==='mc'){[...$('choices').children].forEach((b,i)=>{b.classList.toggle('correct',i===q.correct);b.classList.toggle('wrong',i===ans.choice&&i!==q.correct)})}}
+$('check').onclick=()=>{const q=session[pos];if(!selected[q.id]||(q.type==='numeric'&&!selected[q.id].values?.[0])){alert('Enter or select an answer first.');return}if(q.type==='numeric'){const a=selected[q.id]||{values:[]};a.work=$('work').value;selected[q.id]=a}if(mode==='exam'){$('check').textContent='Answer saved';return}checked[q.id]=true;showFeedback(q);$('feedback').scrollIntoView({block:'nearest'})};
+$('next').onclick=()=>{const q=session[pos];if(q.type==='numeric'){const a=selected[q.id]||{values:[]};a.work=$('work').value;selected[q.id]=a}if(pos===session.length-1)finish();else{pos++;render();topQ()}};
+function finish(){if(complete)return;complete=true;document.querySelector("aside").classList.remove("busy");clearInterval(timer);$('active').classList.add('hidden');$('summary').classList.remove('hidden');let marked=0,correct=0,results=[];for(const q of session){const a=selected[q.id];const attempted=q.type==='mc'?a&&Number.isInteger(a.choice):a&&a.values&&a.values.some(x=>x!==''&&x!==undefined);const ok=!!attempted&&(q.type==='mc'?a.choice===q.correct:fieldsValid(q,a.values||[]));if(attempted){marked++;if(ok)correct++}results.push({q,attempted,ok})}
+$('summaryTitle').textContent=mode==='exam'?'Timed exam results':'Practice session complete';$('summaryLine').textContent=correct+' / '+session.length+' correct · '+(session.length-marked)+' unanswered · '+Math.round(100*correct/session.length)+'%';$('results').replaceChildren();for(const r of results){const item=document.createElement('details');item.className='result';const head=document.createElement('summary');head.textContent=r.q.id+' · '+(r.attempted?(r.ok?'✓ Correct':'✗ Review'):'Not answered')+' · '+r.q.q;const sol=document.createElement('p');sol.textContent=(r.q.type==='mc'?'Correct answer: '+r.q.options[r.q.correct]+'\n':'')+r.q.solution;sol.style.whiteSpace='pre-wrap';const fig=document.createElement('div');fig.innerHTML=diagram(r.q.fig);const ans=selected[r.q.id];const your=document.createElement('p');your.textContent='Your answer — '+(!r.attempted?'Unanswered':r.q.type==='mc'?r.q.options[ans.choice]:ans.values[0]+' '+r.q.unit);item.append(head,fig,your,sol);$('results').append(item)}const h=hist();h.sessions++;h.correct+=correct;h.attempts+=marked;try{localStorage.setItem(KEY,JSON.stringify(h))}catch{}showHistory();$('summary').scrollIntoView()}
+</script></body></html>
