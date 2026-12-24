@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9ff">
+  <title>Lab 03 — Electron Drift in Copper | Physics 102</title>
+  <style>:root{--ink:#26354a;--muted:#53647a;--green:#287a77;--border:#e3deed;--bg:#faf9ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse 70% 31% at 85% 0%,#e8e4ff 0,transparent 78%),radial-gradient(ellipse 60% 28% at 0% 48%,#e6f7f1 0,transparent 80%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(1080px,calc(100% - 32px));margin:auto}nav{padding:17px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.92rem}nav a,a{color:var(--green)}nav a{text-decoration:none;font-weight:700}
+.eyebrow{font-size:.77rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--green)}header.hero{padding:22px 0 13px}h1{font-size:clamp(1.85rem,4.1vw,3.05rem);line-height:1.12;letter-spacing:-.035em;margin:9px 0 12px}p{color:var(--muted)}.subtitle{max-width:780px;margin:0 0 17px}
+.eq{display:inline-block;background:#e8f7f1;border:1px solid #c3e3d8;border-radius:12px;padding:9px 13px;color:#1d5b55;font-weight:800}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(275px,.8fr);gap:19px;margin:18px 0}.panel{background:#fff;border:1px solid var(--border);border-radius:19px;padding:22px;box-shadow:0 6px 20px #3e47630a;min-width:0}
+
+h2{font-size:1.2rem;line-height:1.3;margin:0 0 12px}
+h3{font-size:1rem;margin:16px 0 7px}
+.panel p{margin:8px 0 14px}
+.visual{border:1px solid #dce8eb;border-radius:15px;background:#f8fbfe;overflow:hidden}
+canvas{display:block;width:100%;height:auto}
+.control{display:block;margin:14px 0 17px}
+.control span{display:flex;gap:8px;justify-content:space-between;font-size:.92rem;font-weight:650}
+.control output{color:var(--green);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#287a77;min-height:32px;margin:3px 0}
+button,select,input[type=number],.btn{font:inherit;border-radius:10px;border:1px solid #b6d7cd;padding:9px 12px;min-height:44px}
+select{width:100%;margin-top:6px;color:var(--ink);background:white}
+button,.btn{background:#d8f2eb;color:#1d5452;font-weight:750;cursor:pointer}
+button:hover,.btn:hover{background:#c5e9df}
+button.secondary{background:#f2edfa;color:#5e518e;border-color:#dfd5ec}
+:focus-visible{outline:3px solid #9168ac;outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+input[type=number]{width:min(100%,12rem);color:var(--ink)}
+.metric{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #e9edf2;padding:7px 0;margin:0;font-size:.94rem}
+.metric dd{margin:0;text-align:right;font-weight:750;font-variant-numeric:tabular-nums}
+.metric dt{color:var(--muted)}
+.feedback{min-height:25px;color:#1d635d;font-weight:700}
+#prediction{background:#fff4e9;border-color:#f1ddc4}
+.practice{margin:18px 0;background:#f0f9f5;border-color:#c9e2d9}
+details{margin-top:12px;border:1px solid #e0e9f0;border-radius:12px;background:#f7fafc;padding:10px 14px}
+summary{cursor:pointer;font-weight:750;color:#1d5452;padding:5px 0}
+.steps{padding-left:23px}
+.steps li{margin:8px 0;overflow-wrap:anywhere}
+.note,footer{font-size:.87rem;color:#53647a}
+footer{border-top:1px solid var(--border);padding:21px 0;margin-top:32px}
+.lab-nav{border-top:1px solid var(--border)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0 42px}
+.card{display:flex;flex-direction:column}
+.card p{flex:1}
+.card .btn{align-self:flex-start;text-decoration:none}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){.layout{grid-template-columns:1fr}.panel{padding:16px}.wrap{width:calc(100% - 26px)}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.plate-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.plate-readings div{display:grid;gap:3px;padding:9px;border:1px solid #efdbcf;border-radius:10px;background:#fff0e6;color:#773f36;text-align:center}
+.plate-readings div+div{background:#e6eff9;border-color:#d5e2f3;color:#345879}
+.plate-readings span{font-size:.85rem}
+</style>
+<style>
+.hero .eq{margin:0 5px 5px 0}
+svg{width:100%;display:block;font:13px system-ui;touch-action:pan-y}
+#wire{display:block;width:100%}#motion{margin:12px 0;gap:12px}#motion label{display:flex;gap:6px;align-items:center}#motion input{width:19px;height:19px;accent-color:#226a67}.metric dd{overflow-wrap:anywhere}.metric dt{min-width:30%}.plate-readings strong{font-size:.94rem}.panel{overflow-wrap:anywhere}
+.readout{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:700;padding:10px 14px;background:#ebf1fb;color:#514488}
+.readout strong{color:#12655f}
+#experiment{scroll-margin:10px}
+#controls .control{margin:10px 0}
+#controls .control span{font-size:1rem}
+#controls output{white-space:nowrap}
+#controls input{display:block;margin-bottom:0}
+#controls .plate-readings{margin:12px 0}
+#controls .note{margin-bottom:0}
+#prediction{margin:18px 0}
+#prediction article+article{border-top:1px solid #ead2bb;margin-top:18px;padding-top:14px}
+#prediction h3{margin-top:0}
+button[aria-pressed=true]{color:white;background:#226a67;border-color:#226a67}
+.feedback:empty{display:none}
+.feedback.retry{color:#963d22}
+#practice-question{font-weight:600;color:var(--ink)}
+#practice-form label{display:block;margin-bottom:6px}
+#progress{font-size:.92rem}
+#next{margin-top:12px}
+#comparison{background:#f2edff;padding:10px 13px;border-radius:10px;color:#514488}
+@media(max-width:740px){
+header.hero{padding:4px 0 0}
+.layout{gap:10px;margin:12px 0}
+#experiment .panel{padding:13px}
+#experiment h2{font-size:1.08rem;margin-bottom:8px}
+#experiment .note{margin:7px 0}
+#controls .control span{font-size:.92rem}
+.actions button{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" data-lab="3">
+<nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 27</strong><div><a href="index.html">← All Chapter 27 labs</a> · <a href="../index.html">Course home</a></div></nav>
+<header class="hero">
+  <div class="eyebrow">Interactive Laboratory 03 · Current and Resistance</div>
+  <h1>Electron Drift in Copper</h1>
+  <p class="subtitle">When current flows to the right, which way do the electrons drift? Reverse the current, then try a wider copper wire.</p>
+<div class="eq">|I| = n e A v<sub>d</sub></div><div class="eq">v<sub>d</sub> = |I| / (n e A)</div>
+</header>
+<main>
+<div class="layout" id="experiment">
+<section class="panel">
+<h2>1. Explore electron motion</h2>
+<div class="visual">
+<div class="readout"><span id="point"></span><strong id="speed"></strong></div>
+<canvas id="wire" width="960" height="560" role="img"></canvas>
+</div>
+<div class="actions" id="motion"><button id="pause" class="secondary">Pause motion</button><label><input id="thermal" type="checkbox" checked> Show random motion</label></div>
+<p id="description" class="note"></p>
+<p class="note">The arrows show direction. Motion is exaggerated so you can see the drift. Switch off random motion to isolate the average motion.</p>
+<p id="comparison" hidden></p>
+<details><summary>Why do the arrows point opposite ways?</summary><p>Conventional current follows the direction a positive charge would move. An electron carries negative charge, so electrons drifting left produce a current to the right.</p><p>Drift speed is the magnitude of the average velocity. Individual electrons can move much faster in many directions.</p></details>
+</section>
+<section class="panel" id="controls">
+<h2>2. Change one quantity</h2>
+<label class="control" for="amps"><span>Current I <output id="iOut" for="amps"></output></span><input id="amps" type="range" min="-2" max="2" step=".05" value=".65"></label>
+<div class="actions"><button id="reverse">Reverse current</button><button class="secondary" id="zero">Set to 0 A</button></div>
+<p class="note">Positive current points right. Negative current points left.</p>
+<label class="control" for="area"><span>Area A <output id="aOut" for="area"></output></span><input id="area" type="range" min=".5" max="5" step=".1" value="2.5"></label>
+<button class="secondary" id="reset">Reset experiment</button>
+<div class="plate-readings"><div><span>Current</span><strong id="idir"></strong></div><div><span>Electron drift</span><strong id="edir"></strong></div></div>
+<p class="note">For this copper wire, n = 8.50 × 10²⁸ electrons/m³. The magnitude of the charge on one electron is e = 1.60 × 10⁻¹⁹ C.</p>
+</section></div>
+<section class="panel" id="prediction">
+  <h2>3. Predict, then test</h2>
+  <p>Each test starts at +0.65 A and 2.50 mm². Pick an answer, then test it in the wire.</p><div id="tests"></div>
+</section>
+<div class="layout">
+  <section class="panel">
+    <h2>4. Read your measurements</h2>
+    <dl id="measurements"></dl>
+    <p class="note">The one-minute distance describes the net drift at constant current. Random motion makes an individual electron’s path much longer.</p>
+</section><section class="panel"><h2>5. Calculate the drift speed</h2><p>Copper wire example · Page 7. Reset to restore the lecture values.</p>
+<details id="live"><summary>Show calculation steps</summary><ol class="steps" id="steps"></ol></details>
+    <p class="note">The steps update with the sliders.</p>
+  </section>
+</div>
+<section class="panel practice">
+  <h2>6. Practice problems</h2>
+  <div id="tabs" class="actions"></div>
+  <p id="progress" role="status"></p>
+  <p id="practice-question"></p>
+  <form id="practice-form">
+    <label for="answer" id="answer-label"></label>
+    <div class="actions"><input type="text" id="answer" style="font:inherit;max-width:100%;padding:10px;border-radius:10px;border:1px solid #b6d7cd" required><button>Check answer</button></div>
+  </form>
+  <p class="feedback" id="feedback" role="status"></p>
+  <details id="solution"><summary>Show worked solution</summary><ol class="steps" id="worked"></ol></details>
+  <button class="secondary" id="next">Next question →</button>
+</section>
+</main>
+<nav class="lab-nav" aria-label="Lab navigation"><a href="lab_02.html">← Lab 2</a><a href="index.html#lab-04">Next lab →</a></nav>
+</div>
+<footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const amps=el('amps'),area=el('area'),canvas=el('wire'),ctx=canvas.getContext('2d'),thermal=el('thermal');
+const fmt=x=>Number(x.toPrecision(4)).toString();
+function sci(x){
+ if(!x)return '0';
+ const k=Math.floor(Math.log10(x));
+ return fmt(x/10**k)+' × 10<sup>'+k+'</sup>';
+}
+let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,shift=0,last=0,clock=0,rate=0;
+const particles=Array.from({length:24},(_,k)=>({x:Math.random()*2-1,y:Math.random()*2-1,dx:0,dy:0}));
+function draw(dt=0){
+ const W=Math.max(260,Math.round(canvas.clientWidth)),H=Math.round(W*.48+94);
+ if(canvas.width!==W*2||canvas.height!==H*2){canvas.width=W*2;canvas.height=H*2}
+ ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,W,H);
+ const sign=Math.sign(+amps.value),mid=H/2,h=(H-128)*Math.sqrt(+area.value/5),cw=W-32;
+ function arrow(d,y,text,c){
+  ctx.fillStyle=c;ctx.font='bold '+(W<360?13:15)+'px system-ui';ctx.textAlign='center';ctx.fillText(text,W/2,y);
+  if(!d)return;
+  const a=W/2-d*W*.29,b=W-a;
+  ctx.strokeStyle=c;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a,y+15);ctx.lineTo(b,y+15);ctx.lineTo(b-d*9,y+9);ctx.moveTo(b,y+15);ctx.lineTo(b-d*9,y+21);ctx.stroke();
+ }
+ arrow(sign,22,sign?'Conventional current':'No current','#14746e');
+ arrow(-sign,H-36,sign?'Electron drift':'No net drift','#7050a2');
+ ctx.fillStyle='#ffe8d4';ctx.fillRect(9,mid-h/2,W-18,h);
+ ctx.strokeStyle='#b67743';ctx.lineWidth=2;ctx.strokeRect(9,mid-h/2,W-18,h);
+ shift=(shift+dt*rate)%1;clock+=dt;
+ const rows=Math.max(1,Math.min(4,Math.floor(h/26))),cols=W<360?5:6;
+ const r=Math.min(10,h/rows*.29);
+ for(let k=0;k<rows*cols;k++){
+  const p=particles[k];
+  if(dt&&thermal.checked){
+   if(Math.random()<dt*6){p.dx=Math.random()*2-1;p.dy=Math.random()*2-1}
+   p.x+=dt*p.dx*4;p.y+=dt*p.dy*4;
+   for(let u of ['x','y'])if(Math.abs(p[u])>1){p[u]=Math.sign(p[u]);p['d'+u]*=-1}
+  }
+  const row=Math.floor(k/cols),offset=thermal.checked?p.x*.26:0;
+  const x=16+cw*((3+shift+(k%cols+.5+offset+row*.19)/cols)%1);
+  const y=mid-h/2+h*(row+.5+(thermal.checked?p.y*.19:0))/rows;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle='#7154a4';ctx.fill();
+  ctx.fillStyle='white';ctx.fillRect(x-r*.52,y-1,r*1.04,2)
+ }
+}
+function tick(now){
+ if(running)draw(last?Math.min(.05,(now-last)/1000):0);
+ last=now;requestAnimationFrame(tick)
+}
+function motion(){el('pause').textContent=running?'Pause motion':'Play motion'}
+el('pause').onclick=()=>{running=!running;motion()};
+motion();requestAnimationFrame(tick);
+function render(){
+ const i=+amps.value,a=+area.value,den=8.5e28*1.6e-19*a*1e-6,v=Math.abs(i)/den,u=v*1e6;
+ const dir=i>0?'Right':i<0?'Left':'None',drift=i>0?'Left':i<0?'Right':'None';
+ const signed=(i>0?'+':'')+i+' A';
+ rate=-Math.sign(i)*u*.004;
+ el('iOut').value=signed;el('aOut').value=a+' mm²';
+ el('point').textContent='I = '+signed;el('speed').textContent='Drift speed = '+fmt(u)+' μm/s';
+ el('idir').textContent=dir;el('edir').textContent=drift;
+ el('reverse').disabled=el('zero').disabled=!i;
+ el('description').textContent=i?'Electrons drift '+drift.toLowerCase()+' at '+fmt(u)+' μm/s while conventional current points '+dir.toLowerCase()+'.':'At zero current, random motion continues in the wire. The average drift is zero.';
+ canvas.setAttribute('aria-label',el('description').textContent);
+ el('measurements').innerHTML=[['Current',signed],['Area',a+' × 10⁻⁶ m²'],['Drift speed',sci(v)+' m/s'],['Drift direction',drift],['Net drift in 1 min',fmt(u*60/1000)+' mm']].map(([k,x])=>'<div class="metric"><dt>'+k+'</dt><dd>'+x+'</dd></div>').join('');
+ el('steps').innerHTML=['|I| = '+Math.abs(i)+' A','1 mm² = (10⁻³ m)² = 10⁻⁶ m²','A = '+a+' × 10⁻⁶ m²','n e A = (8.50 × 10²⁸)(1.60 × 10⁻¹⁹)('+a+' × 10⁻⁶)','n e A = '+sci(den)+' C/m','v<sub>d</sub> = |I| / (n e A)','v<sub>d</sub> = '+Math.abs(i)+' / ('+sci(den)+') m/s','v<sub>d</sub> ≈ '+sci(v)+' m/s','v<sub>d</sub> ≈ '+fmt(u)+' μm/s'].map(x=>'<li>'+x+'</li>').join('');
+ draw()
+}
+function setExperiment(i,a,message=''){
+ amps.value=i;area.value=a;el('comparison').hidden=!message;el('comparison').textContent=message;render()
+}
+for(const input of [amps,area])input.oninput=()=>setExperiment(amps.value,area.value);
+thermal.onchange=()=>draw();
+window.addEventListener('resize',()=>draw());
+el('reverse').onclick=()=>setExperiment(-amps.value,area.value);
+el('zero').onclick=()=>setExperiment(0,area.value);
+const trials=[
+ ['A. Reverse the current to −0.65 A. How do the electrons drift?',['Left at the same speed','Right at the same speed','Right at twice the speed'],1,-.65,2.5,'Both arrows reverse. The current magnitude is unchanged, so the speed remains 19.12 μm/s.'],
+ ['B. Double the area to 5 mm² at the same current. What happens to drift speed?',['It halves','It doubles','It stays fixed'],0,.65,5,'Twice as many carriers are available per unit length. The same current needs only half the drift speed.'],
+ ['C. Switch off the current. What happens to the electrons?',['They all stop','They keep drifting left','They move randomly with zero net drift'],2,0,2.5,'Random motion continues in all directions. With no net drift, the current is zero.']
+];
+for(const [prompt,options,key,currentSetting,surface,why] of trials){
+  const article=document.createElement('article');
+  article.innerHTML='<h3>'+prompt+'</h3><div class="actions"></div><p class="feedback" role="status"></p><button class="secondary" hidden>Test prediction ↑</button>';
+  const group=article.querySelector('div'), feedback=article.querySelector('p'), compare=article.querySelector('button');
+  options.forEach((option,i)=>{
+    const btn=document.createElement('button');
+    btn.textContent=option;
+    btn.setAttribute('aria-pressed','false');
+    btn.onclick=()=>{
+      for(const b of group.children)b.setAttribute('aria-pressed',String(b===btn));
+      feedback.textContent=(i===key?'Correct. ':'Check your prediction. ')+why;
+      feedback.classList.toggle('retry',i!==key);
+      compare.hidden=false;
+    };
+    group.append(btn);
+  });
+  compare.onclick=()=>{
+    thermal.checked=true;setExperiment(currentSetting,surface,why);
+    el('experiment').scrollIntoView();
+  };
+  el('tests').append(article);
+}
+el('reset').onclick=()=>{
+  thermal.checked=true;shift=0;setExperiment(.65,2.5);
+  el('live').open=false;
+  document.querySelectorAll('#tests .feedback').forEach(p=>p.textContent='');
+  document.querySelectorAll('#tests .secondary').forEach(b=>b.hidden=true);
+  document.querySelectorAll('#tests [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
+};
+const problems=[
+ ['A wire has a cross-sectional area of 3.5 mm². Express this area in square micrometres (μm²).','μm²',3500000,'Square the conversion factor of 1,000.',['1 mm = 1,000 μm','1 mm² = 10⁶ μm²','A = 3.5 × 10⁶ μm²']],
+ ['Copper has n = 8.50 × 10²⁸ m⁻³. A 2 mm² wire carries 1.36 A. Find the drift speed using e = 1.60 × 10⁻¹⁹ C.','μm/s',50,'Convert the area to m², then multiply the speed in m/s by 10⁶.',['A = 2 × 10⁻⁶ m²','n e A = 27,200 C/m','v = 1.36 / 27,200 = 5 × 10⁻⁵ m/s','v = 50 μm/s']],
+ ['Electrons drift right at 25 μm/s in a wire with n e A = 13,600 C/m. Find the signed current if positive current points right.','A',-.34,'Current points opposite to electron drift. Include the negative sign.',['v = 25 × 10⁻⁶ m/s','|I| = 13,600 × 25 × 10⁻⁶ = 0.34 A','I = −0.34 A (left)']],
+ ['The drift speed is 20 μm/s. How far does the electron population drift on average in 2 minutes?','mm',2.4,'Use 120 s and convert micrometres to millimetres.',['t = 2 × 60 = 120 s','d = 20 × 120 = 2,400 μm','d = 2.4 mm']]
+];
+let current=0;
+const solved=new Set(), answers=[], answer=el('answer');
+function updateProgress(){
+  el('progress').textContent=solved.size===problems.length?'All four problems solved.':solved.size+' of '+problems.length+' solved';
+  [...el('tabs').children].forEach((btn,i)=>{
+    btn.textContent='Q'+(i+1)+(solved.has(i)?' ✓':'');
+    btn.setAttribute('aria-pressed',String(i===current));
+  });
+}
+function showProblem(i){
+  answers[current]=answer.value;
+  current=i;
+  const [prompt,unit,,,steps]=problems[i];
+  el('practice-question').textContent=prompt;
+  el('answer-label').textContent='Your answer in '+unit;
+  answer.value=answers[i]||'';
+  el('feedback').textContent='';
+  el('solution').open=false;
+  el('worked').innerHTML=steps.map(step=>'<li>'+step+'</li>').join('');
+  el('next').textContent=i===problems.length-1?'Back to question 1':'Next question →';
+  updateProgress();
+}
+problems.forEach((_,i)=>{
+  const btn=document.createElement('button');
+  btn.onclick=()=>showProblem(i);
+  el('tabs').append(btn);
+});
+el('next').onclick=()=>showProblem((current+1)%problems.length);
+answer.oninput=()=>el('feedback').textContent='';
+el('practice-form').onsubmit=e=>{
+  e.preventDefault();
+  const [,unit,value,hint]=problems[current];
+  const correct=Number(answer.value.trim().replace('−','-'))===value;
+  if(correct)solved.add(current);
+  el('feedback').textContent=correct?'Correct. '+value+' '+unit+'.':'Try again. '+hint;
+  el('feedback').classList.toggle('retry',!correct);
+  updateProgress();
+};
+showProblem(0);
+render();
+</script>
+</body>
+</html>
