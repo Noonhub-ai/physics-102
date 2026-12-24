@@ -135,7 +135,7 @@ const checks=[
 ['A circular wire is 4 mm in diameter. Find its area.','mm²',4*pi,'r = 2 mm. A = π(2)² = 12.57 mm².'],
 ['A 600 W heater runs for 30 minutes. How much energy does it use?','kWh',.3,'0.600 kW × 0.50 h = 0.300 kWh.'],
 ['Find the resistance needed to dissipate 36 W at 12 V.','Ω',4,'R = 12²/36 = 4 Ω.']]
-const num=i=>String(i+1).padStart(2,'0'),link=i=>i<2?'lab_'+num(i)+'.html':'#lab-'+num(i)
+const num=i=>String(i+1).padStart(2,'0'),link=i=>i<3?'lab_'+num(i)+'.html':'#lab-'+num(i)
 function home(){
  $('app').innerHTML='<header class="hero"><div><div class="eyebrow">Chapter 27 · Physics 102</div><h1>Current and Resistance</h1><p>Follow charge through a wire, read a resistor and design a heating element. Each lab starts with a prediction and ends with a calculation.</p><a class="btn" href="lab_01.html">Start Lab 01 →</a></div>'+svg(circuit(12,2,'6 Ω',24),'A 12 V source driving 2 A through a 6 ohm resistor')+'</header><div class="bar"><b>10 interactive laboratories</b><a href="practice_quiz.html">Chapter 27 practice quiz →</a></div><div class="grid">'+labs.map((l,i)=>'<article class="panel card"><div class="eyebrow">Lab '+num(i)+'</div><h2>'+l[0]+'</h2><p>'+l[1]+'</p><a class="btn" href="'+link(i)+'">Open interactive lab →</a></article>').join('')+'</div>'
 }
@@ -160,6 +160,7 @@ function openLab(i){
  $('inputs').oninput=update;$('reset').onclick=reset;reset()
 }
 function route(){
+ if(location.hash==='#lab-03'){location.replace('lab_03.html');return}
  if(location.hash==='#lab-02'){location.replace('lab_02.html');return}
  if(location.hash==='#lab-01'){location.replace('lab_01.html');return}
  const i=labs.findIndex((l,i)=>link(i)===location.hash)
