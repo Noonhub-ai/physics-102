@@ -6,46 +6,276 @@
   <meta name="theme-color" content="#faf9ff">
   <title>Lab 05 — Capacitors in Parallel | Physics 102</title>
   <link rel="stylesheet" href="chapter.css">
-  <script defer src="diagrams.js?v=5"></script>
-  <script defer src="labs.js?v=11"></script>
+<style>
+.hero .eq{margin:0 5px 5px 0}
+svg{width:100%;display:block;font:13px system-ui;touch-action:pan-y}
+.readout{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:700;padding:10px 14px;background:#ebf1fb;color:#514488}
+.readout strong{color:#12655f}
+#experiment{scroll-margin:10px}
+#controls .control{margin:10px 0}
+#controls .control span{font-size:1rem}
+#controls output{white-space:nowrap}
+#controls input{display:block;margin-bottom:0}
+#controls .plate-readings{margin:12px 0}
+#controls .note{margin-bottom:0}
+#prediction{margin:18px 0}
+#prediction article+article{border-top:1px solid #ead2bb;margin-top:18px;padding-top:14px}
+#prediction h3{margin-top:0}
+button[aria-pressed=true]{color:white;background:#226a67;border-color:#226a67}
+.feedback:empty{display:none}
+.feedback.retry{color:#963d22}
+#practice-question{font-weight:600;color:var(--ink)}
+#practice-form label{display:block;margin-bottom:6px}
+#progress{font-size:.92rem}
+#next{margin-top:12px}
+#comparison{background:#f2edff;padding:10px 13px;border-radius:10px;color:#514488}
+@media(max-width:740px){
+header.hero{padding:4px 0 0}
+.layout{gap:10px;margin:12px 0}
+#experiment .panel{padding:13px}
+#experiment h2{font-size:1.08rem;margin-bottom:8px}
+#experiment .note{margin:7px 0}
+#controls .control span{font-size:.92rem}
+.actions button{padding:8px 10px}
+}
+
+svg{max-width:465px;margin:auto;text-anchor:middle;font-size:15px;font-weight:650}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);font-size:.89rem;text-align:center;padding:10px 4px}
+.readout strong{display:block}
+#comparison{font-size:.93rem}
+.metric{flex-wrap:wrap;gap:4px}
+
+#controls span{gap:4px;flex-wrap:wrap}
+#controls output{margin-left:auto}
+
+[hidden]{display:none!important}
+#views{margin:0 0 10px}
+#views button{font-size:.9rem}
+#split{display:flex;overflow:hidden;height:14px;border-radius:12px;background:#7655a3}
+#share{background:#197974}
+#caption{color:#344863}
+</style>
 </head>
 <body>
 <div class="wrap" data-lab="5">
 <nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 26</strong><div><a href="index.html">← All Chapter 26 labs</a> · <a href="../index.html">Course home</a></div></nav>
 <header class="hero">
   <div class="eyebrow">Interactive Laboratory 05 · Capacitance and Dielectrics</div>
-  <h1>Capacitors in Parallel</h1><p class="subtitle">Both capacitors connect to the same two nodes, so they share the battery voltage. Change either capacitor to see how its charge changes.</p>
-  <div class="actions"><div class="eq">ΔV₁ = ΔV₂ = ΔV</div><div class="eq">Cₑq = C₁ + C₂</div></div>
+  <h1>Capacitors in Parallel</h1>
+<p class="subtitle">Two capacitors share one battery. If the voltage is the same across both, why can they store different amounts of charge?</p>
+<div class="eq">ΔV₁ = ΔV₂ = ΔV</div><div class="eq">Cₑq = C₁ + C₂</div><div class="eq">Q = CΔV</div>
 </header>
 <main>
-  <noscript><p>Enable JavaScript to use the interactive controls and answer checks.</p></noscript>
-  <div class="layout">
-    <section class="panel"><h2 id="visual-title">Two branches, two shared nodes</h2>
-      <div class="visual"><canvas id="diagram" width="1080" height="570" role="img" aria-labelledby="visual-title diagram-description">Read the description below for the current diagram.</canvas></div>
-      <p id="diagram-description" class="note"></p>
-    </section>
-    <section class="panel"><h2>Experiment controls</h2><div id="controls"></div><button type="button" class="secondary" id="reset">Reset experiment</button></section>
-  </div>
-  <section class="panel" id="prediction"><h2>Make a prediction</h2><p id="prediction-text"></p><div class="actions" id="choices"></div><p class="feedback" id="prediction-feedback" role="status"></p></section>
-  <div class="layout">
-    <section class="panel"><h2>Measurements</h2><dl id="measurements"></dl></section>
-    <section class="panel"><h2>Calculate step by step</h2><p>Follow the calculation for the current settings.</p><details id="live-solution"><summary>Show calculation steps</summary><ol class="steps" id="live-steps"></ol></details></section>
-  </div>
-  <section class="panel">
-    <h2>Change one setting at a time</h2>
-    <ul class="steps">
-      <li>At 12 V, increase C₁ from 3 μF to 6 μF. Which branch charge changes? What happens to the total charge?</li>
-      <li>Reset, then increase the battery voltage from 12 V to 24 V. What happens to each branch charge and to the equivalent capacitance?</li>
-    </ul>
-  </section>
-  <section class="panel practice"><h2>Check your understanding</h2><p id="practice-question"></p>
-    <form id="practice-form"><label for="answer" id="answer-label"></label><div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button type="submit">Check answer</button></div></form>
-    <p id="answer-feedback" class="feedback" role="status"></p>
-    <details id="practice-solution"><summary>Show worked solution</summary><ol class="steps" id="practice-steps"></ol></details>
-  </section>
+<noscript>Enable JavaScript to use the experiment.</noscript>
+<div class="layout" id="experiment">
+<section class="panel">
+<h2>1. Trace the two branches</h2>
+<div class="actions" id="views"><button id="pair" aria-pressed="true">Parallel pair</button><button id="single" aria-pressed="false">Equivalent</button></div>
+<div class="visual">
+<svg viewBox="0 0 340 218" id="diagram" role="img"></svg>
+<div class="readout" id="readings"></div>
+</div>
+<p id="comparison" hidden role="status"></p>
+<p class="note" id="caption"></p>
+</section>
+<section class="panel" id="controls">
+<h2>2. Change one quantity</h2>
+<label class="control" for="c1"><span>Capacitance C₁<output id="c1Out" for="c1"></output></span><input type="range" id="c1" min="1" max="12" step="0.5" value="3"></label>
+<label class="control" for="c2"><span>Capacitance C₂<output id="c2Out" for="c2"></output></span><input type="range" id="c2" min="1" max="12" step="0.5" value="6"></label>
+<label class="control" for="v"><span>Battery voltage ΔV<output id="vOut" for="v"></output></span><input type="range" id="v" min="3" max="30" step="1" value="12"></label>
+<button id="reset" class="secondary">Reset experiment</button>
+<h3>Share of the positive charge</h3>
+<div id="split" aria-hidden="true"><div id="share"></div></div>
+<p class="note" id="shares"></p>
+<p class="note">Try doubling the battery voltage. Watch the charge values and the percentages separately.</p>
+</section>
+</div>
+<section class="panel" id="prediction">
+<h2>3. Predict, then test</h2>
+<p>Each test starts with C₁ = 3 μF and C₂ = 6 μF across a 12 V battery. Choose an answer, then compare the readings.</p>
+<div id="tests"></div>
+</section>
+<div class="layout">
+<section class="panel">
+<h2>4. Read your measurements</h2>
+<dl id="measurements"></dl>
+<p class="note">Q₁ and Q₂ are positive plate charges. The opposite plates carry −Q₁ and −Q₂, so the net charge of all four plates is zero.</p>
+</section>
+<section class="panel">
+<h2>5. Calculate step by step</h2>
+<p>Use 1 μF × 1 V = 1 μC.</p>
+<details id="live"><summary>Show calculation steps</summary><ol class="steps" id="steps"></ol></details>
+<details><summary>Why do capacitances add?</summary>
+<ol class="steps">
+<li>Each capacitor connects to the same two points, A and B. Both experience the full voltage ΔV.</li>
+<li>Add the positive plate charges.</li>
+<li>Qₜₒₜ = C₁ΔV + C₂ΔV</li>
+<li>Qₜₒₜ = (C₁ + C₂)ΔV</li>
+<li>A single equivalent capacitor must store that same charge at the same voltage. Therefore Cₑq = C₁ + C₂.</li>
+</ol></details>
+</section></div>
+<section class="panel practice">
+  <h2>6. Practice problems</h2>
+  <p>Give three significant figures where needed. Answers within 1% are accepted.</p><div id="tabs" class="actions"></div>
+  <p id="progress" role="status"></p>
+  <p id="practice-question"></p>
+  <form id="practice-form">
+    <label for="answer" id="answer-label"></label>
+    <div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button>Check answer</button></div>
+  </form>
+  <p class="feedback" id="feedback" role="status"></p>
+  <details id="solution"><summary>Show worked solution</summary><ol class="steps" id="worked"></ol></details>
+  <button class="secondary" id="next">Next question →</button>
+</section>
 </main>
 <nav class="lab-nav" aria-label="Lab navigation"><a href="lab_04.html">← Previous lab</a><a href="lab_06.html">Next lab →</a></nav>
 </div>
 <footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer>
+
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const inputs=['c1','c2','v'].map(el);
+const initial=[3,6,12];
+let equivalent=false,baseline=null;
+function draw(c1,c2,v){
+ const red='#ac3e28',blue='#315f99',green='#14665f',purple='#67458c';
+ const label=(x,y,t,color)=>'<text x="'+x+'" y="'+y+'" fill="'+color+'">'+t+'</text>';
+ const path=(d,color,w=3)=>'<path d="'+d+'" stroke="'+color+'" stroke-width="'+w+'" fill="none"/>';
+ function branch(y,name,c,color){
+  return path('M38 '+y+' H161',red)+path('M302 '+y+' H179',blue)
+   +path('M161 '+(y-19)+' v38',red,5)+path('M179 '+(y-19)+' v38',blue,5)
+   +label(170,y-26,name+' = '+c+' μF',color)+label(170,y+36,c*v+' μC',color)
+   +label(143,y-6,'+',red)+label(197,y-6,'−',blue)+label(86,y-8,v+' V',green);
+ }
+ let s=label(53,20,'A (+'+v+' V)',red)+label(290,20,'B (0 V)',blue);
+ if(equivalent)s+=branch(116,'Cₑq',c1+c2,green);
+ else s+=path('M38 66 V166',red)+path('M302 66 V166',blue)+branch(66,'C₁',c1,green)+branch(166,'C₂',c2,purple);
+ s+='<circle cx="38" cy="116" r="5" fill="'+red+'"/><circle cx="302" cy="116" r="5" fill="'+blue+'"/>';
+ el('diagram').innerHTML=s;
+ el('diagram').setAttribute('aria-label',(equivalent?'Equivalent capacitor of '+(c1+c2)+' microfarads':'Capacitors of '+c1+' and '+c2+' microfarads in parallel')+' between A and B at '+v+' volts.');
+ el('caption').textContent=equivalent?'One capacitor replaces both branches. The voltage and total positive charge stay the same.':'Follow the red wires back to A and the blue wires back to B. Both branches span the same voltage. The value below each capacitor gives its positive plate charge.';
+ el('pair').setAttribute('aria-pressed',String(!equivalent));
+ el('single').setAttribute('aria-pressed',String(equivalent));
+}
+function render(){
+ const [a,b,v]=inputs.map(i=>+i.value);
+ const c=a+b,x=a*v,y=b*v,total=x+y;
+ el('c1Out').value=a+' μF';
+ el('c2Out').value=b+' μF';
+ el('vOut').value=v+' V';
+ draw(a,b,v);
+ const pct=Math.round(1000*a/c)/10;
+ el('share').style.width=pct+'%';
+ el('shares').innerHTML='<strong style="color:#14665f">C₁ &nbsp; '+pct+'%</strong> &nbsp; · &nbsp; <strong style="color:#67458c">C₂ &nbsp; '+Number((100-pct).toFixed(1))+'%</strong>';
+ const values=[c+' μF',v+' V',total+' μC'];
+ el('readings').innerHTML=['Cₑq','ΔV','Qₜₒₜ'].map((name,i)=>'<span>'+name+'<strong>'+values[i]+'</strong></span>').join('');
+ el('comparison').hidden=!baseline;
+ if(baseline){
+  const [p,q,u]=baseline;
+  el('comparison').innerHTML='<b>Before → after</b><br>'+[['Cₑq',p+q,values[0]],['ΔV',u,values[1]],['Q₁',p*u,x+' μC'],['Q₂',q*u,y+' μC'],['Qₜₒₜ',(p+q)*u,values[2]]].map(([k,f,t])=>k+' &nbsp; '+f+' → '+t).join('<br>');
+ }
+ const rows=[['Voltage across C₁',values[1]],['Voltage across C₂',values[1]],['Charge Q₁',x+' μC'],['Charge Q₂',y+' μC'],['Equivalent capacitance',values[0]],['Total positive charge',values[2]]];
+ el('measurements').innerHTML=rows.map(([name,t])=>'<div class="metric"><dt>'+name+'</dt><dd>'+t+'</dd></div>').join('');
+ el('steps').innerHTML=['ΔV₁ = ΔV₂ = '+v+' V','Cₑq = C₁ + C₂','Cₑq = '+a+' μF + '+b+' μF = '+values[0],
+ 'Q₁ = C₁ΔV','Q₁ = ('+a+' μF)('+v+' V) = '+x+' μC',
+ 'Q₂ = C₂ΔV','Q₂ = ('+b+' μF)('+v+' V) = '+y+' μC',
+ 'Qₜₒₜ = Q₁ + Q₂','Qₜₒₜ = '+x+' μC + '+y+' μC = '+values[2],
+ 'Check with the equivalent capacitor.','CₑqΔV = ('+values[0]+')('+values[1]+') = '+values[2]].map(t=>'<li>'+t+'</li>').join('');
+}
+function setExperiment(settings,start=null){
+ inputs.forEach((input,i)=>input.value=settings[i]);
+ equivalent=false;
+ baseline=start;
+ render();
+}
+inputs.forEach(input=>input.oninput=()=>{baseline=null;render()});
+el('pair').onclick=()=>{equivalent=false;render()};
+el('single').onclick=()=>{equivalent=true;render()};
+const trials=[
+ ['A. Increase C₁ to 6 μF. Which branch charge changes?',['Only Q₁','Only Q₂','Both'],0,[6,6,12],'Q₁ doubles to 72 μC. C₂ still has 12 V across it, so Q₂ stays at 72 μC. The total rises to 144 μC.',initial],
+ ['B. Double the voltage to 24 V. What happens to Cₑq?',['It doubles','It halves','It stays the same'],2,[3,6,24],'Both charges double. The ratio Qₜₒₜ/ΔV stays at 9 μF because both capacitances are fixed.',initial],
+ ['C. Swap the 3 μF and 6 μF capacitors. Which now holds more positive charge?',['C₂','C₁','Both are equal'],1,[6,3,12],'C₁ now has twice the capacitance of C₂ at the same voltage. The two charges swap places and their sum stays at 108 μC.',initial]
+];
+for(const [prompt,options,key,settings,why,start] of trials){
+  const article=document.createElement('article');
+  article.innerHTML='<h3>'+prompt+'</h3><div class="actions"></div><p class="feedback" role="status"></p><button class="secondary" hidden>Compare readings ↑</button>';
+  const group=article.querySelector('div'), feedback=article.querySelector('p'), compare=article.querySelector('button');
+  options.forEach((option,i)=>{
+    const btn=document.createElement('button');
+    btn.textContent=option;
+    btn.setAttribute('aria-pressed','false');
+    btn.onclick=()=>{
+      for(const b of group.children)b.setAttribute('aria-pressed',String(b===btn));
+      feedback.textContent=(i===key?'Correct. ':'Check your prediction. ')+why;
+      feedback.classList.toggle('retry',i!==key);
+      compare.hidden=false;
+    };
+    group.append(btn);
+  });
+  compare.onclick=()=>{
+    setExperiment(settings,start);
+    el('experiment').scrollIntoView();
+  };
+  el('tests').append(article);
+}
+el('reset').onclick=()=>{
+  setExperiment(initial);
+  el('live').open=false;
+  document.querySelectorAll('#tests .feedback').forEach(p=>p.textContent='');
+  document.querySelectorAll('#tests .secondary').forEach(b=>b.hidden=true);
+  document.querySelectorAll('#tests [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
+};
+
+
+
+
+const problems=[
+ ['A 2.0 μF capacitor and a 5.0 μF capacitor are in parallel across a 9.0 V battery. Find the voltage across the 2.0 μF capacitor.','V',9,'Trace the two terminals of the capacitor back to the battery.',['Both branches share the same two nodes.','ΔV₁ = ΔV₂ = ΔV','ΔV₁ = 9.0 V']],
+ ['Three capacitors of 1.5 μF, 2.0 μF and 4.0 μF are connected in parallel. Find their equivalent capacitance.','μF',7.5,'Add all three capacitances.',['Cₑq = C₁ + C₂ + C₃','Cₑq = (1.5 + 2.0 + 4.0) μF','Cₑq = 7.5 μF']],
+ ['A 3.0 μF capacitor and a 6.0 μF capacitor are connected in parallel across 12.0 V. Find the total charge on their positive plates.','μC',108,'Use the full battery voltage for each branch. Add the two positive charges.',['ΔV₁ = ΔV₂ = 12.0 V','Q₁ = C₁ΔV = (3.0 μF)(12.0 V) = 36 μC','Q₂ = C₂ΔV = (6.0 μF)(12.0 V) = 72 μC','Qₜₒₜ = 36 μC + 72 μC = 108 μC','Check using Cₑq = 9.0 μF.','Qₜₒₜ = (9.0 μF)(12.0 V) = 108 μC']],
+ ['Two parallel capacitors have a total positive plate charge of 84 μC at 12 V. If C₁ = 2.5 μF, find C₂.','μF',4.5,'First divide the total charge by the voltage. Then subtract C₁.',['Cₑq = Qₜₒₜ/ΔV','Cₑq = 84 μC / 12 V = 7 μF','C₂ = Cₑq − C₁','C₂ = 7 μF − 2.5 μF = 4.5 μF']]
+];
+let current=0;
+const solved=new Set(), answers=[], answer=el('answer');
+function updateProgress(){
+  el('progress').textContent=solved.size===problems.length?'All four problems solved.':solved.size+' of '+problems.length+' solved';
+  [...el('tabs').children].forEach((btn,i)=>{
+    btn.textContent='Q'+(i+1)+(solved.has(i)?' ✓':'');
+    btn.setAttribute('aria-pressed',String(i===current));
+  });
+}
+function showProblem(i){
+  answers[current]=answer.value;
+  current=i;
+  const [prompt,unit,,,steps]=problems[i];
+  el('practice-question').textContent=prompt;
+  el('answer-label').textContent='Your answer in '+unit;
+  answer.value=answers[i]||'';
+  el('feedback').textContent='';
+  el('solution').open=false;
+  el('worked').innerHTML=steps.map(step=>'<li>'+step+'</li>').join('');
+  el('next').textContent=i===problems.length-1?'Back to question 1':'Next question →';
+  updateProgress();
+}
+problems.forEach((_,i)=>{
+  const btn=document.createElement('button');
+  btn.onclick=()=>showProblem(i);
+  el('tabs').append(btn);
+});
+el('next').onclick=()=>showProblem((current+1)%problems.length);
+answer.oninput=()=>el('feedback').textContent='';
+el('practice-form').onsubmit=e=>{
+  e.preventDefault();
+  const [,unit,value,hint]=problems[current];
+  const correct=Math.abs(answer.valueAsNumber-value)<=0.01*value;
+  if(correct)solved.add(current);
+  el('feedback').textContent=correct?'Correct. '+Number(value.toPrecision(3))+(' '+unit)+'.':'Try again. '+hint;
+  el('feedback').classList.toggle('retry',!correct);
+  updateProgress();
+};
+showProblem(0);
+render();
+</script>
 </body>
 </html>
