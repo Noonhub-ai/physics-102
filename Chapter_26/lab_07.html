@@ -6,43 +6,380 @@
   <meta name="theme-color" content="#faf9ff">
   <title>Lab 07 — Mixed Capacitor Networks | Physics 102</title>
   <link rel="stylesheet" href="chapter.css">
-  <script defer src="diagrams.js"></script>
-  <script defer src="labs.js?v=11"></script>
+<style>
+.hero .eq{margin:0 5px 5px 0}
+svg{width:100%;display:block;font:13px system-ui;touch-action:pan-y}
+.readout{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:700;padding:10px 14px;background:#ebf1fb;color:#514488}
+.readout strong{color:#12655f}
+#experiment{scroll-margin:10px}
+#controls .control{margin:10px 0}
+#controls .control span{font-size:1rem}
+#controls output{white-space:nowrap}
+#controls input{display:block;margin-bottom:0}
+#controls .plate-readings{margin:12px 0}
+#controls .note{margin-bottom:0}
+#prediction{margin:18px 0}
+#prediction article+article{border-top:1px solid #ead2bb;margin-top:18px;padding-top:14px}
+#prediction h3{margin-top:0}
+button[aria-pressed=true]{color:white;background:#226a67;border-color:#226a67}
+.feedback:empty{display:none}
+.feedback.retry{color:#963d22}
+#practice-question{font-weight:600;color:var(--ink)}
+#practice-form label{display:block;margin-bottom:6px}
+#progress{font-size:.92rem}
+#next{margin-top:12px}
+#comparison{background:#f2edff;padding:10px 13px;border-radius:10px;color:#514488}
+@media(max-width:740px){
+header.hero{padding:4px 0 0}
+.layout{gap:10px;margin:12px 0}
+#experiment .panel{padding:13px}
+#experiment h2{font-size:1.08rem;margin-bottom:8px}
+#experiment .note{margin:7px 0}
+#controls .control span{font-size:.92rem}
+.actions button{padding:8px 10px}
+}
+
+svg{max-width:465px;margin:auto;text-anchor:middle;font-size:15px;font-weight:650}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);font-size:.89rem;text-align:center;padding:10px 4px}
+.readout strong{display:block}
+#comparison{font-size:.93rem}
+.metric{flex-wrap:wrap;gap:4px}
+
+#controls span{gap:4px;flex-wrap:wrap}
+#controls output{margin-left:auto}
+
+[hidden]{display:none!important}
+#views{margin:0 0 10px}
+#views button{font-size:.9rem}
+
+#stages{margin:12px 0}
+#stages button{padding:8px 10px}
+#stageText{color:#53437f;font-weight:650}
+#practiceDiagram{background:#fff;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:9px 2px;border-bottom:1px solid #dee8ed;text-align:right}
+th:first-child,td:first-child{text-align:left}
+#controls select{font-size:.94rem}
+#choices button{font-size:.95rem}
+</style>
 </head>
 <body>
 <div class="wrap" data-lab="7">
 <nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 26</strong><div><a href="index.html">← All Chapter 26 labs</a> · <a href="../index.html">Course home</a></div></nav>
 <header class="hero">
   <div class="eyebrow">Interactive Laboratory 07 · Capacitance and Dielectrics</div>
-  <h1>Mixed Capacitor Networks</h1><p class="subtitle">Start with Problem 26-26 at 9 V for the questions below. Choose another circuit to explore, then use Reset experiment to return. Combine capacitors one group at a time, then work back from the total charge to the charge and voltage on each capacitor.</p>
-  <div class="eq">Parallel groups share voltage. Series groups share charge magnitude.</div>
+  <h1>Mixed Capacitor Networks</h1>
+<p class="subtitle">Which capacitors can you combine first? Reduce the circuit to one capacitor, then work backward to find the charge and voltage of each component.</p>
+<div class="eq">Series · equal charge magnitudes</div><div class="eq">Parallel · equal voltages</div>
 </header>
 <main>
-  <noscript><p>Enable JavaScript to use the interactive controls and answer checks.</p></noscript>
-  <div class="layout">
-    <section class="panel"><h2 id="visual-title">Original circuit</h2>
-      <div class="visual"><canvas id="diagram" width="1080" height="570" role="img" aria-labelledby="visual-title diagram-description">Read the description below for the current diagram.</canvas></div>
-      <p id="diagram-description" class="note"></p>
-    </section>
-    <section class="panel"><h2>Experiment controls</h2><div id="controls"></div><button type="button" class="secondary" id="reset">Reset experiment</button></section>
-  </div>
-  <section class="panel">
-    <h2>Follow the circuit reductions</h2>
-    <details id="circuit-reductions"><summary>Show the equivalent circuit after each step</summary><div id="reduced-diagrams"></div></details>
-  </section>
-  <section class="panel" id="prediction"><h2>Make a prediction</h2><p id="prediction-text"></p><div class="actions" id="choices"></div><p class="feedback" id="prediction-feedback" role="status"></p></section>
-  <div class="layout">
-    <section class="panel"><h2>Measurements</h2><p class="note">Each original capacitor has two readings, its plate charge magnitude and its voltage drop.</p><dl id="measurements"></dl></section>
-    <section class="panel"><h2>Calculate step by step</h2><p>Find the equivalent capacitance first, then expand the reduced groups to recover each charge and voltage.</p><details id="live-solution"><summary>Show calculation steps</summary><ol class="steps" id="live-steps"></ol></details></section>
-  </div>
-  <section class="panel practice"><h2>Check your understanding</h2><p id="practice-question"></p>
-    <form id="practice-form"><label for="answer" id="answer-label"></label><div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button type="submit">Check answer</button></div></form>
-    <p id="answer-feedback" class="feedback" role="status"></p>
-    <details id="practice-solution"><summary>Show worked solution</summary><ol class="steps" id="practice-steps"></ol></details>
-  </section>
+<noscript>Enable JavaScript to use this lab.</noscript>
+<div class="layout" id="experiment">
+<section class="panel">
+<h2>1. Simplify the circuit</h2>
+<div class="visual">
+<svg viewBox="0 0 340 216" id="diagram" role="img"></svg>
+<div class="readout" id="readings"></div>
+</div>
+<div class="actions" id="stages"></div>
+<p id="stageText" role="status"></p>
+<p class="note" id="caption"></p>
+</section>
+<section class="panel" id="controls">
+<h2>2. Choose a network</h2>
+<label for="circuit">Chapter problem</label>
+<select id="circuit"><option value="2">26-26 · Middle parallel pair</option><option value="0">26-19 · Two series branches</option><option value="1">26-23 · Parallel group in series</option></select>
+<label class="control" for="v"><span>Terminal voltage ΔV<output id="vOut" for="v"></output></span><input type="range" id="v" min="3" max="100" step="1" value="9"></label>
+<div class="actions"><button id="double">Double voltage</button><button id="reset" class="secondary">Reset experiment</button></div>
+<p id="compare" class="note" role="status"></p>
+<details><summary>How do I identify a group?</summary>
+<p>Trace the wires. Capacitors connected across the same two nodes are in parallel. Add their capacitances.</p>
+<p>Two capacitors sharing a junction with no other branch are in series. Add their reciprocals, then invert the result.</p>
+<p>Assume initially uncharged capacitors and neutral internal junctions.</p></details>
+</section></div>
+<section class="panel" id="prediction">
+<h2>3. Predict, then test</h2>
+<p id="prompt"></p><div class="actions" id="choices"></div>
+<p class="feedback" id="result" role="status"></p>
+<button class="secondary" hidden id="test">Show the first reduction ↑</button>
+</section>
+<div class="layout">
+<section class="panel">
+<h2>4. Read the original circuit</h2>
+<p id="tableTitle"></p>
+<table><thead><tr><th>Capacitor</th><th>Q (μC)</th><th>ΔV (V)</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="note">Q is the charge magnitude on either plate. Count the charge supplied at terminal A only once per branch.</p>
+</section>
+<section class="panel">
+<h2>5. Calculate step by step</h2>
+<p>Use μF × V = μC. Keep full precision until the final answer.</p>
+<details id="live"><summary>Show calculation steps</summary><ol class="steps" id="steps"></ol></details>
+</section></div>
+<section class="panel practice">
+  <h2>6. Practice problems</h2>
+  <p>Give three significant figures where needed. Answers within 1% are accepted.</p><div id="tabs" class="actions"></div>
+  <p id="progress" role="status"></p>
+  <svg viewBox="0 0 340 216" id="practiceDiagram" role="img"></svg><p id="practice-question"></p>
+  <form id="practice-form">
+    <label for="answer" id="answer-label"></label>
+    <div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button>Check answer</button></div>
+  </form>
+  <p class="feedback" id="feedback" role="status"></p>
+  <details id="solution"><summary>Show worked solution</summary><ol class="steps" id="worked"></ol></details>
+  <button class="secondary" id="next">Next question →</button>
+</section>
 </main>
 <nav class="lab-nav" aria-label="Lab navigation"><a href="lab_06.html">← Previous lab</a><a href="lab_08.html">Next lab →</a></nav>
 </div>
 <footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer>
+
+<script>
+'use strict';
+const el=id=>document.getElementById(id),f=n=>Number(n.toPrecision(4));
+const series=(...values)=>1/values.reduce((sum,c)=>sum+1/c,0);
+const circuits = [
+  {
+    name: '26-19 · Two series branches', voltage: 90, network: [[3, 6], [2, 4]], layout: 'parallelSeries',
+    reduce: () => [
+      ['C for the 3 and 6 μF branch', series(3, 6)],
+      ['C for the 2 and 4 μF branch', series(2, 4)],
+      ['Equivalent capacitance Cₑq', series(3, 6) + series(2, 4)]
+    ],
+    readings: v => [[3, series(3, 6) * v], [6, series(3, 6) * v], [2, series(2, 4) * v], [4, series(2, 4) * v]],
+    steps: [
+      'Combine 3 μF and 6 μF in series. C for the top branch = (3 × 6)/(3 + 6) μF = 2 μF.',
+      'Combine 2 μF and 4 μF in series. C for the bottom branch = (2 × 4)/(2 + 4) μF = 4/3 μF.',
+      'The two reduced branches connect to the same nodes. Cₑq = (2 + 4/3) μF = 10/3 μF.'
+    ],
+    stages: [
+      { title: 'Replace each series branch with one capacitor', layout: 'parallelSeries', network: [[2], [4 / 3]] }
+    ],
+    backtrack({ v }) {
+      return [
+        'Both branches have the full terminal voltage: ' + f(v) + ' V.',
+        'Top branch: Q = (2 μF)(' + f(v) + ' V) = ' + f(2 * v) + ' μC on each capacitor.',
+        'Bottom branch: Q = (4/3 μF)(' + f(v) + ' V) ≈ ' + f(4 * v / 3) + ' μC on each capacitor.'
+      ];
+    },
+    description: 'Between terminals a and b, the top branch has 3 and 6 μF in series, and the bottom branch has 2 and 4 μF in series.'
+  },
+  {
+    name: '26-23 · Parallel group in series with 20 μF', voltage: 15, network: [[15, 3], [6], [20]], layout: 'parallelThenSeries',
+    reduce: () => [
+      ['C for the 15 and 3 μF branch', series(15, 3)],
+      ['C for the parallel group', series(15, 3) + 6],
+      ['Equivalent capacitance Cₑq', series(series(15, 3) + 6, 20)]
+    ],
+    readings(v) {
+      const q = this.reduce().at(-1)[1] * v;
+      const groupV = q / 8.5;
+      return [[15, 2.5 * groupV], [3, 2.5 * groupV], [6, 6 * groupV], [20, q]];
+    },
+    steps: [
+      'Combine 15 μF and 3 μF in series. Their equivalent capacitance is (15 × 3)/(15 + 3) μF = 2.5 μF.',
+      'Combine 2.5 μF and 6 μF in parallel. C for that group = 2.5 μF + 6 μF = 8.5 μF.',
+      'Combine 8.5 μF and 20 μF in series. Cₑq = (8.5 × 20)/(8.5 + 20) μF ≈ 5.965 μF.'
+    ],
+    stages: [
+      { title: 'Replace the 15 μF and 3 μF series pair', layout: 'parallelThenSeries', network: [[2.5], [6], [20]] },
+      { title: 'Replace the 2.5 μF and 6 μF parallel group', layout: 'series', network: [[8.5, 20]] }
+    ],
+    backtrack({ q }) {
+      const groupV = q / 8.5;
+      return [
+        'The 20 μF capacitor and the 8.5 μF parallel group share the terminal charge magnitude.',
+        'Voltage across either parallel branch = (' + f(q) + ' μC)/(8.5 μF) ≈ ' + f(groupV) + ' V.',
+        'Charge on the 15 μF and 3 μF capacitors = (2.5 μF)(' + f(groupV) + ' V) ≈ ' + f(2.5 * groupV) + ' μC each.',
+        'Charge on the 6 μF capacitor = (6 μF)(' + f(groupV) + ' V) ≈ ' + f(6 * groupV) + ' μC.'
+      ];
+    },
+    description: 'The 15 and 3 μF series branch is in parallel with 6 μF. That group is in series with 20 μF.'
+  },
+  {
+    name: '26-26 · Parallel group between two 8 μF capacitors', voltage: 9, network: [[8], [6, 2], [8]], layout: 'seriesAroundParallel',
+    reduce: () => [['C for the 6 and 2 μF group', 8], ['Equivalent capacitance Cₑq', series(8, 8, 8)]],
+    readings(v) {
+      const q = this.reduce().at(-1)[1] * v;
+      return [[8, q], [6, 6 * q / 8], [2, 2 * q / 8], [8, q]];
+    },
+    steps: [
+      'Combine 6 μF and 2 μF in parallel. C for the middle group = 6 μF + 2 μF = 8 μF.',
+      'The reduced circuit has three 8 μF elements in series. 1/Cₑq = 1/(8 μF) + 1/(8 μF) + 1/(8 μF).',
+      'Invert to find Cₑq = 8/3 μF.'
+    ],
+    stages: [
+      { title: 'Replace the middle parallel pair', layout: 'series', network: [[8, 8, 8]] }
+    ],
+    backtrack({ v, q }) {
+      return [
+        'The three 8 μF series elements each drop ' + f(v) + ' V / 3 ≈ ' + f(v / 3) + ' V.',
+        'The 6 μF and 2 μF capacitors each have the full voltage of the middle group.',
+        'Charge on the 6 μF capacitor = (6 μF)(' + f(v / 3) + ' V) ≈ ' + f(6 * q / 8) + ' μC.',
+        'Charge on the 2 μF capacitor = (2 μF)(' + f(v / 3) + ' V) ≈ ' + f(2 * q / 8) + ' μC.'
+      ];
+    },
+    description: 'From a to b, an 8 μF capacitor is followed by a parallel pair of 6 and 2 μF, then a second 8 μF capacitor.'
+  }
+];
+const captions=[
+ ['The two branches share A and B. Combine each series pair separately.','Add the two branch capacitances in parallel.','Cₑq = 2 + 4/3 = 10/3 μF.'],
+ ['Combine the 15 μF and 3 μF capacitors in the upper branch.','Add the 2.5 μF and 6 μF branches in parallel.','Combine 8.5 μF and 20 μF in series.','Cₑq = (8.5 × 20)/(8.5 + 20) μF ≈ 5.965 μF.'],
+ ['Start with the 6 μF and 2 μF capacitors. They share both junctions.','The middle pair becomes 8 μF. Now combine three equal capacitors in series.','Cₑq = 8/3 μF. Each of the three series elements takes one third of the applied voltage.']
+];
+const predictions=[
+ ['Which quantity is equal for the 3 μF and 6 μF capacitors in the top branch?',['Charge magnitude','Voltage drop','Capacitance'],0,'Their shared junction has no other branch. Its net charge stays zero, so both capacitors carry equal charge magnitudes.'],
+ ['After reducing the top pair, what voltage appears across the 6 μF capacitor?',['The full battery voltage','The 20 μF voltage','The 2.5 μF voltage'],2,'The 6 μF and 2.5 μF branches connect to the same two nodes. The 20 μF capacitor takes part of the battery voltage.'],
+ ['What do the 6 μF and 2 μF capacitors in the middle share?',['The same charge','The same voltage','The same energy'],1,'The two capacitors are in parallel. They share a voltage, so the 6 μF capacitor carries three times the charge of the 2 μF capacitor.']
+];
+const labels=[['Top 3','Top 6','Bottom 2','Bottom 4'],['Top 15','Top 3','Bottom 6','Right 20'],['Left 8','Top 6','Bottom 2','Right 8']];
+function draw(svg,i,step,v){
+ const circuit=circuits[i],ce=circuit.reduce().at(-1)[1];
+ const view=[circuit,...circuit.stages,{layout:'series',network:[[ce]]}][step];
+ const ink='#334660',green='#14665f',purple='#67458c';
+ const label=(x,y,t,color=ink)=>'<text x="'+x+'" y="'+y+'" fill="'+color+'">'+t+'</text>';
+ const path=d=>'<path d="'+d+'" stroke="'+ink+'" stroke-width="2.3" fill="none"/>';
+ const dot=x=>'<circle cx="'+x+'" cy="108" r="4" fill="'+ink+'"/>';
+ let s=label(22,24,'A (+)','#a63e27')+label(318,24,'B (−)','#315f99')+label(170,24,'ΔV = '+v+' V');
+ function row(left,right,y,values,color){
+  let last=left;
+  values.forEach((value,j)=>{
+   const x=left+(right-left)*(j+.5)/values.length;
+   s+=path('M'+last+' '+y+' H'+(x-6));
+   s+='<path stroke="'+color+'" stroke-width="4" d="M'+(x-6)+' '+(y-15)+' v30 M'+(x+6)+' '+(y-15)+' v30"/>';
+   const t=value===4/3?'4/3':value===10/3?'10/3':value===8/3?'8/3':f(value);
+   s+=label(x,y-22,t+' μF',color);
+   last=x+6;
+  });
+  s+=path('M'+last+' '+y+' H'+right);
+ }
+ function pair(l,r,top,bottom){
+  s+=path('M'+l+' 72 V166 M'+r+' 72 V166')+dot(l)+dot(r);
+  row(l,r,72,top,green);row(l,r,166,bottom,purple);
+ }
+ const n=view.network;
+ if(view.layout==='parallelSeries'){
+  s+=path('M16 108 H49 M291 108 H324');pair(49,291,n[0],n[1]);
+ }else if(view.layout==='parallelThenSeries'){
+  s+=path('M16 108 H34');pair(34,218,n[0],n[1]);row(218,324,108,n[2],ink);
+ }else if(view.layout==='seriesAroundParallel'){
+  row(16,113,108,n[0],ink);pair(113,227,n[1].slice(0,1),n[1].slice(1));row(227,324,108,n[2],ink);
+ }else row(16,324,108,n[0],green);
+ svg.innerHTML=s+dot(16)+dot(324)+label(170,205,circuit.name.split(' ')[0]+' · '+(step===0?'Original circuit':step===captions[i].length-1?'Equivalent capacitor':'Reduction '+step));
+ svg.setAttribute('aria-label',v+' V. '+(step===0?circuit.description:view.layout==='series'?n[0].map(f).join(', ')+' microfarads in series.':view.layout==='parallelSeries'?'2 and 4/3 microfarads in parallel.':'2.5 and 6 microfarads in parallel, in series with 20 microfarads.'));
+}
+
+let index=2,stage=0;
+function showStage(j){
+ stage=j;
+ const c=circuits[index];
+ draw(el('diagram'),index,j,+el('v').value);
+ el('stageText').textContent=captions[index][j];
+ el('caption').textContent=j===0?c.description:c.steps.slice(j===1&&index===0?0:j-1,j===1&&index===0?2:j).join(' ');
+ if(index===0&&j===2)el('caption').textContent=c.steps[2];
+ [...el('stages').children].forEach((btn,k)=>btn.setAttribute('aria-pressed',String(k===j)));
+}
+function render(){
+ const c=circuits[index],v=+el('v').value,ce=c.reduce().at(-1)[1],q=ce*v;
+ const data=c.readings(v);
+ el('vOut').value=v+' V';
+ el('double').disabled=false;
+ el('double').textContent=v>50?'Set to 45 V':'Double voltage';
+ 
+ el('readings').innerHTML=['Cₑq','ΔV','Q at A'].map((t,j)=>'<span>'+t+'<strong>'+[f(ce)+' μF',v+' V',f(q)+' μC'][j]+'</strong></span>').join('');
+ el('tableTitle').textContent='Problem '+c.name.split(' ')[0]+' at '+v+' V';
+ el('rows').innerHTML=data.map(([cap,charge],k)=>'<tr><th scope="row">'+labels[index][k]+' μF</th><td>'+f(charge)+'</td><td>'+f(charge/cap)+'</td></tr>').join('');
+ el('steps').innerHTML=[...c.steps,'Q at A = Cₑq ΔV ≈ ('+f(ce)+' μF)('+v+' V) ≈ '+f(q)+' μC.',...c.backtrack({v,q}),'Use ΔV = Q/C for each original capacitor.',...data.map(([cap,charge],k)=>labels[index][k]+' μF → '+f(charge)+' μC / '+cap+' μF ≈ '+f(charge/cap)+' V')].map(t=>'<li>'+t+'</li>').join('');
+ showStage(stage);
+}
+function choose(i){
+ index=i;stage=0;
+ el('circuit').value=i;
+ el('v').value=circuits[i].voltage;
+ el('live').open=false;
+ el('compare').textContent='Change the voltage and check whether Cₑq changes.';
+ el('stages').replaceChildren();
+ captions[i].forEach((_,j)=>{
+  const btn=document.createElement('button');
+  btn.textContent=j===0?'Original':j===captions[i].length-1?'Equivalent':'Step '+j;
+  btn.onclick=()=>showStage(j);
+  el('stages').append(btn);
+ });
+ const [prompt,options,key,why]=predictions[i];
+ el('prompt').textContent=circuits[i].name.split(' ')[0]+' · '+prompt;
+ el('choices').replaceChildren();
+ el('result').textContent='';
+ el('test').hidden=true;
+ options.forEach((t,j)=>{
+  const btn=document.createElement('button');btn.textContent=t;
+  btn.onclick=()=>{
+   for(const b of el('choices').children)b.setAttribute('aria-pressed',String(b===btn));
+   el('result').textContent=(j===key?'Correct. ':'Check your prediction. ')+why;
+   el('result').classList.toggle('retry',j!==key);
+   el('test').hidden=false;
+  };
+  el('choices').append(btn);
+ });
+ render();
+}
+el('test').onclick=()=>{showStage(1);el('experiment').scrollIntoView()};
+el('circuit').onchange=e=>choose(+e.target.value);
+el('reset').onclick=()=>choose(2);
+el('v').oninput=()=>{el('compare').textContent='Compare the new charges with the original values.';render()};
+el('double').onclick=()=>{
+ const v=+el('v').value,q=circuits[index].reduce().at(-1)[1]*v;
+ if(v>50){el('v').value=45;el('compare').textContent='Now double the voltage to 90 V and compare the charges.';render();return}
+ el('v').value=2*v;
+ el('compare').textContent='At '+v+' V the charge at A was '+f(q)+' μC. At '+2*v+' V it is '+f(2*q)+' μC. Cₑq stays fixed.';
+ render();
+};
+const figures=[[2,9],[0,90],[1,15],[2,9]];
+const problems=[
+ ['26-26. Find the equivalent capacitance of the whole network.','μF',8/3,'Add the two middle capacitors first.',['Cₚ = 6 μF + 2 μF = 8 μF','Three 8 μF capacitors remain in series.','1/Cₑq = 3/(8 μF)','Cₑq = 8/3 μF ≈ 2.67 μF']],
+ ['26-19. At 90 V, find the charge magnitude on the 4 μF capacitor.','μC',120,'The bottom branch has the full 90 V across its two capacitors.',['Cᵦ = (2 × 4)/(2 + 4) μF = 4/3 μF','Qᵦ = (4/3 μF)(90 V) = 120 μC','Both capacitors in that series branch carry 120 μC.']],
+ ['26-23. At 15 V, find the voltage across the 6 μF capacitor.','V',15*20/28.5,'The 6 μF capacitor shares the voltage of the parallel group.',['Top pair = (15 × 3)/(15 + 3) μF = 2.5 μF','Parallel group = 2.5 μF + 6 μF = 8.5 μF','Cₑq = (8.5 × 20)/(8.5 + 20) μF ≈ 5.965 μF','Q = Cₑq ΔV ≈ 89.47 μC','ΔV₆ = Q/(8.5 μF) ≈ 10.53 V']],
+ ['26-26. At 9 V, find the charge magnitude on the 6 μF capacitor.','μC',18,'Find the voltage across the middle group before applying Q = CΔV.',['Middle group = 6 μF + 2 μF = 8 μF','The three equal series elements each drop 9 V / 3 = 3 V.','Q₆ = (6 μF)(3 V) = 18 μC','Check the middle group. The other branch carries 6 μC, so the group carries 24 μC.']]
+];
+let current=0;
+const solved=new Set(), answers=[], answer=el('answer');
+function updateProgress(){
+  el('progress').textContent=solved.size===problems.length?'All four problems solved.':solved.size+' of '+problems.length+' solved';
+  [...el('tabs').children].forEach((btn,i)=>{
+    btn.textContent='Q'+(i+1)+(solved.has(i)?' ✓':'');
+    btn.setAttribute('aria-pressed',String(i===current));
+  });
+}
+function showProblem(i){
+  answers[current]=answer.value;
+  current=i;
+  draw(el('practiceDiagram'),figures[i][0],0,figures[i][1]);
+  const [prompt,unit,,,steps]=problems[i];
+  el('practice-question').textContent=prompt;
+  el('answer-label').textContent='Your answer in '+unit;
+  answer.value=answers[i]||'';
+  el('feedback').textContent='';
+  el('solution').open=false;
+  el('worked').innerHTML=steps.map(step=>'<li>'+step+'</li>').join('');
+  el('next').textContent=i===problems.length-1?'Back to question 1':'Next question →';
+  updateProgress();
+}
+problems.forEach((_,i)=>{
+  const btn=document.createElement('button');
+  btn.onclick=()=>showProblem(i);
+  el('tabs').append(btn);
+});
+el('next').onclick=()=>showProblem((current+1)%problems.length);
+answer.oninput=()=>el('feedback').textContent='';
+el('practice-form').onsubmit=e=>{
+  e.preventDefault();
+  const [,unit,value,hint]=problems[current];
+  const correct=Math.abs(answer.valueAsNumber-value)<=0.01*value;
+  if(correct)solved.add(current);
+  el('feedback').textContent=correct?'Correct. '+Number(value.toPrecision(3))+(' '+unit)+'.':'Try again. '+hint;
+  el('feedback').classList.toggle('retry',!correct);
+  updateProgress();
+};
+showProblem(0);
+choose(2);
+</script>
 </body>
 </html>
