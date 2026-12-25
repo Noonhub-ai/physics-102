@@ -6,60 +6,307 @@
   <meta name="theme-color" content="#faf9ff">
   <title>Lab 08 — Stored Energy and Energy Density | Physics 102</title>
   <link rel="stylesheet" href="chapter.css">
-  <script defer src="diagrams.js?v=7"></script>
-  <script defer src="labs.js?v=11"></script>
+<style>
+.hero .eq{margin:0 5px 5px 0}
+svg{width:100%;display:block;font:13px system-ui;touch-action:pan-y}
+.readout{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:700;padding:10px 14px;background:#ebf1fb;color:#514488}
+.readout strong{color:#12655f}
+#experiment{scroll-margin:10px}
+#controls .control{margin:10px 0}
+#controls .control span{font-size:1rem}
+#controls output{white-space:nowrap}
+#controls input{display:block;margin-bottom:0}
+#controls .plate-readings{margin:12px 0}
+#controls .note{margin-bottom:0}
+#prediction{margin:18px 0}
+#prediction article+article{border-top:1px solid #ead2bb;margin-top:18px;padding-top:14px}
+#prediction h3{margin-top:0}
+button[aria-pressed=true]{color:white;background:#226a67;border-color:#226a67}
+.feedback:empty{display:none}
+.feedback.retry{color:#963d22}
+#practice-question{font-weight:600;color:var(--ink)}
+#practice-form label{display:block;margin-bottom:6px}
+#progress{font-size:.92rem}
+#next{margin-top:12px}
+#comparison{background:#f2edff;padding:10px 13px;border-radius:10px;color:#514488}
+@media(max-width:740px){
+header.hero{padding:4px 0 0}
+.layout{gap:10px;margin:12px 0}
+#experiment .panel{padding:13px}
+#experiment h2{font-size:1.08rem;margin-bottom:8px}
+#experiment .note{margin:7px 0}
+#controls .control span{font-size:.92rem}
+.actions button{padding:8px 10px}
+}
+
+svg{max-width:465px;margin:auto;text-anchor:middle;font-size:15px;font-weight:650}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);font-size:.89rem;text-align:center;padding:10px 4px}
+.readout strong{display:block}
+#comparison{font-size:.93rem}
+.metric{flex-wrap:wrap;gap:4px}
+
+#controls span{gap:4px;flex-wrap:wrap}
+#controls output{margin-left:auto}
+
+[hidden]{display:none!important}
+
+#plot{cursor:crosshair;font-size:13px}
+#gap .readout{grid-template-columns:1fr 1.3fr}
+#gap{scroll-margin:12px}
+#densityCompare{color:#514488;font-weight:650}
+.control output{white-space:nowrap}
+#gap .control span{flex-wrap:wrap}
+</style>
 </head>
 <body>
 <div class="wrap" data-lab="8">
 <nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 26</strong><div><a href="index.html">← All Chapter 26 labs</a> · <a href="../index.html">Course home</a></div></nav>
 <header class="hero">
   <div class="eyebrow">Interactive Laboratory 08 · Capacitance and Dielectrics</div>
-  <h1>Stored Energy and Energy Density</h1><p class="subtitle">Read stored energy as the area under the voltage–charge graph. Then connect energy to the electric field between plates.</p>
-  <div class="eq">U = ½QΔV = ½C(ΔV)² = Q²/(2C)</div>
+  <h1>Stored Energy and Energy Density</h1>
+<p class="subtitle">If you halve the voltage, how much energy remains? Watch the shaded triangle change as you charge the capacitor.</p>
+<div class="eq">U = ½QΔV</div><div class="eq">U = ½C(ΔV)²</div><div class="eq">U = Q²/(2C)</div>
 </header>
 <main>
-  <noscript><p>Enable JavaScript to use the interactive controls and answer checks.</p></noscript>
-  <div class="layout">
-    <section class="panel"><h2 id="visual-title">Stored energy on the voltage–charge graph</h2>
-      <div class="visual"><canvas id="diagram" width="1080" height="570" role="img" aria-labelledby="visual-title diagram-description">Read the description below for the current diagram.</canvas></div>
-      <p id="diagram-description" class="note"></p>
-    </section>
-    <section class="panel"><h2>Capacitor controls</h2><div id="controls"></div><button type="button" class="secondary" id="reset">Reset experiment</button></section>
-  </div>
-  <section class="panel" id="prediction"><h2>Make a prediction</h2><p id="prediction-text"></p><div class="actions" id="choices"></div><p class="feedback" id="prediction-feedback" role="status"></p></section>
-  <div class="layout">
-    <section class="panel"><h2>Charge and stored energy</h2><dl id="measurements"></dl></section>
-    <section class="panel"><h2>Calculate step by step</h2><p>Follow the calculation for the current settings.</p><details id="live-solution"><summary>Show calculation steps</summary><ol class="steps" id="live-steps"></ol></details></section>
-  </div>
-  <div class="layout">
-    <section class="panel">
-      <h2>Energy density in a vacuum gap</h2>
-      <p>This separate parallel-plate example uses the voltage selected above. Its gap slider changes the field and energy density here.</p>
-      <div class="visual"><canvas id="density-diagram" width="1080" height="570" role="img" aria-describedby="density-description" aria-label="Electric field in the vacuum gap"></canvas></div>
-      <p id="density-description" class="note"></p>
-    </section>
-    <section class="panel">
-      <h2>Vacuum gap measurements</h2>
-      <div id="density-controls"></div>
-      <dl id="density-measurements"></dl>
-      <details id="density-solution"><summary>Show energy density calculations</summary><ol class="steps" id="density-steps"></ol></details>
-    </section>
-  </div>
-  <section class="panel">
-    <h2>Try two comparisons</h2>
-    <ul class="steps">
-      <li>Keep C at 3 μF and change the voltage from 12 V to 6 V. Compare the two shaded areas and stored energies.</li>
-      <li>Reset, then double the vacuum gap from 2 mm to 4 mm. Compare the electric field and energy density at the same voltage.</li>
-    </ul>
-  </section>
-  <section class="panel practice"><h2>Check your understanding</h2><p id="practice-question"></p>
-    <form id="practice-form"><label for="answer" id="answer-label"></label><div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button type="submit">Check answer</button></div></form>
-    <p id="answer-feedback" class="feedback" role="status"></p>
-    <details id="practice-solution"><summary>Show worked solution</summary><ol class="steps" id="practice-steps"></ol></details>
-  </section>
+<noscript>Enable JavaScript to use this lab.</noscript>
+<div class="layout" id="experiment">
+<section class="panel">
+<h2>1. Read the shaded area</h2>
+<div class="visual">
+<svg id="plot" viewBox="0 0 340 236" role="img"></svg>
+<div class="readout" id="readings"></div>
+</div>
+<p class="note" id="caption"></p>
+<p id="comparison" hidden role="status"></p>
+</section>
+<section class="panel" id="controls">
+<h2>2. Charge the capacitor</h2>
+<label class="control" for="c"><span>Capacitance C<output id="cOut" for="c"></output></span><input type="range" id="c" min="1" max="10" step="0.5" value="3"></label>
+<label class="control" for="v"><span>Voltage ΔV<output id="vOut" for="v"></output></span><input type="range" id="v" min="1" max="24" step="1" value="12"></label>
+<div class="actions"><button id="half">Halve voltage</button><button id="reset" class="secondary">Reset experiment</button></div>
+<details><summary>Why is there a factor of ½?</summary>
+<p>As charge builds up, the voltage rises from zero to ΔV. The average voltage during charging is ΔV/2.</p>
+<p>The work stored in the capacitor is charge times this average voltage. On the graph, that work is the area of the triangle.</p>
+</details>
+</section>
+</div>
+<section class="panel" id="prediction">
+<h2>3. Predict, then test</h2>
+<p>Start each comparison at 3 μF and 12 V. The separate vacuum gap starts at 2 mm.</p>
+<div id="tests"></div>
+</section>
+<div class="layout">
+<section class="panel">
+<h2>4. Calculate stored energy U</h2>
+<dl id="measurements"></dl>
+<p>1 μC × 1 V = 1 μJ</p>
+<details id="live"><summary>Show calculation steps</summary><ol class="steps" id="steps"></ol></details>
+</section>
+<section class="panel" id="gap">
+<h2>5. Explore energy density u</h2>
+<p>This separate pair of vacuum plates shares the voltage setting above. The gap slider changes only this experiment.</p>
+<div class="eq">u = ½ε₀E²</div>
+<div class="visual">
+<svg id="plates" viewBox="0 0 340 166" role="img"></svg>
+<div class="readout" id="density"></div>
+</div>
+<p id="densityCompare" hidden role="status"></p>
+<label class="control" for="d"><span>Vacuum gap d<output id="dOut" for="d"></output></span><input type="range" id="d" min="0.5" max="5" step="0.5" value="2"></label>
+<label class="control" for="volts"><span>Shared voltage ΔV<output id="voltsOut" for="volts"></output></span><input type="range" id="volts" min="1" max="24" step="1" value="12"></label>
+<p class="note">The arrows point from positive to negative. E is the field strength. Lowercase u measures energy per cubic meter.</p>
+<details id="derivation"><summary>Show energy density calculations</summary><ol class="steps" id="densitySteps"></ol></details>
+</section></div>
+<section class="panel practice">
+  <h2>6. Practice problems</h2>
+  <p>Give three significant figures where needed. Answers within 1% are accepted.</p><div id="tabs" class="actions"></div>
+  <p id="progress" role="status"></p>
+  <p id="practice-question"></p>
+  <form id="practice-form">
+    <label for="answer" id="answer-label"></label>
+    <div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button>Check answer</button></div>
+  </form>
+  <p class="feedback" id="feedback" role="status"></p>
+  <details id="solution"><summary>Show worked solution</summary><ol class="steps" id="worked"></ol></details>
+  <button class="secondary" id="next">Next question →</button>
+</section>
 </main>
 <nav class="lab-nav" aria-label="Lab navigation"><a href="lab_07.html">← Previous lab</a><a href="lab_09.html">Next lab →</a></nav>
 </div>
 <footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer>
+
+<script>
+'use strict';
+const el=id=>document.getElementById(id),fmt=n=>Number(n.toPrecision(4));
+const initial=[3,12,2],inputs=['c','v','d'].map(el);
+const eps=8.8541878128e-12;
+let baseline=null;
+function measure([c,v,d]){
+ const e=v/d;
+ return [c*v,.5*c*v*v,e,.5*eps*1e12*e*e];
+}
+function plot(c,v,q,u){
+ const maxQ=24*Math.max(c,baseline?.[0]||0);
+ const x=t=>41+273*t/maxQ,y=t=>195-162*t/24;
+ const label=(a,b,t)=>'<text x="'+a+'" y="'+b+'" fill="#34465d">'+t+'</text>';
+ const line=(a,b,d,e,color='#dbe5ee',w=1,dash='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+d+'" y2="'+e+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+ let s=label(34,17,'ΔV (V)')+label(293,231,'q (μC)');
+ for(let i=0;i<=4;i++){
+  const a=x(i*maxQ/4),b=y(i*6);
+  s+=line(a,33,a,195)+line(41,b,314,b)+label(a,212,i*maxQ/4)+label(20,b+4,i*6);
+ }
+ const triangle=(Q,V)=>'41,195 '+x(Q)+',195 '+x(Q)+','+y(V);
+ if(baseline&&baseline[2]===+el('d').value){
+  const [oldC,oldV]=baseline;
+  s+='<polygon points="'+triangle(oldC*oldV,oldV)+'" fill="#ffdfb4" fill-opacity=".6"/>';
+ }
+ s+='<polygon points="'+triangle(q,v)+'" fill="#8bdac9" fill-opacity=".85"/>';
+ s+=line(41,33,41,195,'#506881',1.5)+line(41,195,314,195,'#506881',1.5);
+ s+=line(41,195,x(c*24),33,'#126b63',2.8)+line(x(q),195,x(q),y(v),'#644496',2,'4 3')+line(41,y(v),x(q),y(v),'#644496',1.5,'4 3');
+ if(baseline&&baseline[2]===+el("d").value)s+='<polygon points="'+triangle(baseline[0]*baseline[1],baseline[1])+'" fill="none" stroke="#a3591e" stroke-width="2" stroke-dasharray="6 4"/>';
+ el('plot').innerHTML=s+'<circle cx="'+x(q)+'" cy="'+y(v)+'" r="5.5" fill="#69449e" stroke="white" stroke-width="1.5"/>';
+ el('plot').setAttribute('aria-label','Voltage versus charge. The shaded triangle has a base of '+q+' microcoulombs, a height of '+v+' volts and an area of '+u+' microjoules.');
+ el('caption').textContent='Base = '+q+' μC. Height = '+v+' V. Tap along the line or move the voltage slider. The charge axis rescales with C.';
+}
+function plates(d,v,e){
+ const l=170-(29+18*d),r=340-l;
+ let s='<rect x="'+l+'" y="31" width="18" height="101" rx="5" fill="#ad4028"/><rect x="'+(r-18)+'" y="31" width="18" height="101" rx="5" fill="#305985"/>';
+ const text=(x,y,t,col='#354862')=>'<text x="'+x+'" y="'+y+'" fill="'+col+'">'+t+'</text>';
+ for(let j=0;j<4;j++){
+  const y=45+j*24;
+  s+=text(l+9,y+5,'+','white')+text(r-9,y+5,'−','white')+'<path d="M'+(l+22)+' '+y+' H'+(r-28)+'" stroke="#167568" stroke-width="2"/><path fill="#167568" d="M'+(r-22)+' '+y+' l-9 -5 v10 Z"/>';
+ }
+ el('plates').innerHTML=s+text(l+9,21,'+'+v+' V')+text(r-9,21,'0 V')+text(170,155,'d = '+d+' mm');
+ el('plates').setAttribute('aria-label','Field '+e+' kilovolts per meter pointing right across a '+d+' millimeter gap.');
+}
+function render(){
+ const values=inputs.map(i=>+i.value),[c,v,d]=values,[q,u,e,rho]=measure(values);
+ el('volts').step=el('v').step;el('volts').value=v;
+ for(const [id,value] of Object.entries({c:c+' μF',v:v+' V',volts:v+' V',d:d+' mm'})) el(id+'Out').value=value;
+ el('half').disabled=v<2;
+ el('half').textContent=v<2?'At minimum voltage':'Halve voltage';
+ plot(c,v,q,u);
+ plates(d,v,fmt(e));
+ const read=(name,value)=>'<span>'+name+'<strong>'+value+'</strong></span>';
+ el('readings').innerHTML=read('Q',q+' μC')+read('ΔV',v+' V')+read('U',u+' μJ');
+ el('density').innerHTML=read('E',fmt(e)+' kV/m')+read('u',fmt(rho)+' μJ/m³');
+ const gapTest=baseline&&baseline[2]!==d;
+ el('comparison').hidden=!baseline||gapTest;
+ el('densityCompare').hidden=!gapTest;
+ if(baseline){
+  const old=measure(baseline);
+  el('comparison').textContent='Dashed orange outline = starting area. Green triangle = new area. U changes from '+old[1]+' μJ to '+u+' μJ.';
+  el('densityCompare').textContent='E changes from '+fmt(old[2])+' to '+fmt(e)+' kV/m. Energy density changes from '+fmt(old[3])+' to '+fmt(rho)+' μJ/m³.';
+ }
+ el('measurements').innerHTML=[['Plate charge Q',q+' μC'],['Average charging voltage',v/2+' V'],['Stored energy U',u+' μJ']].map(([name,t])=>'<div class="metric"><dt>'+name+'</dt><dd>'+t+'</dd></div>').join('');
+ const list=items=>items.map(t=>'<li>'+t+'</li>').join('');
+ el('steps').innerHTML=list(['Q = CΔV','Q = ('+c+' μF)('+v+' V) = '+q+' μC','U = ½ × base × height','U = ½('+q+' μC)('+v+' V)','U = '+u+' μJ','Check using the voltage squared.','U = ½('+c+' μF)('+v+' V)² = '+u+' μJ']);
+ el('densitySteps').innerHTML=list(['d = '+d+' × 10⁻³ m','E = ΔV/d','E = '+v+' V / ('+d+' × 10⁻³ m) ≈ '+fmt(e*1000)+' V/m','For ideal parallel plates of area A, C = ε₀A/d and ΔV = Ed.','U = ½C(ΔV)² = ½ε₀E²(Ad)','Divide by the volume Ad.','u = U/(Ad) = ½ε₀E²','u ≈ ½(8.854 × 10⁻¹² F/m)('+fmt(e*1000)+' V/m)²','u ≈ '+fmt(rho/1e6)+' J/m³','u ≈ '+fmt(rho)+' μJ/m³']);
+}
+function setExperiment(settings,start=null){
+ for(const id of ['v','volts'])el(id).step=Number.isInteger(settings[1])?1:1/16;
+ inputs.forEach((input,i)=>input.value=settings[i]);
+ baseline=start;
+ render();
+}
+inputs.forEach(input=>input.oninput=()=>{if(input.id==="v"){input.value=Math.round(+input.value);input.step=1;}baseline=null;render()});
+el('volts').oninput=()=>{el('v').step=1;el('v').value=Math.round(+el('volts').value);baseline=null;render()};
+el('half').onclick=()=>{
+ const old=inputs.map(i=>+i.value);
+ setExperiment([old[0],old[1]/2,old[2]],old);
+};
+el('plot').onclick=event=>{
+ const rect=el('plot').getBoundingClientRect();
+ el('v').value=Math.round((195-(event.clientY-rect.top)*236/rect.height)*24/162);
+ baseline=null;render();
+};
+
+const trials=[
+ ['A. Halve the voltage to 6 V at fixed capacitance. How much energy remains?',['One half','One quarter','All of it'],1,[3,6,2],'Both the base and height halve. The area falls from 216 μJ to 54 μJ.',initial],
+ ['B. Double C to 6 μF at 12 V. What happens to stored energy?',['It doubles','It halves','It quadruples'],0,[6,12,2],'At fixed voltage, twice the capacitance stores twice the charge. The triangle doubles in width and keeps the same height.',initial],
+ ['C. Double the vacuum gap to 4 mm at 12 V. What happens to energy density?',['It doubles','It halves','It falls to one quarter'],2,[3,12,4],'The field halves because E = ΔV/d. Since u depends on E², only one quarter of the original energy per cubic meter remains.',initial]
+];
+for(const [prompt,options,key,settings,why,start] of trials){
+  const article=document.createElement('article');
+  article.innerHTML='<h3>'+prompt+'</h3><div class="actions"></div><p class="feedback" role="status"></p><button class="secondary" hidden>Compare readings ↑</button>';
+  if(settings[2]!==2)article.querySelector('button').textContent='Compare vacuum gaps ↓';
+  const group=article.querySelector('div'), feedback=article.querySelector('p'), compare=article.querySelector('button');
+  options.forEach((option,i)=>{
+    const btn=document.createElement('button');
+    btn.textContent=option;
+    btn.setAttribute('aria-pressed','false');
+    btn.onclick=()=>{
+      for(const b of group.children)b.setAttribute('aria-pressed',String(b===btn));
+      feedback.textContent=(i===key?'Correct. ':'Check your prediction. ')+why;
+      feedback.classList.toggle('retry',i!==key);
+      compare.hidden=false;
+    };
+    group.append(btn);
+  });
+  compare.onclick=()=>{
+    setExperiment(settings,start);
+    el(settings[2]===2?'experiment':'gap').scrollIntoView();
+  };
+  el('tests').append(article);
+}
+el('reset').onclick=()=>{
+  setExperiment(initial);
+  el('live').open=false;el('derivation').open=false;
+  document.querySelectorAll('#tests .feedback').forEach(p=>p.textContent='');
+  document.querySelectorAll('#tests .secondary').forEach(b=>b.hidden=true);
+  document.querySelectorAll('#tests [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
+};
+
+
+
+
+
+
+const problems=[
+ ['A voltage–charge graph is a straight line from the origin to Q = 20 μC and ΔV = 8 V. Find the shaded triangular area in energy units.','μJ',80,'Use half the product of the final charge and voltage.',['U = ½QΔV','U = ½(20 μC)(8 V)','U = 80 μJ']],
+ ['Problem 26-32. Find the energy stored in a 3.00 μF capacitor connected to a 6.00 V battery.','μJ',54,'Square the voltage before multiplying by half the capacitance.',['U = ½C(ΔV)²','U = ½(3.00 μF)(6.00 V)²','U = ½(3.00 μF)(36.0 V²)','U = 54.0 μJ']],
+ ['A 4.00 μF capacitor carries 24.0 μC on its positive plate. Find its stored energy.','μJ',72,'Use the formula involving charge and capacitance.',['U = Q²/(2C)','U = (24.0 μC)² / (2 × 4.00 μF)','U = 576 / 8 μJ = 72.0 μJ']],
+ ['A 10.0 V potential difference is maintained across a 2.00 mm vacuum gap. Find the energy density. Use ε₀ = 8.854 × 10⁻¹² F/m.','μJ/m³',110.675,'Convert the gap to meters. After finding u in J/m³, multiply by one million.',['d = 2.00 × 10⁻³ m','E = ΔV/d = 5000 V/m','u = ½ε₀E²','u = ½(8.854 × 10⁻¹²)(5000)² J/m³','u ≈ 1.107 × 10⁻⁴ J/m³ ≈ 111 μJ/m³']]
+];
+let current=0;
+const solved=new Set(), answers=[], answer=el('answer');
+function updateProgress(){
+  el('progress').textContent=solved.size===problems.length?'All four problems solved.':solved.size+' of '+problems.length+' solved';
+  [...el('tabs').children].forEach((btn,i)=>{
+    btn.textContent='Q'+(i+1)+(solved.has(i)?' ✓':'');
+    btn.setAttribute('aria-pressed',String(i===current));
+  });
+}
+function showProblem(i){
+  answers[current]=answer.value;
+  current=i;
+  const [prompt,unit,,,steps]=problems[i];
+  el('practice-question').textContent=prompt;
+  el('answer-label').textContent='Your answer in '+unit;
+  answer.value=answers[i]||'';
+  el('feedback').textContent='';
+  el('solution').open=false;
+  el('worked').innerHTML=steps.map(step=>'<li>'+step+'</li>').join('');
+  el('next').textContent=i===problems.length-1?'Back to question 1':'Next question →';
+  updateProgress();
+}
+problems.forEach((_,i)=>{
+  const btn=document.createElement('button');
+  btn.onclick=()=>showProblem(i);
+  el('tabs').append(btn);
+});
+el('next').onclick=()=>showProblem((current+1)%problems.length);
+answer.oninput=()=>el('feedback').textContent='';
+el('practice-form').onsubmit=e=>{
+  e.preventDefault();
+  const [,unit,value,hint]=problems[current];
+  const correct=Math.abs(answer.valueAsNumber-value)<=0.01*value;
+  if(correct)solved.add(current);
+  el('feedback').textContent=correct?'Correct. '+Number(value.toPrecision(3))+(' '+unit)+'.':'Try again. '+hint;
+  el('feedback').classList.toggle('retry',!correct);
+  updateProgress();
+};
+showProblem(0);
+render();
+</script>
 </body>
 </html>
