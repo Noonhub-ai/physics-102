@@ -6,39 +6,285 @@
   <meta name="theme-color" content="#faf9ff">
   <title>Lab 10 — Dielectric Strength and Breakdown | Physics 102</title>
   <link rel="stylesheet" href="chapter.css">
-  <script defer src="diagrams.js"></script>
-  <script defer src="labs.js?v=11"></script>
+<style>
+.hero .eq{margin:0 5px 5px 0}
+svg{width:100%;display:block;font:13px system-ui;touch-action:pan-y}
+.readout{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:700;padding:10px 14px;background:#ebf1fb;color:#514488}
+.readout strong{color:#12655f}
+#experiment{scroll-margin:10px}
+#controls .control{margin:10px 0}
+#controls .control span{font-size:1rem}
+#controls output{white-space:nowrap}
+#controls input{display:block;margin-bottom:0}
+#controls .plate-readings{margin:12px 0}
+#controls .note{margin-bottom:0}
+#prediction{margin:18px 0}
+#prediction article+article{border-top:1px solid #ead2bb;margin-top:18px;padding-top:14px}
+#prediction h3{margin-top:0}
+button[aria-pressed=true]{color:white;background:#226a67;border-color:#226a67}
+.feedback:empty{display:none}
+.feedback.retry{color:#963d22}
+#practice-question{font-weight:600;color:var(--ink)}
+#practice-form label{display:block;margin-bottom:6px}
+#progress{font-size:.92rem}
+#next{margin-top:12px}
+
+@media(max-width:740px){
+header.hero{padding:4px 0 0}
+.layout{gap:10px;margin:12px 0}
+#experiment .panel{padding:13px}
+#experiment h2{font-size:1.08rem;margin-bottom:8px}
+#experiment .note{margin:7px 0}
+#controls .control span{font-size:.92rem}
+.actions button{padding:8px 10px}
+}
+
+svg{max-width:465px;margin:auto;text-anchor:middle;font-size:15px;font-weight:650}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);font-size:.89rem;text-align:center;padding:10px 4px}
+.readout strong{display:block}
+
+.metric{flex-wrap:wrap;gap:4px}
+
+#controls span{gap:4px;flex-wrap:wrap}
+#controls output{margin-left:auto}
+
+[hidden]{display:none!important}
+
+
+
+#status{padding:10px 12px;font-weight:750;border-radius:10px;background:#e0f5ed;color:#165c51}
+#status.at{background:#fff0cf;color:#794509}
+#status.over{background:#ffe6e1;color:#913329}
+.readout{grid-template-columns:1fr 1fr}
+#comparison{padding:10px;background:#f1ebff;color:#514488;border-radius:10px}
+#controls output{white-space:nowrap}
+#diagram{font-size:15px}
+#controls button{font-size:.91rem}
+</style>
 </head>
 <body>
 <div class="wrap" data-lab="10">
 <nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 26</strong><div><a href="index.html">← All Chapter 26 labs</a> · <a href="../index.html">Course home</a></div></nav>
 <header class="hero">
   <div class="eyebrow">Interactive Laboratory 10 · Capacitance and Dielectrics</div>
-  <h1>Dielectric Strength and Breakdown</h1><p class="subtitle">Compare the applied field with the dielectric strength in an ideal parallel-plate model.</p>
-  <div class="eq">ΔVₘₐₓ = Eₘₐₓd</div>
+  <h1>Dielectric Strength and Breakdown</h1>
+<p class="subtitle">Two capacitors have the same dielectric but different plate separations. Which one reaches breakdown first as the voltage rises?</p>
+<div class="eq">E = ΔV/d</div><div class="eq">ΔVₘₐₓ = Eₘₐₓd</div><div class="eq">C = κε₀A/d</div>
 </header>
 <main>
-  <noscript><p>Enable JavaScript to use the interactive controls and answer checks.</p></noscript>
-  <div class="layout">
-    <section class="panel"><h2 id="visual-title">Experiment diagram</h2>
-      <div class="visual"><canvas id="diagram" width="1080" height="570" role="img" aria-labelledby="visual-title diagram-description">Read the description below for the current diagram.</canvas></div>
-      <p id="diagram-description" class="note"></p>
-    </section>
-    <section class="panel"><h2>Experiment controls</h2><div id="controls"></div><button type="button" class="secondary" id="reset">Reset experiment</button></section>
-  </div>
-  <section class="panel" id="prediction"><h2>Make a prediction</h2><p id="prediction-text"></p><div class="actions" id="choices"></div><p class="feedback" id="prediction-feedback" role="status"></p></section>
-  <div class="layout">
-    <section class="panel"><h2>Measurements</h2><dl id="measurements"></dl></section>
-    <section class="panel"><h2>Calculate step by step</h2><p>Follow the calculation for the current settings.</p><details id="live-solution"><summary>Show calculation steps</summary><ol class="steps" id="live-steps"></ol></details></section>
-  </div>
-  <section class="panel practice"><h2>Check your understanding</h2><p id="practice-question"></p>
-    <form id="practice-form"><label for="answer" id="answer-label"></label><div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button type="submit">Check answer</button></div></form>
-    <p id="answer-feedback" class="feedback" role="status"></p>
-    <details id="practice-solution"><summary>Show worked solution</summary><ol class="steps" id="practice-steps"></ol></details>
-  </section>
+<noscript>Enable JavaScript to use this lab.</noscript>
+<div class="layout" id="experiment">
+<section class="panel">
+<h2>1. Find the breakdown threshold</h2>
+<div class="visual">
+<svg viewBox="0 0 340 202" id="diagram" role="img"></svg>
+<div class="readout" id="readings"></div>
+</div>
+<p id="status" role="status"></p>
+<p id="caption" class="note"></p>
+<p id="comparison" hidden></p>
+<p class="note">Arrows show the field direction. A zigzag marks breakdown. This ideal model stops at the onset of breakdown. It does not simulate current through a damaged insulator.</p>
+</section>
+<section class="panel" id="controls">
+<h2>2. Change one quantity</h2>
+<label class="control" for="v"><span>Applied voltage ΔV<output id="vOut" for="v"></output></span><input type="range" id="v" min="0" max="16" step="0.005" value="1.2"></label>
+<label class="control" for="d"><span>Plate separation d<output id="dOut" for="d"></output></span><input type="range" id="d" min="0.02" max="0.2" step="0.005" value="0.04"></label>
+<label class="control" for="strength"><span>Dielectric strength Eₘₐₓ<output id="strengthOut" for="strength"></output></span><input type="range" id="strength" min="5" max="80" step="1" value="60"></label>
+<div class="actions"><button id="threshold">Set to threshold</button><button id="reset" class="secondary">Reset</button></div>
+<details id="extra"><summary>Explore capacitance</summary>
+<label class="control" for="k"><span>Dielectric constant κ<output id="kOut" for="k"></output></span><input type="range" id="k" min="1" max="8" step="0.1" value="2.1"></label>
+<label class="control" for="a"><span>Plate area A<output id="aOut" for="a"></output></span><input type="range" id="a" min="0.5" max="5" step="0.05" value="1.75"></label>
+<p id="cap"></p>
+<p class="note">Change κ or A while holding the gap and dielectric strength fixed. Does the breakdown voltage change?</p></details>
+<p class="note">Reset restores the Teflon example from Problem 26-45. The calculated threshold is a textbook estimate. Real capacitors have manufacturer voltage ratings.</p>
+</section></div>
+<section class="panel" id="prediction">
+<h2>3. Predict, then test</h2>
+<p>Each test starts at 1.20 kV with a 0.040 mm gap, κ = 2.1 and dielectric strength 60 MV/m.</p>
+<div id="tests"></div>
+</section>
+<div class="layout">
+<section class="panel">
+<h2>4. Compare field and strength</h2>
+<dl id="measurements"></dl>
+<details id="derivation"><summary>How are κ and Eₘₐₓ different?</summary>
+<p>The dielectric constant κ tells you how much the material increases capacitance compared with vacuum. It has no units.</p>
+<p>Dielectric strength Eₘₐₓ is the field at which the material begins to conduct in this model. It is measured in V/m.</p>
+<p>A larger κ alone does not tell you whether a material can withstand a stronger field.</p></details>
+</section>
+<section class="panel">
+<h2>5. Calculate step by step</h2>
+<p>1 MV/m × 1 mm = 10⁶ V/m × 10⁻³ m = 1 kV</p>
+<details id="live"><summary>Show calculation steps</summary><ol class="steps" id="steps"></ol></details>
+</section></div>
+<section class="panel practice">
+  <h2>6. Practice problems</h2>
+  <p>Give three significant figures where needed. Answers within 1% are accepted.</p><div id="tabs" class="actions"></div>
+  <p id="progress" role="status"></p>
+  <p id="practice-question"></p>
+  <form id="practice-form">
+    <label for="answer" id="answer-label"></label>
+    <div class="actions"><input type="number" id="answer" step="any" inputmode="decimal" required><button>Check answer</button></div>
+  </form>
+  <p class="feedback" id="feedback" role="status"></p>
+  <details id="solution"><summary>Show worked solution</summary><ol class="steps" id="worked"></ol></details>
+  <button class="secondary" id="next">Next question →</button>
+</section>
 </main>
-<nav class="lab-nav" aria-label="Lab navigation"><a href="lab_09.html">← Previous lab</a><a href="index.html">All Chapter 26 labs →</a></nav>
+<nav class="lab-nav" aria-label="Lab navigation"><a href="lab_09.html">← Previous lab</a><a href="practice_quiz.html">Chapter 26 practice quiz →</a></nav>
 </div>
 <footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer>
+
+<script>
+'use strict';
+const el=id=>document.getElementById(id),fmt=n=>Number(n.toPrecision(5));
+const inputs=['v','d','strength','k','a'].map(el);
+const initial=[1.2,.04,60,2.1,1.75];
+function measure([v,d,s,k,a]){
+ return [v/d,s*d,k*8.8541878128e-12*a*1e-4/(d*1e-3)*1e12];
+}
+function draw(v,d,s,field,kind){
+ const red='#ad4028',blue='#315f99',green='#14756b',ink='#354862';
+ const text=(x,y,t,col=ink)=>'<text x="'+x+'" y="'+y+'" fill="'+col+'">'+t+'</text>';
+ const l=170-(36+430*d),r=340-l;
+ let svg='<rect x="'+l+'" y="32" width="'+(r-l)+'" height="102" fill="#ece6fc"/><rect x="'+(l-17)+'" y="32" width="17" height="102" rx="4" fill="'+red+'"/><rect x="'+r+'" y="32" width="17" height="102" rx="4" fill="'+blue+'"/>';
+ svg+=text(l-8,21,v+' kV',red)+text(r+8,21,'0 kV',blue);
+ for(let j=0;j<4&&v>0;j++){
+  const y=46+j*25;
+  svg+=text(l-8,y+5,'+','white')+text(r+8,y+5,'−','white');
+  if(kind!=='over')svg+='<path stroke="'+green+'" stroke-width="2.3" d="M'+(l+9)+' '+y+' H'+(r-15)+'"/><path fill="'+green+'" d="M'+(r-8)+' '+y+' l-10 -5 v10 Z"/>';
+ }
+ if(kind==='over')svg+='<path d="M'+l+' 82 L151 68 L140 96 L195 68 L188 94 L'+r+' 82" stroke="#b4511d" stroke-width="4" fill="none"/>';
+ svg+=text(170,153,'d = '+d.toFixed(3)+' mm');
+ const ratio=field/s;
+ const scale=Math.max(1.2,ratio*1.06);
+ const marker=20+300/scale;
+ svg+='<rect x="20" y="169" width="300" height="10" rx="5" fill="#dce4ef"/><rect x="20" y="169" width="'+300*ratio/scale+'" height="10" rx="4" fill="'+(kind==='over'?red:green)+'"/><path d="M'+marker+' 162 v23" stroke="#452d70" stroke-width="3"/>';
+ svg+=text(170,198,'Purple mark = 100% · auto scale','#553787');
+ el('diagram').innerHTML=svg;
+ el('diagram').setAttribute('aria-label','Gap '+d+' mm. Applied field '+fmt(field)+' MV/m compared with a strength of '+s+' MV/m.');
+}
+function render(compare=false){
+ const settings=inputs.map(i=>+i.value);
+ const [v,d,s,k,a]=settings,[field,limit,c]=measure(settings);
+ const kind=Math.abs(v-limit)<1e-9?'at':v>limit?'over':'below';
+ const status={at:'At the threshold',over:'Above the threshold',below:'Below the threshold'}[kind];
+ const units=[v+' kV',d.toFixed(3)+' mm',s+' MV/m',k,a+' cm²'];
+ inputs.forEach((input,j)=>el(input.id+'Out').value=units[j]);
+ draw(v,d,s,field,kind);
+ el('status').className=kind;
+ el('status').textContent=status+' · '+fmt(100*field/s)+'% of dielectric strength';
+ el('caption').textContent=kind==='at'?'The applied field equals the dielectric strength. Breakdown begins in the ideal model.':kind==='over'?'The applied voltage exceeds the threshold by '+fmt(v-limit)+' kV. The insulator can no longer block conduction.':'The applied voltage is '+fmt(limit-v)+' kV below the threshold. The smaller the gap, the stronger the field at a fixed voltage.';
+ el('readings').innerHTML='<span>Applied field<strong>'+fmt(field)+' MV/m</strong></span><span>Strength<strong>'+s+' MV/m</strong></span>';
+ el('cap').textContent='Before breakdown, C ≈ '+fmt(c)+' pF.';
+ el('comparison').hidden=!compare;
+ if(compare){
+  const old=measure(initial);
+  el('comparison').innerHTML='<b>Before → after</b><br>'+['E','ΔVₘₐₓ','C'].map((name,i)=>name+' &nbsp; '+fmt(old[i])+' → '+fmt([field,limit,c][i])+[' MV/m',' kV',' pF'][i]).join('<br>');
+ }
+ const rows=[['Applied voltage',v+' kV'],['Breakdown voltage',fmt(limit)+' kV'],['Applied field',fmt(field)+' MV/m'],['Dielectric strength',s+' MV/m'],['Capacitance before breakdown',fmt(c)+' pF']];
+ el('measurements').innerHTML=rows.map(([name,t])=>'<div class="metric"><dt>'+name+'</dt><dd>'+t+'</dd></div>').join('');
+ el('steps').innerHTML=['d = '+d+' × 10⁻³ m','ΔVₘₐₓ = Eₘₐₓd','ΔVₘₐₓ = ('+s+' MV/m)('+d+' mm)','ΔVₘₐₓ = '+fmt(limit*1000)+' V = '+fmt(limit)+' kV','E = ΔV/d','E = '+v+' kV / '+d+' mm ≈ '+fmt(field)+' MV/m','E '+({at:'=',over:'&gt;',below:'&lt;'}[kind])+' Eₘₐₓ. '+status+'.','For the intact capacitor, A = '+a+' × 10⁻⁴ m².','C = κε₀A/d','C ≈ '+k+' × (8.854 × 10⁻¹²) × ('+a+' × 10⁻⁴) / ('+d+' × 10⁻³) F','C ≈ '+fmt(c)+' pF'].map(t=>'<li>'+t+'</li>').join('');
+}
+function setExperiment(settings){
+ inputs.forEach((input,j)=>input.value=settings[j]);
+ el('extra').open=settings[3]!==initial[3];
+ render(settings!==initial);
+}
+inputs.forEach(input=>input.oninput=()=>render());
+el('threshold').onclick=()=>{
+ el('v').value=fmt(+el('strength').value * +el('d').value);
+ render();
+};
+
+const trials=[
+ ['A. Double the gap to 0.080 mm at the same voltage. What happens to the breakdown voltage?',['It doubles','It halves','It stays the same'],0,[1.2,.08,60,2.1,1.75],'The threshold doubles from 2.4 to 4.8 kV. Meanwhile the applied field halves from 30 to 15 MV/m.'],
+ ['B. Increase the applied voltage to 3.0 kV. Where is the field relative to the threshold?',['Below','At the threshold','Above'],2,[3,.04,60,2.1,1.75],'The applied field is 75 MV/m, greater than the 60 MV/m dielectric strength. The ideal model predicts breakdown.'],
+ ['C. Double κ to 4.2 while keeping the dielectric strength and geometry fixed. What changes?',['Only the threshold voltage','Only the capacitance','Both'],1,[1.2,.04,60,4.2,1.75],'Capacitance doubles because C is proportional to κ. The breakdown voltage remains 2.4 kV because Eₘₐₓ and d are unchanged.']
+];
+for(const [prompt,options,key,settings,why] of trials){
+  const article=document.createElement('article');
+  article.innerHTML='<h3>'+prompt+'</h3><div class="actions"></div><p class="feedback" role="status"></p><button class="secondary" hidden>Compare readings ↑</button>';
+  const group=article.querySelector('div'), feedback=article.querySelector('p'), compare=article.querySelector('button');
+  options.forEach((option,i)=>{
+    const btn=document.createElement('button');
+    btn.textContent=option;
+    btn.setAttribute('aria-pressed','false');
+    btn.onclick=()=>{
+      for(const b of group.children)b.setAttribute('aria-pressed',String(b===btn));
+      feedback.textContent=(i===key?'Correct. ':'Check your prediction. ')+why;
+      feedback.classList.toggle('retry',i!==key);
+      compare.hidden=false;
+    };
+    group.append(btn);
+  });
+  compare.onclick=()=>{
+    setExperiment(settings);
+    el('experiment').scrollIntoView();
+  };
+  el('tests').append(article);
+}
+el('reset').onclick=()=>{
+  setExperiment(initial);
+  el('live').open=false;el('derivation').open=false;
+  document.querySelectorAll('#tests .feedback').forEach(p=>p.textContent='');
+  document.querySelectorAll('#tests .secondary').forEach(b=>b.hidden=true);
+  document.querySelectorAll('#tests [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
+};
+
+
+
+
+
+
+
+
+const problems=[
+ ['A 1.50 kV potential difference is applied across a 0.050 mm dielectric layer. Find the applied field.','MV/m',30,'Use E = ΔV/d. One kV per mm equals one MV/m.',['E = ΔV/d','E = 1.50 kV / 0.050 mm','E = 30 MV/m']],
+ ['Problem 26-45. In the Teflon model, the dielectric strength is 60 MV/m and the gap is 0.040 mm. Find the ideal breakdown voltage.','kV',2.4,'Multiply dielectric strength by the gap.',['d = 0.040 mm = 4.0 × 10⁻⁵ m','Eₘₐₓ = 6.0 × 10⁷ V/m','ΔVₘₐₓ = Eₘₐₓd','ΔVₘₐₓ = (6.0 × 10⁷)(4.0 × 10⁻⁵) V','ΔVₘₐₓ = 2400 V = 2.4 kV']],
+ ['A material reaches its ideal breakdown threshold at 3.60 kV. Its dielectric strength is 45.0 MV/m. Find the plate separation.','mm',.08,'Rearrange ΔVₘₐₓ = Eₘₐₓd to solve for d.',['d = ΔVₘₐₓ/Eₘₐₓ','d = 3600 V / (45.0 × 10⁶ V/m)','d = 8.00 × 10⁻⁵ m','d = 0.0800 mm']],
+ ['For the intact Teflon capacitor in Problem 26-45, κ = 2.10, A = 1.75 cm² and d = 0.040 mm. Find C using ε₀ = 8.854 × 10⁻¹² F/m.','pF',81.346125,'Convert area using 1 cm² = 10⁻⁴ m². Then use C = κε₀A/d.',['A = 1.75 × 10⁻⁴ m²','d = 4.00 × 10⁻⁵ m','C = κε₀A/d','C ≈ (2.10)(8.854 × 10⁻¹²)(1.75 × 10⁻⁴)/(4.00 × 10⁻⁵) F','C ≈ 8.135 × 10⁻¹¹ F ≈ 81.35 pF']]
+];
+let current=0;
+const solved=new Set(), answers=[], answer=el('answer');
+function updateProgress(){
+  el('progress').textContent=solved.size===problems.length?'All four problems solved.':solved.size+' of '+problems.length+' solved';
+  [...el('tabs').children].forEach((btn,i)=>{
+    btn.textContent='Q'+(i+1)+(solved.has(i)?' ✓':'');
+    btn.setAttribute('aria-pressed',String(i===current));
+  });
+}
+function showProblem(i){
+  answers[current]=answer.value;
+  current=i;
+  const [prompt,unit,,,steps]=problems[i];
+  el('practice-question').textContent=prompt;
+  el('answer-label').textContent='Your answer in '+unit;
+  answer.value=answers[i]||'';
+  el('feedback').textContent='';
+  el('solution').open=false;
+  el('worked').innerHTML=steps.map(step=>'<li>'+step+'</li>').join('');
+  el('next').textContent=i===problems.length-1?'Back to question 1':'Next question →';
+  updateProgress();
+}
+problems.forEach((_,i)=>{
+  const btn=document.createElement('button');
+  btn.onclick=()=>showProblem(i);
+  el('tabs').append(btn);
+});
+el('next').onclick=()=>showProblem((current+1)%problems.length);
+answer.oninput=()=>el('feedback').textContent='';
+el('practice-form').onsubmit=e=>{
+  e.preventDefault();
+  const [,unit,value,hint]=problems[current];
+  const correct=Math.abs(answer.valueAsNumber-value)<=0.01*value;
+  if(correct)solved.add(current);
+  el('feedback').textContent=correct?'Correct. '+Number(value.toPrecision(3))+(' '+unit)+'.':'Try again. '+hint;
+  el('feedback').classList.toggle('retry',!correct);
+  updateProgress();
+};
+showProblem(0);
+render();
+</script>
 </body>
 </html>
