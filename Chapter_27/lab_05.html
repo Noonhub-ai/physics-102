@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9ff">
+  <title>Lab 05 — Ohm’s Law and I–V Curves | Physics 102</title>
+  <style>:root{--ink:#26354a;--muted:#53647a;--green:#287a77;--border:#e3deed;--bg:#faf9ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse 70% 31% at 85% 0%,#e8e4ff 0,transparent 78%),radial-gradient(ellipse 60% 28% at 0% 48%,#e6f7f1 0,transparent 80%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(1080px,calc(100% - 32px));margin:auto}nav{padding:17px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.92rem}nav a,a{color:var(--green)}nav a{text-decoration:none;font-weight:700}
+.eyebrow{font-size:.77rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--green)}header.hero{padding:22px 0 13px}h1{font-size:clamp(1.85rem,4.1vw,3.05rem);line-height:1.12;letter-spacing:-.035em;margin:9px 0 12px}p{color:var(--muted)}.subtitle{max-width:780px;margin:0 0 17px}
+.eq{display:inline-block;background:#e8f7f1;border:1px solid #c3e3d8;border-radius:12px;padding:9px 13px;color:#1d5b55;font-weight:800}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(275px,.8fr);gap:19px;margin:18px 0}.panel{background:#fff;border:1px solid var(--border);border-radius:19px;padding:22px;box-shadow:0 6px 20px #3e47630a;min-width:0}
+
+h2{font-size:1.2rem;line-height:1.3;margin:0 0 12px}
+h3{font-size:1rem;margin:16px 0 7px}
+.panel p{margin:8px 0 14px}
+.visual{border:1px solid #dce8eb;border-radius:15px;background:#f8fbfe;overflow:hidden}
+canvas{display:block;width:100%;height:auto}
+.control{display:block;margin:14px 0 17px}
+.control span{display:flex;gap:8px;justify-content:space-between;font-size:.92rem;font-weight:650}
+.control output{color:var(--green);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#287a77;min-height:32px;margin:3px 0}
+button,select,input[type=number],.btn{font:inherit;border-radius:10px;border:1px solid #b6d7cd;padding:9px 12px;min-height:44px}
+select{width:100%;margin-top:6px;color:var(--ink);background:white}
+button,.btn{background:#d8f2eb;color:#1d5452;font-weight:750;cursor:pointer}
+button:hover,.btn:hover{background:#c5e9df}
+button.secondary{background:#f2edfa;color:#5e518e;border-color:#dfd5ec}
+:focus-visible{outline:3px solid #9168ac;outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+input[type=number]{width:min(100%,12rem);color:var(--ink)}
+.metric{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #e9edf2;padding:7px 0;margin:0;font-size:.94rem}
+.metric dd{margin:0;text-align:right;font-weight:750;font-variant-numeric:tabular-nums}
+.metric dt{color:var(--muted)}
+.feedback{min-height:25px;color:#1d635d;font-weight:700}
+#prediction{background:#fff4e9;border-color:#f1ddc4}
+.practice{margin:18px 0;background:#f0f9f5;border-color:#c9e2d9}
+details{margin-top:12px;border:1px solid #e0e9f0;border-radius:12px;background:#f7fafc;padding:10px 14px}
+summary{cursor:pointer;font-weight:750;color:#1d5452;padding:5px 0}
+.steps{padding-left:23px}
+.steps li{margin:8px 0;overflow-wrap:anywhere}
+.note,footer{font-size:.87rem;color:#53647a}
+footer{border-top:1px solid var(--border);padding:21px 0;margin-top:32px}
+.lab-nav{border-top:1px solid var(--border)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0 42px}
+.card{display:flex;flex-direction:column}
+.card p{flex:1}
+.card .btn{align-self:flex-start;text-decoration:none}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){.layout{grid-template-columns:1fr}.panel{padding:16px}.wrap{width:calc(100% - 26px)}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.plate-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.plate-readings div{display:grid;gap:3px;padding:9px;border:1px solid #efdbcf;border-radius:10px;background:#fff0e6;color:#773f36;text-align:center}
+.plate-readings div+div{background:#e6eff9;border-color:#d5e2f3;color:#345879}
+.plate-readings span{font-size:.85rem}
+</style>
+<style>
+.hero .eq{margin:0 5px 5px 0}
+svg{width:100%;display:block;font:13px system-ui;touch-action:pan-y}
+#wire{display:block;width:100%}#motion{margin:12px 0;gap:12px}#motion label{display:flex;gap:6px;align-items:center}#motion input{width:19px;height:19px;accent-color:#226a67}.metric dd{overflow-wrap:anywhere}.metric dt{min-width:30%}.plate-readings strong{font-size:.94rem}.panel{overflow-wrap:anywhere}
+.readout{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:700;padding:10px 14px;background:#ebf1fb;color:#514488}
+.readout strong{color:#12655f}
+#experiment{scroll-margin:10px}
+#controls .control{margin:10px 0}
+#controls .control span{font-size:1rem}
+#controls output{white-space:nowrap}
+#controls input{display:block;margin-bottom:0}
+#controls .plate-readings{margin:12px 0}
+#controls .note{margin-bottom:0}
+#prediction{margin:18px 0}
+#prediction article+article{border-top:1px solid #ead2bb;margin-top:18px;padding-top:14px}
+#prediction h3{margin-top:0}
+button[aria-pressed=true]{color:white;background:#226a67;border-color:#226a67}
+.feedback:empty{display:none}
+.feedback.retry{color:#963d22}
+#practice-question{font-weight:600;color:var(--ink)}
+#practice-form label{display:block;margin-bottom:6px}
+#progress{font-size:.92rem}
+#next{margin-top:12px}
+#comparison{background:#f2edff;padding:10px 13px;border-radius:10px;color:#514488}
+@media(max-width:740px){
+header.hero{padding:4px 0 0}
+.layout{gap:10px;margin:12px 0}
+#experiment .panel{padding:13px}
+#experiment h2{font-size:1.08rem;margin-bottom:8px}
+#experiment .note{margin:7px 0}
+#controls .control span{font-size:.92rem}
+.actions button{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" data-lab="5">
+<nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 27</strong><div><a href="index.html">← All Chapter 27 labs</a> · <a href="../index.html">Course home</a></div></nav>
+<header class="hero">
+<div class="eyebrow">Interactive Laboratory 05 · Current and Resistance</div>
+<h1>Ohm’s Law and I–V Curves</h1>
+<p class="subtitle">A resistor and a bulb draw the same current at 120 V. Will they still match at 60 V?</p>
+<div class="eq">ΔV = IR</div> <div class="eq">I = ΔV / R</div></header>
+<main>
+<div class="layout" id="experiment">
+<section class="panel"><h2>1. Compare the currents</h2>
+<div class="visual"><div class="readout"><span style="color:#11665f">● Resistor <b id="ir"></b></span><span style="color:#a43e14">◆ Bulb <b id="ib"></b></span></div>
+<svg id="chart" role="img" viewBox="0 0 350 244"></svg></div>
+<div class="actions" style="margin-top:12px"><button id="swap" class="secondary">Swap axes</button><b id="slope"></b></div>
+<p id="comparison"></p>
+<p class="note">Use the straight line for the slope rule. On the curved line, ΔV/I gives the resistance at one operating point, even though the slope changes.</p></section>
+<section class="panel" id="controls"><h2>2. Change the voltage</h2>
+<label class="control" for="v"><span>Voltage ΔV <output id="vo"></output></span><input id="v" type="range" min="0" max="180" step="5" value="120"></label>
+<div class="actions"><button class="secondary" id="zero">0 V</button><button id="half">60 V</button><button class="secondary" id="ref">120 V</button></div>
+<svg viewBox="0 0 320 98" role="img" id="bulb">
+<defs><radialGradient id="light"><stop stop-color="#ffbf26"/><stop offset="1" stop-color="#ffd86d" stop-opacity="0"/></radialGradient></defs>
+<circle id="glow" cx="48" cy="44" r="44" fill="url(#light)"/>
+<path d="M37 69 C37 56 24 55 24 36 A24 24 0 1 1 72 36 C72 55 59 56 59 69Z" stroke="#846348" stroke-width="2" fill="#ffda741c"/>
+<path d="M42 68L39 37L45 43L51 37L57 43L54 68" stroke="#813e16" fill="none" stroke-width="2"/>
+<path d="M36 70h24m-23 6h22m-19 6h16" stroke="#58677d" stroke-width="4" stroke-linecap="round"/>
+<text x="98" y="35" fill="#594331" font-weight="bold">Model filament</text><text id="rb" x="98" y="58" fill="#964016" style="font-size:17px"></text><text id="power" x="98" y="78" fill="#53647a"></text></svg>
+<label class="control" for="r"><span>Both devices at 120 V <output id="ro"></output></span><input id="r" type="range" min="120" max="480" step="20" value="240"></label>
+<p class="note">This slider selects a matched pair. The resistor stays at a fixed temperature. The filament heats up as voltage rises, increasing its resistance.</p>
+<button id="reset" class="secondary">Reset experiment</button>
+<details><summary>How the bulb is modeled</summary><p>For the selected pair, R₀ is the resistance at 120 V. We use a simplified steady-state model for positive voltages and zero.</p><p>R<sub>bulb</sub> = R₀ (0.5 + ΔV / 240 V)</p><p>The glow illustrates electrical power. Only the 240 Ω reading at 120 V comes from the lecture problem. Other bulb readings are predictions of this model.</p></details>
+</section></div>
+<section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Start each test with the 240 Ω pair at 120 V. Choose an answer to see the result on the graph.</p><div id="tests"></div></section>
+<div class="layout"><section class="panel"><h2>4. Find the bulb current</h2>
+<p>Problem 27-14 · Page 31</p><p>A light bulb has a resistance of 240 Ω when the potential difference across it is 120 V. Find the current.</p>
+<ol class="steps"><li>ΔV = 120 V</li><li>R = 240 Ω</li><li>ΔV = IR</li><li>I = ΔV / R</li><li>I = 120 V / 240 Ω</li><li><b>I = 0.50 A</b></li></ol>
+<p class="note">At 60 V we need the bulb’s resistance at that voltage. The single reading in this problem cannot tell us what it is.</p></section>
+<section class="panel"><h2>5. Check your graph</h2><p>Both devices have the same applied voltage. Compare their resistances before dividing.</p><ol id="live" class="steps"></ol><p id="why" class="note"></p></section></div>
+<section class="panel practice">
+  <h2>6. Practice problems</h2>
+  <div id="tabs" class="actions"></div>
+  <p id="progress" role="status"></p>
+  <p id="practice-question"></p>
+  <form id="practice-form">
+    <label for="answer" id="answer-label"></label>
+    <div class="actions"><input type="text" id="answer" style="font:inherit;max-width:100%;padding:10px;border-radius:10px;border:1px solid #b6d7cd" required><button>Check answer</button></div>
+  </form>
+  <p class="feedback" id="feedback" role="status"></p>
+  <details id="solution"><summary>Show worked solution</summary><ol class="steps" id="worked"></ol></details>
+  <button class="secondary" id="next">Next question →</button>
+</section>
+</main>
+<nav class="lab-nav" aria-label="Lab navigation"><a href="lab_04.html">← Lab 4</a><a href="index.html#lab-06">Next lab →</a></nav>
+</div>
+<footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+let flipped=false;
+function render(){
+ const v=+el('v').value,r=+el('r').value,B=u=>r*(.5+u/240),b=B(v),i=v/r,j=v/b;
+ const fmt=n=>Number(n.toFixed(2)),amps=n=>n.toFixed(3)+' A';
+ const put=(id,x)=>el(id).textContent=x;
+ put('vo',v+' V');put('ro',r+' Ω');put('ir',amps(i));put('ib',amps(j));put('rb','R = '+fmt(b)+' Ω');put('power','P = '+fmt(v*j)+' W');
+ el('bulb').setAttribute('aria-label','Filament resistance '+fmt(b)+' ohms, power '+fmt(v*j)+' watts');
+ el('glow').setAttribute('opacity',Math.sqrt(v*j/216));
+ const X=(u,a)=>48+282*(flipped?a/1.5:u/180),Y=(u,a)=>207-174*(flipped?u/180:a/1.5),pt=(u,a)=>X(u,a)+','+Y(u,a);
+ let svg='<g fill="#26354a"><text x="14" y="20">'+(flipped?'ΔV (V)':'I (A)')+'</text><text x="188" y="240" text-anchor="middle">'+(flipped?'I (A)':'ΔV (V)')+'</text>';
+ for(let k=0;k<=6;k++){
+ const x=48+47*k,y=207-29*k;
+ svg+='<path d="M'+x+' 33V207M48 '+y+'H330" stroke="#d7e1ec"/><text x="'+x+'" y="223" text-anchor="middle">'+(flipped?k/4:k*30)+'</text><text x="40" y="'+(y+4)+'" text-anchor="end">'+(flipped?k*30:k/4)+'</text>';
+ }
+ svg+='<path d="M48 31V207H332" fill="none" stroke="#283647"/><path stroke="#746090" stroke-dasharray="4 4" d="'+(flipped?'M48 '+Y(v,0)+'H330':'M'+X(v,0)+' 33V207')+'"/>';
+ svg+='<path stroke="#14776e" stroke-width="3" d="M48 207L'+pt(180,180/r)+'"/><polyline fill="none" stroke="#bd501d" stroke-width="3" stroke-dasharray="6 3" points="'+Array.from({length:181},(_,u)=>pt(u,u/B(u))).join(' ')+'"/>';
+ el('chart').innerHTML=svg+'<circle cx="'+X(v,i)+'" cy="'+Y(v,i)+'" r="7" fill="#14776e"/><path transform="translate('+pt(v,j)+')" d="M0 -5L5 0L0 5L-5 0Z" fill="#bd501d" stroke="white"/></g>';
+ el('chart').setAttribute('aria-label',(flipped?'Voltage versus current':'Current versus voltage')+' at '+v+' volts. Resistor '+amps(i)+', bulb '+amps(j));
+ put('slope',flipped?'Slope = R = '+r+' Ω':'Slope = 1/R ≈ '+(1000/r).toFixed(2)+' mA/V');
+ put('comparison',!v?'Both currents are zero. Use a nonzero voltage to calculate R from ΔV/I.':v===120?'The markers overlap because the resistances match. Try 60 V.':v<120?'Below 120 V the cooler filament has less resistance, so the bulb draws more current.':'Above 120 V the hotter filament has more resistance, so the bulb draws less current.');
+ el('live').innerHTML=['ΔV = '+v+' V','Fixed resistor · R = '+r+' Ω','I = '+v+' / '+r+' ≈ '+amps(i),'Model bulb · R ≈ '+fmt(b)+' Ω','I ≈ '+v+' / '+fmt(b)+' ≈ '+amps(j)].map(s=>'<li>'+s+'</li>').join('');
+ put('why',flipped?'Voltage is vertical. A steeper straight line means greater resistance.':'Current is vertical. A steeper straight line means smaller resistance.');
+}
+function point(v,r=el('r').value,swap=flipped){el('v').value=v;el('r').value=r;flipped=swap;render()}
+el('v').oninput=el('r').oninput=render;
+el('swap').onclick=()=>{flipped=!flipped;render()};
+el('zero').onclick=()=>point(0);el('half').onclick=()=>point(60);el('ref').onclick=()=>point(120);
+el('reset').onclick=()=>{point(120,240,false);document.querySelectorAll('#tests output').forEach(o=>o.textContent='');document.querySelectorAll('#tests button').forEach(b=>b.setAttribute('aria-pressed','false'))};
+[
+ ['At 60 V, which device draws more current?',['Resistor','Bulb','Equal currents'],1,60,240,false,'The bulb draws 0.333 A at 180 Ω. The resistor draws 0.250 A at 240 Ω.'],
+ ['Double the fixed resistance at 120 V. What happens to the current?',['It halves','It doubles','No change'],0,120,480,false,'I = 120 / 480 = 0.250 A. The straight line becomes less steep.'],
+ ['Put voltage on the vertical axis. What is the straight-line slope?',['1/R','R','IR'],1,120,240,true,'Rise divided by run is 120 V / 0.50 A = 240 Ω.']
+].forEach(([q,opts,key,v,r,swap,why])=>{
+ const box=document.createElement('article');box.innerHTML='<h3>'+q+'</h3><div class="actions"></div><output style="display:block;margin:10px 0"></output>';
+ opts.forEach((a,k)=>{const b=document.createElement('button');b.textContent=a;b.className='secondary';b.onclick=()=>{point(v,r,swap);box.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));box.lastChild.textContent=(k===key?'Correct. ':'Look again. ')+why};box.children[1].append(b)});el('tests').append(box)
+});
+const problems=[
+ ['A fixed 48 Ω resistor is connected across 12 V. Find the current.','A',.25,'Divide voltage by resistance.',['ΔV = IR','I = ΔV / R','I = 12 / 48 = 0.25 A']],
+ ['A bulb draws 150 mA at 9 V. Find its resistance at this operating point.','Ω',60,'Convert mA to A first.',['I = 150 × 10⁻³ A = 0.150 A','R = ΔV / I','R = 9 / 0.150 = 60 Ω']],
+ ['A straight line on a graph of I (vertical) against ΔV (horizontal) has slope 5 mA/V. Find R.','Ω',200,'The slope equals 1/R. Convert mA to A.',['Slope = 0.005 A/V','R = 1 / slope','R = 1 / 0.005 = 200 Ω']],
+ ['A bulb draws 0.30 A at 60 V and 0.50 A at 120 V. By how many ohms does its resistance increase?','Ω',40,'Calculate ΔV/I separately at each point, then subtract.',['R₁ = 60 / 0.30 = 200 Ω','R₂ = 120 / 0.50 = 240 Ω','Increase = 240 − 200 = 40 Ω']]
+];
+let current=0;
+const solved=new Set(), answers=[], answer=el('answer');
+function updateProgress(){
+  el('progress').textContent=solved.size===problems.length?'All four problems solved.':solved.size+' of '+problems.length+' solved';
+  [...el('tabs').children].forEach((btn,i)=>{
+    btn.textContent='Q'+(i+1)+(solved.has(i)?' ✓':'');
+    btn.setAttribute('aria-pressed',String(i===current));
+  });
+}
+function showProblem(i){
+  answers[current]=answer.value;
+  current=i;
+  const [prompt,unit,,,steps]=problems[i];
+  el('practice-question').textContent=prompt;
+  el('answer-label').textContent='Your answer in '+unit;
+  answer.value=answers[i]||'';
+  el('feedback').textContent='';
+  el('solution').open=false;
+  el('worked').innerHTML=steps.map(step=>'<li>'+step+'</li>').join('');
+  el('next').textContent=i===problems.length-1?'Back to question 1':'Next question →';
+  updateProgress();
+}
+problems.forEach((_,i)=>{
+  const btn=document.createElement('button');
+  btn.onclick=()=>showProblem(i);
+  el('tabs').append(btn);
+});
+el('next').onclick=()=>showProblem((current+1)%problems.length);
+answer.oninput=()=>el('feedback').textContent='';
+el('practice-form').onsubmit=e=>{
+  e.preventDefault();
+  const [,unit,value,hint]=problems[current];
+  const correct=Number(answer.value.trim().replace('−','-'))===value;
+  if(correct)solved.add(current);
+  el('feedback').textContent=correct?'Correct. '+value+' '+unit+'.':'Try again. '+hint;
+  el('feedback').classList.toggle('retry',!correct);
+  updateProgress();
+};
+showProblem(0);
+render();
+</script>
+</body>
+</html>
+
