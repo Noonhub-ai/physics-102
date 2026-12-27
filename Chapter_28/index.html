@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf9ff">
   <title>Chapter 28 — Direct-Current Circuits | Physics 102</title>
-  <style>:root{--ink:#26354a;--muted:#53647a;--green:#287a77;--border:#e3deed;--bg:#faf9ff}
+  <style class="labStyles" media="not all">:root{--ink:#26354a;--muted:#53647a;--green:#287a77;--border:#e3deed;--bg:#faf9ff}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse 70% 31% at 85% 0%,#e8e4ff 0,transparent 78%),radial-gradient(ellipse 60% 28% at 0% 48%,#e6f7f1 0,transparent 80%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{width:min(1080px,calc(100% - 32px));margin:auto}nav{padding:17px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.92rem}nav a,a{color:var(--green)}nav a{text-decoration:none;font-weight:700}
 .eyebrow{font-size:.77rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--green)}header.hero{padding:22px 0 13px}h1{font-size:clamp(1.85rem,4.1vw,3.05rem);line-height:1.12;letter-spacing:-.035em;margin:9px 0 12px}p{color:var(--muted)}.subtitle{max-width:780px;margin:0 0 17px}
@@ -56,7 +56,7 @@ footer{border-top:1px solid var(--border);padding:21px 0;margin-top:32px}
 .plate-readings div+div{background:#e6eff9;border-color:#d5e2f3;color:#345879}
 .plate-readings span{font-size:.85rem}
 </style>
-<style>
+<style class="labStyles" media="not all">
 .hero .eq{margin:0 5px 5px 0}
 svg{width:100%;display:block;font:13px system-ui;touch-action:pan-y}
 #wire{display:block;width:100%}#motion{margin:12px 0;gap:12px}#motion label{display:flex;gap:6px;align-items:center}#motion input{width:19px;height:19px;accent-color:#226a67}.metric dd{overflow-wrap:anywhere}.metric dt{min-width:30%}.plate-readings strong{font-size:.94rem}.panel{overflow-wrap:anywhere}
@@ -90,12 +90,21 @@ header.hero{padding:4px 0 0}
 .actions button{padding:8px 10px}
 }
 </style>
-</head>
-<body>
+<style id="homeStyles">:root{--ink:#26354a;--green:#287a77;--muted:#53647a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0%,#e8e4ff,transparent 50%),#faf9ff;color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1100px;margin:auto;padding:0 20px}nav{padding:18px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:800}a{color:var(--green)}nav a{text-decoration:none}header{padding:50px 0 35px}.eyebrow{letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-size:.8rem;font-weight:800}h1{font-size:clamp(2.3rem,5vw,4rem);margin:8px 0;line-height:1.1}p{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding-bottom:55px}.card{background:white;border:1px solid #e3deed;border-radius:19px;padding:23px;display:flex;flex-direction:column;box-shadow:0 6px 20px #3e47630b}.card h2{font-size:1.15rem;line-height:1.3;margin:5px 0}.card p{flex:1;font-size:.92rem}.card a{display:inline-block;background:#d8f2eb;border:1px solid #b5dace;padding:9px 13px;border-radius:10px;text-decoration:none;font-weight:800;align-self:flex-start}.num{color:var(--green);font-weight:800}footer{border-top:1px solid #e3deed;padding:23px 0;color:var(--muted);font-size:.86rem}@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:540px){.grid{grid-template-columns:1fr}header{padding:25px 0}}</style></head>
+<body><div id="chapterHome"><div class="wrap"><nav><span>PHYSICS 102 / LABS</span><a href="../index.html">← Back to course homepage</a></nav><header><div class="eyebrow">Chapter 28 · Direct-Current Circuits</div><h1>Explore direct-current circuits</h1><p>10 interactive laboratories · Move sliders, investigate diagrams, review each calculation, and test your answer. Works on phones and computers.</p></header><section style="margin:0 0 24px;padding:22px;background:linear-gradient(120deg,#e7f6f0,#f0e9fc);border:1px solid #d7e3dc;border-radius:18px"><div class="eyebrow">Ready for your quiz?</div><h2 style="font-size:1.45rem;margin:7px 0">Chapter 28 Practice Center</h2><p>Practice 20 multiple-choice questions and 10 numerical problems across all ten labs. Choose a topic, review worked solutions, or try the 20-minute exam.</p><a href="practice_quiz.html" style="display:inline-block;background:#d8f2eb;border:1px solid #a8d2c4;border-radius:10px;padding:11px 17px;font-weight:800;text-decoration:none">Open Chapter 28 practice quiz →</a></section><main class="grid"><article class="card"><div class="num">01</div><h2>Inside a Real Battery</h2><p>Compare ideal and real batteries. See how internal resistance changes the voltage across a load.</p><a href="#lab-01" aria-label="Open lab 1, Inside a Real Battery">Open interactive lab →</a></article>
+<article class="card"><div class="num">02</div><h2>Battery Power and Aging</h2><p>Track how much power reaches the load and how much heats the battery as it ages.</p><a href="#lab-02" aria-label="Open lab 2, Battery Power and Aging">Open interactive lab →</a></article>
+<article class="card"><div class="num">03</div><h2>Resistors in Series</h2><p>Change two resistances and watch how they share the supply voltage while carrying the same current.</p><a href="#lab-03" aria-label="Open lab 3, Resistors in Series">Open interactive lab →</a></article>
+<article class="card"><div class="num">04</div><h2>Parallel Branches</h2><p>Compare the currents and power in three branches connected across the same voltage.</p><a href="#lab-04" aria-label="Open lab 4, Parallel Branches">Open interactive lab →</a></article>
+<article class="card"><div class="num">05</div><h2>Mixed Resistor Circuits</h2><p>Reduce the parallel pair, find the total current, then calculate the current in each branch.</p><a href="#lab-05" aria-label="Open lab 5, Mixed Resistor Circuits">Open interactive lab →</a></article>
+<article class="card"><div class="num">06</div><h2>Junctions and Meters</h2><p>Move an ammeter or voltmeter around a circuit and check that the currents balance at each junction.</p><a href="#lab-06" aria-label="Open lab 6, Junctions and Meters">Open interactive lab →</a></article>
+<article class="card"><div class="num">07</div><h2>Loop Signs and Direction</h2><p>Adjust two opposing batteries and use the sign of the current to find its direction.</p><a href="#lab-07" aria-label="Open lab 7, Loop Signs and Direction">Open interactive lab →</a></article>
+<article class="card"><div class="num">08</div><h2>Two Loops, Three Currents</h2><p>Solve a two-loop circuit and compare your assumed current directions with the arrows.</p><a href="#lab-08" aria-label="Open lab 8, Two Loops, Three Currents">Open interactive lab →</a></article>
+<article class="card"><div class="num">09</div><h2>Charging a Capacitor</h2><p>Play the charging graph and measure how much charge builds up in one time constant.</p><a href="#lab-09" aria-label="Open lab 9, Charging a Capacitor">Open interactive lab →</a></article>
+<article class="card"><div class="num">10</div><h2>Discharging a Capacitor</h2><p>Compare the decay of charge and stored energy as a capacitor discharges.</p><a href="#lab-10" aria-label="Open lab 10, Discharging a Capacitor">Open interactive lab →</a></article></main></div><footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University</div></footer></div></div><div id="labView" hidden>
 <div class="wrap">
 <nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 28</strong><div><a href="index.html">← All Chapter 28 labs</a> · <a href="../index.html">Course home</a></div></nav>
 
-<style>
+<style class="labStyles" media="not all">
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:16px;margin:20px 0}
 .cards a{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border-top:5px solid #8ccdc0}
 .cards a:nth-child(3n+2){border-top-color:#bba6ed}
@@ -213,8 +222,12 @@ function route(){
  clearInterval(timer);
  const i=labs.findIndex((_,j)=>location.hash===link(j));
  document.title=(i<0?'Direct-Current Circuits':labs[i][0])+' | Physics 102 · Chapter 28';
- if(i<0){
- $('app').innerHTML='<header class="hero layout"><div><div class="eyebrow">Chapter 28 · Physics 102</div><h1>Direct-Current Circuits</h1><p>Follow energy through a battery, trace currents around a circuit and watch a capacitor charge. Each lab includes a prediction and a worked problem.</p><div class="actions"><a class="btn" href="#lab-01">Start Lab 01 →</a><a href="practice_quiz.html">Practice quiz →</a></div></div><div class="visual">'+svg(mixed(42,8,4,6,3),'Mixed circuit from slide 21')+'</div></header><h2>10 interactive laboratories</h2><div class="cards">'+labs.map(([title,q,p],j)=>'<a class="panel" href="'+link(j)+'"><div class="eyebrow">Lab '+num(j)+' · Slides '+p+'</div><h2>'+title+'</h2><p>'+q+'</p><b>Open lab →</b></a>').join('')+'</div><a class="btn" href="practice_quiz.html">Chapter 28 practice quiz →</a>';window.scrollTo(0,0);return}
+ const home=i<0;
+ $('chapterHome').hidden=!home;
+ $('labView').hidden=home;
+ $('homeStyles').media=home?'all':'not all';
+ document.querySelectorAll('.labStyles').forEach(style=>style.media=home?'not all':'all');
+ if(home){$('app').replaceChildren();window.scrollTo(0,0);return}
  const [title,q,p,eq,controls,base,calc]=labs[i],test=tests[i],ex=practice[i];
  let values=base.slice();
  $('app').innerHTML='<header class="hero"><div class="eyebrow">Interactive laboratory '+num(i)+' · Slides '+p+'</div><h1>'+title+'</h1><p>'+q+'</p><span class="eq">'+eq+'</span></header><div class="layout"><section class="panel"><h2>1. Explore the model</h2><div class="visual"><div class="readout"><span id="first"></span><strong id="second"></strong></div><div id="draw"></div></div><p id="note"></p></section><section id="controls" class="panel"><h2>2. Change one quantity</h2>'+controls.map(([n,u,a,b,s],j)=>'<label class="control"><span>'+n+'<output id="o'+j+'"></output></span>'+(Array.isArray(u)?'<select>'+u.map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input type="range" min="'+a+'" max="'+b+'" step="'+s+'">')+'</label>').join('')+'<div class="actions"><button id="reset">Reset</button><span id="extra"></span></div></section></div><section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Start from the original settings. '+test[0]+'</p><div class="actions" id="opts"></div><p id="why" role="status"></p></section><div class="layout"><section class="panel"><h2>4. Follow the calculations</h2><p class="note">These steps follow your settings. Displayed results are rounded.</p><ol class="steps" id="steps"></ol></section><section class="panel" id="challenge"><h2>5. Try it yourself</h2><p>'+ex[0]+'</p><form class="actions"><label><input id="ans" type="text" aria-label="Your numerical answer" required> '+ex[1]+'</label><button>Check</button></form><p id="feedback" role="status"></p><details><summary>Worked solution</summary><ol class="steps">'+ex[3].split('|').map(s=>'<li>'+s+'</li>').join('')+'</ol></details></section></div><nav class="lab-nav"><a href="'+(i?link(i-1):'index.html')+'">← '+(i?'Lab '+i:'Chapter 28')+'</a><a href="'+(i===9?'practice_quiz.html':link(i+1))+'">'+(i===9?'Practice quiz':'Lab '+(i+2))+' →</a></nav>';
