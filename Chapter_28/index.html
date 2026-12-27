@@ -354,6 +354,139 @@ function batteryLab(){
  $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);draw();window.scrollTo({top:0,behavior:'instant'})
 }
 
+function powerLab(){
+ $('app').innerHTML=`
+ <style>
+ #battery .split{display:flex;border-radius:6px;overflow:hidden;height:20px;background:#e7edf4;margin:6px 0}
+ #battery .split span{background:#16786e;transition:width .35s}
+ #battery .split span+span{background:#da722e}
+ #battery .balance{padding:12px 15px}
+ #battery .pair{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;font-size:.92rem}
+ #battery .pair b{color:#236861}
+ #battery .case{margin-bottom:18px}
+ #battery .case:last-child{margin:0}
+ #battery .case small{display:block;color:#53647a}
+ #battery #watts{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:8px;margin:10px 0}
+ #battery #watts div{border-radius:12px;padding:10px;background:#e2f6ee;color:#125d54}
+ #battery #watts div+div{background:#fff0e3;color:#934316}
+ #battery #watts strong{display:block;font-size:1.25rem}
+ #battery #watts span{font-size:.9rem}
+ #battery .actions{margin:12px 0}
+ @media(prefers-reduced-motion:reduce){#battery .split span{transition:none}}
+ #battery .control output{white-space:nowrap}
+ #battery .note{font-size:.93rem}
+ #battery .trial{margin-top:12px;border-top:1px solid #e6dacc;padding-top:12px}
+ #battery .trial h3{margin-top:0}
+ #battery .trial output{display:block}
+ #battery .feedback{margin:8px 0}
+ #battery #checkNum{font:inherit;max-width:100%;width:9rem;padding:10px;border:1px solid #96bcb6;border-radius:10px}
+ #battery #progressText{color:#286963;font-weight:bold}
+ #battery .compare button{flex:1 1 90px;padding:8px}
+ #battery .compare small{display:block}
+ #battery .readout{font-variant-numeric:tabular-nums}
+ #battery #meterNote{margin-bottom:0}
+ #battery .control{margin:12px 0}
+ @media(max-width:740px){#battery .panel{padding:14px}#battery .layout{gap:12px}#battery .actions{gap:6px}}
+
+ </style>
+ <div id="battery"><header class="hero">
+ <div class="eyebrow">Interactive laboratory 02 · Slides 9–12</div>
+ <h1>Battery Power and Aging</h1>
+ <p>Two batteries have the same 12 V emf. Why does the older one deliver less power to the same lamp? Choose the aging battery to compare them.</p>
+ <span class="eq">P<sub>source</sub> = εI</span> <span class="eq">P<sub>load</sub> = I²R</span> <span class="eq">P<sub>internal</sub> = I²r</span></header>
+ <div class="layout" id="experiment"><section class="panel"><h2>1. Where does the power go?</h2>
+ <div class="visual" id="draw">
+ <div class="readout"><span id="total"></span><strong id="eff"></strong></div>
+ <div class="balance">
+ <div class="case"><div class="pair"><b>Fresh battery · 0.05 Ω</b><span id="refP"></span></div>
+ <div class="split" aria-hidden="true"><span id="refL"></span><span id="refH"></span></div><small id="refText"></small></div>
+ <div class="case"><div class="pair"><b id="name"></b><span id="testP"></span></div>
+ <div class="split" aria-hidden="true"><span id="testL"></span><span id="testH"></span></div><small id="testText"></small></div>
+ </div></div>
+ <div id="watts"><div><span>Load power</span><strong id="useful"></strong></div><div><span>Internal heating</span><strong id="heat"></strong></div></div>
+ <p class="note">Both bars use the same scale. Green shows power delivered to the load. Orange shows power converted to heat inside the battery. The gray space is unused scale.</p>
+ <p id="comparison" role="status"></p>
+ </section>
+ <section class="panel" id="controls"><h2>2. Compare batteries</h2>
+ <p class="note">Choose a battery to change only r. Both batteries share the same emf and external load.</p>
+ <div class="actions compare"><button class="secondary" id="ideal">Ideal<small>0 Ω</small></button><button class="secondary" id="real">Fresh<small>0.05 Ω</small></button><button class="secondary" id="aging">Aging<small>2 Ω</small></button></div>
+ <label class="control"><span>Battery emf ε <output id="eOut"></output></span><input id="emf" type="range" min="1" max="24" step="1" value="12"></label>
+ <label class="control"><span>External load R <output id="loadOut"></output></span><input id="load" type="range" min="1" max="20" step="1" value="3"></label>
+ <label class="control"><span>Internal resistance r <output id="rOut"></output></span><input id="internal" type="range" min="0" max="4" step=".05" value=".05"></label>
+
+ <div class="plate-readings"><div><span>Current</span><strong id="amps"></strong></div><div><span>Terminal voltage</span><strong id="terminal"></strong></div></div>
+ <div class="actions"><button id="reset" class="secondary">Reset to slide 11</button></div>
+ </section></div>
+ <section class="panel" id="prediction"><h2>3. Predict, then test</h2>
+ <p>Start each test with ε = 12 V, R = 3 Ω and r = 0.05 Ω. Choose an answer to update the comparison.</p><div id="trials"></div></section>
+ <div class="layout"><section class="panel"><h2>4. Check the power balance</h2>
+ <h3>Current and terminal voltage</h3><ol class="steps" id="currentSteps"></ol>
+ <h3>Power from the source</h3><ol class="steps" id="sourceSteps"></ol>
+ <h3>Power delivered to the load</h3><ol class="steps" id="loadSteps"></ol>
+ <h3>Heating inside the battery</h3><ol class="steps" id="heatSteps"></ol>
+ <h3>Check conservation of energy</h3><ol class="steps" id="checkSteps"></ol>
+ <p class="note">The calculations keep full precision until each result is displayed. Slide 11 rounds the current earlier.</p></section>
+ <section class="panel"><h2>5. Try it yourself</h2><div id="tabs" class="actions"></div><p id="progressText" role="status"></p>
+ <p id="question"></p><form id="numeric" class="actions"><label><input type="text" id="checkNum" inputmode="decimal" required aria-label="Numerical answer"> <span id="unit"></span></label><button>Check</button></form>
+ <p class="feedback" id="feedback" role="status"></p>
+ <details id="solution"><summary>Worked solution</summary><ol class="steps" id="worked"></ol></details>
+ <div class="actions"><button id="nextProblem" class="secondary"></button></div></section></div>
+ <nav class="lab-nav"><a href="#lab-01">← Lab 1</a><a href="#lab-03">Lab 3 →</a></nav></div>`;
+ const put=(id,x)=>$(id).textContent=x,steps=(id,rows)=>$(id).innerHTML=rows.map(x=>'<li>'+x+'</li>').join('');
+
+ function draw(){
+ const e=+$('emf').value,R=+$('load').value,r=+$('internal').value;
+ const watts=n=>F(n)+' W';
+ function distribution(res){
+ const i=e/(R+res);
+ return {i,p:e*i,l:i*i*R,h:i*i*res};
+ }
+ const ref=distribution(.05),test=distribution(r),{i,p,l,h}=test,eff=100*R/(R+r),scale=e*e/R;
+ put('eOut',e+' V');put('loadOut',R+' Ω');put('rOut',r+' Ω');
+ for(const [id,n] of [['ideal',0],['real',.05],['aging',2]])$(id).setAttribute('aria-pressed',String(r===n));
+ put('name','Test battery · '+r+' Ω');
+ for(const [id,v] of [['ref',ref],['test',test]]){
+ put(id+'P',watts(v.p));put(id+'Text','Load '+watts(v.l)+' · Heat '+watts(v.h));
+ $(id+'L').style.width=(100*v.l/scale)+'%';$(id+'H').style.width=(100*v.h/scale)+'%';
+ }
+ put('total','Source '+watts(p));put('eff',F(eff)+'% to load');
+ put('amps',F(i)+' A');put('terminal',F(i*R)+' V');put('useful',watts(l));put('heat',watts(h));
+ const change=100*(l/ref.l-1);
+ put('comparison',r===.05?'The two batteries match. Select Aging to see what changes when the internal resistance rises.':'The test battery delivers '+F(Math.abs(change))+'% '+(change>0?'more':'less')+' power to the load than the fresh battery. '+(r===0?'With no internal resistance, all source power reaches the load.':r===R?'Equal resistances split the power equally.':r>R?'More than half of the source power becomes heat inside the battery.':'The load receives more than half of the source power.'));
+ steps('currentSteps',['I = ε / (R + r)','I = '+e+' / ('+R+' + '+r+')','I ≈ '+F(i)+' A','ΔV = IR ≈ '+F(i)+' × '+R,'ΔV ≈ '+F(i*R)+' V']);
+ steps('sourceSteps',['Psource = εI','Psource ≈ '+e+' × '+F(i),'Psource ≈ '+watts(p)]);
+ steps('loadSteps',['Pload = I²R','Pload ≈ ('+F(i)+')² × '+R,'Pload ≈ '+watts(l)]);
+ steps('heatSteps',['Pinternal = I²r','Pinternal ≈ ('+F(i)+')² × '+r,'Pinternal ≈ '+watts(h)]);
+ steps('checkSteps',['Psource = Pload + Pinternal',F(l)+' W + '+F(h)+' W ≈ '+watts(p),'Efficiency = (Pload / Psource) × 100%','Efficiency ≈ '+F(eff)+'%']);
+ }
+ for(const id of ['emf','load','internal'])$(id).oninput=draw;
+ for(const [id,n] of [['ideal',0],['real',.05],['aging',2]])$(id).onclick=()=>{$('internal').value=n;draw()};
+ function preset(r){$('emf').value=12;$('load').value=3;$('internal').value=r;draw()}
+ $('reset').onclick=()=>{preset(.05);document.querySelectorAll('#trials button').forEach(b=>b.setAttribute('aria-pressed','false'));document.querySelectorAll('#trials output').forEach(o=>o.textContent='')};
+ [
+ ['Replace the fresh battery with an ideal one. How much power heats the battery internally?',['0 W','12 W','48 W'],0,0,'With r = 0, I²r = 0. The full 48 W reaches the load.'],
+ ['Increase r to 2 Ω. How much power reaches the 3 Ω load?',['28.8 W','17.28 W','11.52 W'],1,2,'The current falls to 2.4 A. The load receives 2.4² × 3 = 17.28 W. Internal heating accounts for the other 11.52 W.'],
+ ['Set r equal to R at 3 Ω. What fraction of the source power reaches the load?',['100%','25%','50%'],2,3,'The same current flows through equal resistances. Each receives 12 W of the 24 W supplied.']
+ ].forEach(([q,opts,key,r,why])=>{
+ const item=document.createElement('article');item.className='trial';item.innerHTML='<h3>'+q+'</h3><div class="actions"></div><output></output>';
+ opts.forEach((a,k)=>{let b=document.createElement('button');b.className='secondary';b.textContent=a;b.onclick=()=>{preset(r);item.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));item.lastChild.textContent=(k===key?'Correct. ':'Look again. ')+why};item.children[1].append(b)});$('trials').append(item)
+ });
+
+ const qs=[
+ ['A battery supplies 4 A and has an internal resistance of 0.25 Ω. Find its internal heating power.','W',4,['Pinternal = I²r','Pinternal = 4² × 0.25','Pinternal = 4 W']],
+ ['A battery with an emf of 9 V supplies a current of 1.5 A. Find the total power supplied by the source.','W',13.5,['Psource = εI','Psource = 9 × 1.5','Psource = 13.5 W']],
+ ['A 12 V battery has an internal resistance of 1 Ω and a 5 Ω load. How much power reaches the load?','W',20,['I = 12 / (5 + 1) = 2 A','Pload = I²R','Pload = 2² × 5 = 20 W']],
+ ['An aging battery supplies 28.8 W. Internal heating uses 11.52 W. What percentage reaches the load?','%',60,['Pload = 28.8 − 11.52 = 17.28 W','Efficiency = (17.28 / 28.8) × 100%','Efficiency = 60%']]
+ ];
+ let k=0;const solved=new Set(),answers=[];
+ function progress(){put('progressText',solved.size+' of 4 solved');[...$('tabs').children].forEach((b,j)=>{b.textContent='Q'+(j+1)+(solved.has(j)?' ✓':'');b.setAttribute('aria-pressed',String(j===k))})}
+ function problem(j){k=j;const [q,u,val,work]=qs[j];put('question',q);put('unit',u);$('checkNum').value=answers[j]||'';put('feedback','');$('solution').open=false;steps('worked',work);put('nextProblem',j===3?'Back to question 1':'Next question →');progress()}
+ qs.forEach((_,j)=>{const b=document.createElement('button');b.className='secondary';b.onclick=()=>problem(j);$('tabs').append(b)});
+ $('checkNum').oninput=()=>{answers[k]=$('checkNum').value;put('feedback','')};
+ $('numeric').onsubmit=e=>{e.preventDefault();const ok=Number($('checkNum').value.trim())===qs[k][2];if(ok)solved.add(k);put('feedback',ok?'Correct. '+qs[k][2]+' '+qs[k][1]+'.':'Try again. Check the circuit and the requested unit.');$('feedback').classList.toggle('retry',!ok);progress()};
+ $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);draw();window.scrollTo({top:0,behavior:'instant'})
+}
+
 function route(){
  clearInterval(timer);
  const i=labs.findIndex((_,j)=>location.hash===link(j));
@@ -365,6 +498,7 @@ function route(){
  document.querySelectorAll('.labStyles').forEach(style=>style.media=home?'not all':'all');
  if(home){$('app').replaceChildren();window.scrollTo(0,0);return}
  if(i===0){batteryLab();return}
+ if(i===1){powerLab();return}
  const [title,q,p,eq,controls,base,calc]=labs[i],test=tests[i],ex=practice[i];
  let values=base.slice();
  $('app').innerHTML='<header class="hero"><div class="eyebrow">Interactive laboratory '+num(i)+' · Slides '+p+'</div><h1>'+title+'</h1><p>'+q+'</p><span class="eq">'+eq+'</span></header><div class="layout"><section class="panel"><h2>1. Explore the model</h2><div class="visual"><div class="readout"><span id="first"></span><strong id="second"></strong></div><div id="draw"></div></div><p id="note"></p></section><section id="controls" class="panel"><h2>2. Change one quantity</h2>'+controls.map(([n,u,a,b,s],j)=>'<label class="control"><span>'+n+'<output id="o'+j+'"></output></span>'+(Array.isArray(u)?'<select>'+u.map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input type="range" min="'+a+'" max="'+b+'" step="'+s+'">')+'</label>').join('')+'<div class="actions"><button id="reset">Reset</button><span id="extra"></span></div></section></div><section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Start from the original settings. '+test[0]+'</p><div class="actions" id="opts"></div><p id="why" role="status"></p></section><div class="layout"><section class="panel"><h2>4. Follow the calculations</h2><p class="note">These steps follow your settings. Displayed results are rounded.</p><ol class="steps" id="steps"></ol></section><section class="panel" id="challenge"><h2>5. Try it yourself</h2><p>'+ex[0]+'</p><form class="actions"><label><input id="ans" type="text" aria-label="Your numerical answer" required> '+ex[1]+'</label><button>Check</button></form><p id="feedback" role="status"></p><details><summary>Worked solution</summary><ol class="steps">'+ex[3].split('|').map(s=>'<li>'+s+'</li>').join('')+'</ol></details></section></div><nav class="lab-nav"><a href="'+(i?link(i-1):'index.html')+'">← '+(i?'Lab '+i:'Chapter 28')+'</a><a href="'+(i===9?'practice_quiz.html':link(i+1))+'">'+(i===9?'Practice quiz':'Lab '+(i+2))+' →</a></nav>';
@@ -400,4 +534,5 @@ function route(){
 }
 window.onhashchange=route;route()
 </script></body></html>
+
 
