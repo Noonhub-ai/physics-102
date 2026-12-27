@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9ff">
+  <title>Lab 10 — Design a Wire Resistor | Physics 102</title>
+  <style>:root{--ink:#26354a;--muted:#53647a;--green:#287a77;--border:#e3deed;--bg:#faf9ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse 70% 31% at 85% 0%,#e8e4ff 0,transparent 78%),radial-gradient(ellipse 60% 28% at 0% 48%,#e6f7f1 0,transparent 80%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(1080px,calc(100% - 32px));margin:auto}nav{padding:17px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.92rem}nav a,a{color:var(--green)}nav a{text-decoration:none;font-weight:700}
+.eyebrow{font-size:.77rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--green)}header.hero{padding:22px 0 13px}h1{font-size:clamp(1.85rem,4.1vw,3.05rem);line-height:1.12;letter-spacing:-.035em;margin:9px 0 12px}p{color:var(--muted)}.subtitle{max-width:780px;margin:0 0 17px}
+.eq{display:inline-block;background:#e8f7f1;border:1px solid #c3e3d8;border-radius:12px;padding:9px 13px;color:#1d5b55;font-weight:800}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(275px,.8fr);gap:19px;margin:18px 0}.panel{background:#fff;border:1px solid var(--border);border-radius:19px;padding:22px;box-shadow:0 6px 20px #3e47630a;min-width:0}
+
+h2{font-size:1.2rem;line-height:1.3;margin:0 0 12px}
+h3{font-size:1rem;margin:16px 0 7px}
+.panel p{margin:8px 0 14px}
+.visual{border:1px solid #dce8eb;border-radius:15px;background:#f8fbfe;overflow:hidden}
+canvas{display:block;width:100%;height:auto}
+.control{display:block;margin:14px 0 17px}
+.control span{display:flex;gap:8px;justify-content:space-between;font-size:.92rem;font-weight:650}
+.control output{color:var(--green);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#287a77;min-height:32px;margin:3px 0}
+button,select,input[type=number],.btn{font:inherit;border-radius:10px;border:1px solid #b6d7cd;padding:9px 12px;min-height:44px}
+select{width:100%;margin-top:6px;color:var(--ink);background:white}
+button,.btn{background:#d8f2eb;color:#1d5452;font-weight:750;cursor:pointer}
+button:hover,.btn:hover{background:#c5e9df}
+button.secondary{background:#f2edfa;color:#5e518e;border-color:#dfd5ec}
+:focus-visible{outline:3px solid #9168ac;outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+input[type=number]{width:min(100%,12rem);color:var(--ink)}
+.metric{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #e9edf2;padding:7px 0;margin:0;font-size:.94rem}
+.metric dd{margin:0;text-align:right;font-weight:750;font-variant-numeric:tabular-nums}
+.metric dt{color:var(--muted)}
+.feedback{min-height:25px;color:#1d635d;font-weight:700}
+#prediction{background:#fff4e9;border-color:#f1ddc4}
+.practice{margin:18px 0;background:#f0f9f5;border-color:#c9e2d9}
+details{margin-top:12px;border:1px solid #e0e9f0;border-radius:12px;background:#f7fafc;padding:10px 14px}
+summary{cursor:pointer;font-weight:750;color:#1d5452;padding:5px 0}
+.steps{padding-left:23px}
+.steps li{margin:8px 0;overflow-wrap:anywhere}
+.note,footer{font-size:.87rem;color:#53647a}
+footer{border-top:1px solid var(--border);padding:21px 0;margin-top:32px}
+.lab-nav{border-top:1px solid var(--border)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0 42px}
+.card{display:flex;flex-direction:column}
+.card p{flex:1}
+.card .btn{align-self:flex-start;text-decoration:none}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){.layout{grid-template-columns:1fr}.panel{padding:16px}.wrap{width:calc(100% - 26px)}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.plate-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.plate-readings div{display:grid;gap:3px;padding:9px;border:1px solid #efdbcf;border-radius:10px;background:#fff0e6;color:#773f36;text-align:center}
+.plate-readings div+div{background:#e6eff9;border-color:#d5e2f3;color:#345879}
+.plate-readings span{font-size:.85rem}
+</style>
+<style>
+.hero .eq{margin:0 5px 5px 0}
+svg{width:100%;display:block;font:13px system-ui;touch-action:pan-y}
+#wire{display:block;width:100%}#motion{margin:12px 0;gap:12px}#motion label{display:flex;gap:6px;align-items:center}#motion input{width:19px;height:19px;accent-color:#226a67}.metric dd{overflow-wrap:anywhere}.metric dt{min-width:30%}.plate-readings strong{font-size:.94rem}.panel{overflow-wrap:anywhere}
+.readout{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:700;padding:10px 14px;background:#ebf1fb;color:#514488}
+.readout strong{color:#12655f}
+#experiment{scroll-margin:10px}
+#controls .control{margin:10px 0}
+#controls .control span{font-size:1rem}
+#controls output{white-space:nowrap}
+#controls input{display:block;margin-bottom:0}
+#controls .plate-readings{margin:12px 0}
+#controls .note{margin-bottom:0}
+#prediction{margin:18px 0}
+#prediction article+article{border-top:1px solid #ead2bb;margin-top:18px;padding-top:14px}
+#prediction h3{margin-top:0}
+button[aria-pressed=true]{color:white;background:#226a67;border-color:#226a67}
+.feedback:empty{display:none}
+.feedback.retry{color:#963d22}
+#practice-question{font-weight:600;color:var(--ink)}
+#practice-form label{display:block;margin-bottom:6px}
+#progress{font-size:.92rem}
+#next{margin-top:12px}
+#comparison{background:#f2edff;padding:10px 13px;border-radius:10px;color:#514488}
+@media(max-width:740px){
+header.hero{padding:4px 0 0}
+.layout{gap:10px;margin:12px 0}
+#experiment .panel{padding:13px}
+#experiment h2{font-size:1.08rem;margin-bottom:8px}
+#experiment .note{margin:7px 0}
+#controls .control span{font-size:.92rem}
+.actions button{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" data-lab="10">
+<nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 27</strong><div><a href="index.html">← All Chapter 27 labs</a> · <a href="../index.html">Course home</a></div></nav>
+<header class="hero">
+<div class="eyebrow">Interactive Laboratory 10 · Current and Resistance</div>
+<h1>Design a Wire Resistor</h1>
+<p class="subtitle">A 20 V battery must deliver 48 W to a wire. If the wire is too long, will it receive too much power or too little?</p>
+<div class="eq">R = (ΔV)² / P</div> <div class="eq">L = RA / ρ</div></header>
+<main>
+<div class="layout" id="experiment">
+<section class="panel"><h2>1. Test a wire length</h2>
+<div class="visual"><div class="readout"><span id="target"></span><strong id="power"></strong></div>
+<svg id="chart" role="img" viewBox="0 0 350 218"></svg></div>
+<p class="note">The dashed line marks the target power. Move the orange point along the curve by changing the wire length.</p>
+<label class="control" for="trial"><span>Test length <output id="length"></output></span><input id="trial" type="range" min="50" max="200" step="1" value="100"></label>
+<div class="actions"><button class="secondary" id="half">Half length</button><button id="match">Match target</button><button class="secondary" id="twice">Double length</button></div>
+<p id="comparison" role="status"></p>
+</section>
+<section class="panel" id="controls"><h2>2. Set the design requirements</h2>
+<label class="control" for="p"><span>Target power P <output id="po"></output></span><input id="p" type="range" min="12" max="96" step="2" value="48"></label>
+<label class="control" for="v"><span>Voltage ΔV <output id="vo"></output></span><input id="v" type="range" min="5" max="30" step="1" value="20"></label>
+<label class="control" for="a"><span>Area A <output id="ao"></output></span><input id="a" type="range" min="1" max="6" step=".5" value="4"></label>
+<label class="control" for="rho"><span>Resistivity ρ <output id="ro"></output></span><input id="rho" type="range" min="1" max="8" step=".5" value="3"></label>
+<div class="plate-readings"><div><span>Required R</span><strong id="res"></strong></div><div><span>Required L</span><strong id="req"></strong></div></div>
+<p class="note">Changing a requirement sets the wire to its new target length. The model assumes a uniform wire, constant resistivity and an ideal battery.</p>
+<button id="reset" class="secondary">Reset to problem 27-57</button></section></div>
+<section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Each test starts with the 48 W design on page 37. Choose an answer to change one requirement.</p><div id="tests"></div></section>
+<div class="layout"><section class="panel"><h2>4. Solve the lecture problem</h2>
+<p>Problem 27-57 · Page 37</p>
+<p>Find the wire length that gives 48 W at 20 V. The wire has area 4.0 mm² and resistivity 3.0 × 10⁻⁸ Ω·m.</p>
+<h3>Find the required resistance</h3>
+<ol class="steps"><li>P = (ΔV)² / R</li><li>R = (ΔV)² / P</li><li>R = 20² / 48 = 25/3 Ω</li><li>R ≈ 8.33 Ω</li></ol>
+<h3>Find the wire length</h3>
+<ol class="steps"><li>A = 4.0 × 10⁻⁶ m²</li><li>R = ρL / A</li><li>L = RA / ρ</li><li>L = (25/3)(4.0 × 10⁻⁶) / (3.0 × 10⁻⁸)</li><li>L ≈ 1,111.11 m</li><li><b>L ≈ 1.1 × 10³ m = 1.1 km</b></li></ol>
+<p class="note">Keep the fraction until the last step. The slide reports the length to two significant figures.</p></section>
+<section class="panel"><h2>5. Verify your design</h2>
+<h3>Required wire</h3><ol class="steps" id="live"></ol>
+<h3>Wire under test</h3><ol class="steps" id="check"></ol>
+<p class="note">At fixed voltage, a longer wire has more resistance and draws less current. That reduces the power. The calculations use unrounded values.</p>
+</section></div>
+<section class="panel practice">
+  <h2>6. Practice problems</h2>
+  <div id="tabs" class="actions"></div>
+  <p id="progress" role="status"></p>
+  <p id="practice-question"></p>
+  <form id="practice-form">
+    <label for="answer" id="answer-label"></label>
+    <div class="actions"><input type="text" id="answer" style="font:inherit;max-width:100%;padding:10px;border-radius:10px;border:1px solid #b6d7cd" required><button>Check answer</button></div>
+  </form>
+  <p class="feedback" id="feedback" role="status"></p>
+  <details id="solution"><summary>Show worked solution</summary><ol class="steps" id="worked"></ol></details>
+  <button class="secondary" id="next">Next question →</button>
+</section>
+</main>
+<nav class="lab-nav" aria-label="Lab navigation"><a href="lab_09.html">← Lab 9</a><a href="practice_quiz.html">Chapter 27 practice quiz →</a></nav>
+</div>
+<footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const put=(id,x)=>el(id).textContent=x,f=x=>x.toLocaleString('en-US',{maximumSignificantDigits:5});
+const steps=(id,items)=>el(id).innerHTML=items.map(x=>'<li>'+x+'</li>').join('');
+function render(){
+ const p=+el('p').value,v=+el('v').value,a=+el('a').value,b=+el('rho').value,k=+el('trial').value/100;
+ const r=v*v/p,l=r*a*100/b,R=r*k,L=l*k,P=v*v/R,I=v/R;
+ put('po',p+' W');put('vo',v+' V');put('ao',a+' mm²');put('ro',b+' × 10⁻⁸ Ω·m');
+ put('res',f(r)+' Ω');put('req',f(l)+' m');put('length',f(L)+' m');
+ put('target','Target '+p+' W');put('power','Test '+f(P)+' W');
+ put('comparison',k===1?'Target reached. The wire carries '+f(I)+' A.':(k<1?'Too short. Increase the length to lower the power.':'Too long. Shorten the wire to raise the power.')+' The test power is '+f(100/k)+'% of the target.');
+ const X=u=>44+(u-.5)*180,Y=u=>176-74*u;
+ let svg='<g fill="#26354a" font-size="13"><text x="10" y="17">Power (W)</text><text x="179" y="213" text-anchor="middle">Wire length (m)</text>';
+ const unit=l>=1000?1000:1;
+ if(unit===1000)svg=svg.replace('length (m)','length (km)');
+ for(let n=0;n<=4;n++){
+ const y=Y(n/2);
+ svg+='<path d="M44 '+y+'H314" stroke="#d2dfe9"/><text x="36" y="'+(y+4)+'" text-anchor="end">'+n*p/2+'</text>';
+ if(n){const x=X(n/2);svg+='<path d="M'+x+' 28V176" stroke="#d2dfe9"/><text x="'+x+'" y="193" text-anchor="middle">'+Number((l*n/2/unit).toPrecision(4))+'</text>'}
+ }
+ const curve=Array.from({length:151},(_,n)=>{const u=.5+n/100;return X(u)+','+Y(1/u)}).join(' ');
+ el('chart').innerHTML=svg+'<path d="M44 26V176H318" fill="none" stroke="#334460"/><path d="M44 102H316" stroke="#7043a0" stroke-width="2" stroke-dasharray="6 4"/><polyline points="'+curve+'" fill="none" stroke="#0c766e" stroke-width="3"/><path d="M'+X(k)+' 176V'+Y(1/k)+'H44" fill="none" stroke="#b24618" stroke-dasharray="3 4"/><circle cx="'+X(k)+'" cy="'+Y(1/k)+'" r="6" stroke="white" fill="#c74b11"/></g>';
+ el('chart').setAttribute('aria-label','Power decreases with length. '+f(L)+' meters gives '+f(P)+' watts. Target '+p+' watts.');
+ steps('live',['R = (ΔV)² / P','R = '+v+'² / '+p+' ≈ '+f(r)+' Ω','A = '+a+' × 10⁻⁶ m²','ρ = '+b+' × 10⁻⁸ Ω·m','L = RA / ρ','L ≈ ('+f(r)+' × '+a+' × 10⁻⁶) / ('+b+' × 10⁻⁸)','L ≈ '+f(l)+' m']);
+ steps('check',['L ≈ '+f(L)+' m','R = ρL / A ≈ '+f(R)+' Ω','I = ΔV / R ≈ '+f(I)+' A','P = I²R ≈ '+f(P)+' W']);
+}
+function run(p,v,a,b){el('p').value=p;el('v').value=v;el('a').value=a;el('rho').value=b;trialAt(100)}
+function trialAt(n){el('trial').value=n;render()}
+el('trial').oninput=render;
+for(const id of ['p','v','a','rho'])el(id).oninput=()=>trialAt(100);
+el('half').onclick=()=>trialAt(50);el('match').onclick=()=>trialAt(100);el('twice').onclick=()=>trialAt(200);
+el('reset').onclick=()=>{run(48,20,4,3);document.querySelectorAll('#tests output').forEach(o=>o.textContent='');document.querySelectorAll('#tests button').forEach(b=>b.setAttribute('aria-pressed','false'))};
+[
+ ['Double the target power to 96 W. What length is required?',['Half as long','Twice as long','Same length'],0,[96,20,4,3],'At fixed voltage, doubling P halves R. The required length halves to about 556 m.'],
+ ['Halve the voltage to 10 V while keeping 48 W. What happens to the required length?',['It halves','It falls to one quarter','It doubles'],1,[48,10,4,3],'R depends on voltage squared. The new wire needs only one quarter of the length, about 278 m.'],
+ ['Halve the cross-sectional area at the same power and voltage. How much wire is needed?',['Twice as much','The same amount','Half as much'],2,[48,20,2,3],'The thinner wire provides twice the resistance per meter. About 556 m gives the required 8.33 Ω.']
+].forEach(([q,opts,key,args,why])=>{
+ const box=document.createElement('article');box.innerHTML='<h3>'+q+'</h3><div class="actions"></div><output style="display:block;margin-top:10px"></output>';
+ opts.forEach((a,k)=>{const b=document.createElement('button');b.textContent=a;b.className='secondary';b.onclick=()=>{run(...args);box.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));box.lastChild.textContent=(k===key?'Correct. ':'Look again. ')+why};box.children[1].append(b)});el('tests').append(box)
+});
+const problems=[
+ ['A resistor must receive 36 W from a 12 V battery. Find the resistance.','Ω',4,'Square the voltage, then divide by power.',['R = (ΔV)² / P','R = 12² / 36','R = 4 Ω']],
+ ['A wire has area 2 mm² and resistivity 4 × 10⁻⁸ Ω·m. What length gives 6 Ω?','m',300,'Convert mm² to m² before using L = RA / ρ.',['A = 2 × 10⁻⁶ m²','L = (6 × 2 × 10⁻⁶) / (4 × 10⁻⁸)','L = 300 m']],
+ ['A wire receives 60 W. A second wire of the same material and area is three times as long. Find its power at the same voltage and temperature.','W',20,'The longer wire has three times the resistance.',['R₂ = 3R₁','P₂ = (ΔV)² / (3R₁)','P₂ = 60 / 3 = 20 W']],
+ ['Design a 50 W resistor for a 10 V battery. The wire has area 1.5 mm² and resistivity 5 × 10⁻⁸ Ω·m. Find the length.','m',60,'Find the required resistance first.',['R = 10² / 50 = 2 Ω','A = 1.5 × 10⁻⁶ m²','L = (2 × 1.5 × 10⁻⁶) / (5 × 10⁻⁸)','L = 60 m']]
+];
+let current=0;
+const solved=new Set(), answers=[], answer=el('answer');
+function updateProgress(){
+  el('progress').textContent=solved.size===problems.length?'All four problems solved.':solved.size+' of '+problems.length+' solved';
+  [...el('tabs').children].forEach((btn,i)=>{
+    btn.textContent='Q'+(i+1)+(solved.has(i)?' ✓':'');
+    btn.setAttribute('aria-pressed',String(i===current));
+  });
+}
+function showProblem(i){
+  answers[current]=answer.value;
+  current=i;
+  const [prompt,unit,,,steps]=problems[i];
+  el('practice-question').textContent=prompt;
+  el('answer-label').textContent='Your answer in '+unit;
+  answer.value=answers[i]||'';
+  el('feedback').textContent='';
+  el('solution').open=false;
+  el('worked').innerHTML=steps.map(step=>'<li>'+step+'</li>').join('');
+  el('next').textContent=i===problems.length-1?'Back to question 1':'Next question →';
+  updateProgress();
+}
+problems.forEach((_,i)=>{
+  const btn=document.createElement('button');
+  btn.onclick=()=>showProblem(i);
+  el('tabs').append(btn);
+});
+el('next').onclick=()=>showProblem((current+1)%problems.length);
+answer.oninput=()=>el('feedback').textContent='';
+el('practice-form').onsubmit=e=>{
+  e.preventDefault();
+  const [,unit,value,hint]=problems[current];
+  const correct=Number(answer.value.trim().replace(/^([0-9]{1,3}),([0-9]{3})$/,'$1$2'))===value;
+  if(correct)solved.add(current);
+  el('feedback').textContent=correct?'Correct. '+value+' '+unit+'.':'Try again. '+hint;
+  el('feedback').classList.toggle('retry',!correct);
+  updateProgress();
+};
+showProblem(0);
+render();
+</script>
+</body>
+</html>
+
