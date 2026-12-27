@@ -218,6 +218,142 @@ const practice=[
 ['A discharging capacitor has τ = 4 s. When does its energy reach one quarter of its initial value?','s',2.77259,'U / U₀ = e⁻²ᵗ⁄τ = 1/4|t = τ ln(4) / 2|t ≈ 2.77 s']
 ];
 let timer;
+function batteryLab(){
+ $('app').innerHTML=`
+ <style>
+ #battery .flow{stroke-dasharray:1 17;stroke-linecap:round;animation:circulate 1s linear infinite}
+ @keyframes circulate{to{stroke-dashoffset:-18}}
+ #battery .paused .flow{animation-play-state:paused}
+ #battery .actions{margin:12px 0}
+ #battery svg text{font-size:14px}
+ #battery .meter{font:bold 17px system-ui;fill:#fff}
+ #battery .control output{white-space:nowrap}
+ #battery .note{font-size:.93rem}
+ #battery .trial{margin-top:12px;border-top:1px solid #e6dacc;padding-top:12px}
+ #battery .trial h3{margin-top:0}
+ #battery .trial output{display:block}
+ #battery .feedback{margin:8px 0}
+ #battery #checkNum{font:inherit;max-width:100%;width:9rem;padding:10px;border:1px solid #96bcb6;border-radius:10px}
+ #battery #progressText{color:#286963;font-weight:bold}
+ #battery .compare button{flex:1 1 90px;padding:8px}
+ #battery .compare small{display:block}
+ #battery .readout{font-variant-numeric:tabular-nums}
+ #battery #meterNote{margin-bottom:0}
+ #battery .control{margin:12px 0}
+ @media(max-width:740px){#battery .panel{padding:14px}#battery .layout{gap:12px}#battery .actions{gap:6px}}
+ </style>
+ <div id="battery"><header class="hero">
+ <div class="eyebrow">Interactive laboratory 01 · Slides 1–10</div>
+ <h1>Inside a Real Battery</h1>
+ <p>Why does a 12 V battery read only 11.8 V when it powers a 3 Ω resistor? Open the switch and watch the voltmeter.</p>
+ <span class="eq">I = ε / (R + r)</span> <span class="eq">ΔV = ε − Ir</span>
+ </header>
+ <div class="layout" id="experiment">
+ <section class="panel"><h2>1. Measure the terminal voltage</h2>
+ <div class="visual"><div class="readout"><span id="iRead"></span><strong id="volts"></strong></div>
+ <div id="draw"><svg viewBox="0 0 360 272" role="img" aria-labelledby="circuitDescription">
+ <title id="circuitDescription"></title>
+ <rect x="39" y="162" width="282" height="101" rx="15" fill="#f0eafa" stroke="#705399" stroke-width="1.8" stroke-dasharray="6 4"/>
+ <g fill="none" stroke="#344961" stroke-width="2.6" stroke-linejoin="round">
+ <path d="M46 211H21V49H60M99 49H151M209 49H339V211H314"/>
+ <path d="M46 211H109M121 211H198M256 211H314"/>
+ <path d="M21 116H121M239 116H339" stroke="#705399" stroke-width="2"/>
+ <path d="M151 49l5 -8 9 16 10 -16 10 16 10 -16 9 16 5 -8" stroke="#19796f" stroke-width="3.6"/>
+ <path id="resistor" stroke="#705399" stroke-width="3.5"/>
+ <path d="M109 192V230M121 201V221" stroke="#54417d" stroke-width="4"/>
+ <path id="blade" stroke="#19796f" stroke-linecap="round" stroke-width="3.5"/>
+ <g id="moving" stroke="#dd631c" stroke-width="4.6">
+ <path class="flow" d="M45 211H21V49H60L99 49H151l5 -8 9 16 10 -16 10 16 10 -16 9 16 5 -8H339V211H314"/>
+ </g>
+ <path id="direction" d="M281 40l11 9 -11 9" stroke="#bf4818" stroke-width="3.5"/>
+ </g>
+ <g fill="#344961"><circle cx="60" cy="49" r="4"/><circle cx="99" cy="49" r="4"/><circle cx="21" cy="116" r="4"/><circle cx="339" cy="116" r="4"/></g>
+ <circle cx="46" cy="211" r="5" fill="#b64323"/><circle cx="314" cy="211" r="5" fill="#294b71"/>
+ <g text-anchor="middle">
+ <text x="80" y="76">Switch</text><text id="loadLabel" x="180" y="24" style="fill:#17685f"></text>
+ <text x="284" y="76" id="arrowText" style="fill:#a94214"></text>
+ <rect x="121" y="96" width="118" height="40" rx="12" fill="#254d5d"/>
+ <text id="meter" x="180" y="122" class="meter"></text>
+ <text x="180" y="153" style="font-size:12px">Ideal voltmeter</text>
+ <text x="180" y="183" style="fill:#614891">Battery</text>
+ <text x="48" y="199" style="fill:#b64323;font-size:18px">+</text><text x="312" y="199" style="font-size:18px">−</text>
+ <text x="115" y="249" id="emfLabel"></text><text x="229" y="249" id="rLabel"></text>
+ </g></svg></div></div>
+ <div class="actions"><button id="toggle"></button><button id="pause" class="secondary"></button></div>
+ <p class="note" id="meterNote">Orange dots show conventional current through the load, from + to −. The ideal voltmeter measures across the terminals and draws no current.</p>
+ </section>
+ <section class="panel" id="controls"><h2>2. Compare batteries</h2>
+ <p class="note">Only the internal resistance r changes when you choose a battery.</p>
+ <div class="actions compare"><button class="secondary" id="ideal">Ideal<small>0 Ω</small></button><button class="secondary" id="real">Real<small>0.05 Ω</small></button><button class="secondary" id="aging">Aging<small>2 Ω</small></button></div>
+ <label class="control"><span>Battery emf ε <output id="eOut"></output></span><input id="emf" type="range" min="1" max="24" step="1" value="12"></label>
+ <label class="control"><span>External load R <output id="loadOut"></output></span><input id="load" type="range" min="1" max="20" step="1" value="3"></label>
+ <label class="control"><span>Internal resistance r <output id="rOut"></output></span><input id="internal" type="range" min="0" max="4" step=".05" value=".05"></label>
+ <button id="reset" class="secondary">Reset to slide 10</button>
+ <p id="comparison" role="status"></p>
+ </section></div>
+ <section class="panel" id="prediction"><h2>3. Predict, then test</h2>
+ <p>Each test starts with the 12 V battery, 0.05 Ω internal resistance and 3 Ω load from slide 10. Choose an answer to run the test.</p><div id="trials"></div></section>
+ <div class="layout"><section class="panel"><h2>4. Calculate the current</h2>
+ <p>EMF is the energy supplied by the battery per unit charge. The dashed box shows the source and its internal resistance.</p>
+ <ol class="steps" id="currentSteps"></ol>
+ <h3>Find the terminal voltage</h3><ol class="steps" id="voltageSteps"></ol>
+ <p class="note">Each line uses unrounded values. The display rounds the results.</p></section>
+ <section class="panel"><h2>5. Try it yourself</h2><div id="tabs" class="actions"></div><p id="progressText" role="status"></p>
+ <p id="question"></p><form id="numeric" class="actions"><label><input type="text" id="checkNum" inputmode="decimal" required aria-label="Numerical answer"> <span id="unit"></span></label><button>Check</button></form>
+ <p class="feedback" id="feedback" role="status"></p>
+ <details id="solution"><summary>Worked solution</summary><ol class="steps" id="worked"></ol></details>
+ <div class="actions"><button id="nextProblem" class="secondary"></button></div></section></div>
+ <nav class="lab-nav"><a href="index.html">← Chapter 28</a><a href="#lab-02">Lab 2 →</a></nav></div>`;
+ const put=(id,x)=>$(id).textContent=x,steps=(id,rows)=>$(id).innerHTML=rows.map(x=>'<li>'+x+'</li>').join('');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let closed=true,paused=reduced;
+ function draw(){
+ const e=+$('emf').value,R=+$('load').value,r=+$('internal').value,I=closed?e/(R+r):0,drop=I*r,V=e-drop;
+ const eq=(x,u)=>F(x)+' '+u;
+ put('eOut',e+' V');put('rOut',r+' Ω');put('loadOut',R+' Ω');
+ put('emfLabel','ε = '+e+' V');put('rLabel','r = '+r+' Ω');put('loadLabel','Load R = '+R+' Ω');
+ put('iRead','I = '+eq(I,'A'));put('volts','ΔV = '+eq(V,'V'));put('meter',eq(V,'V'));
+ put('circuitDescription',(closed?'Closed':'Open')+' circuit. The '+e+' V source and '+r+' Ω internal resistance are inside the dashed box. The voltmeter reads '+eq(V,'V')+'. Load current is '+eq(I,'A')+'.');
+ $('resistor').setAttribute('d',r?'M198 211l5 -8 9 16 10 -16 10 16 10 -16 9 16 5 -8':'M198 211H256');
+ $('blade').setAttribute('d',closed?'M60 49H99':'M60 49L94 24');
+ $('direction').style.visibility=closed?'visible':'hidden';$('moving').style.visibility=closed?'visible':'hidden';
+ $('moving').classList.toggle('paused',paused||!closed);
+ $('moving').firstElementChild.style.animationDuration=(1.6/(1+Math.sqrt(I)))+'s';
+ put('arrowText',closed?'Current':'No current');
+ put('toggle',closed?'Open switch':'Close switch');put('pause',paused?'Play dots':'Pause dots');$('pause').disabled=!closed;
+ for(const [id,x] of [['ideal',0],['real',.05],['aging',2]])$(id).setAttribute('aria-pressed',String(x===r));
+ put('comparison',!closed?'No current flows, so the internal drop is zero. The meter reads the full emf.':r===0?'The ideal battery has no internal drop. The full emf appears across the load.':'Internal drop = '+eq(drop,'V')+'. The load receives '+eq(V,'V')+'.');
+ steps('currentSteps',closed?['Rₜ = R + r','Rₜ = '+R+' + '+r+' = '+F(R+r)+' Ω','I = ε / (R + r)','I = '+e+' / '+F(R+r),'I ≈ '+eq(I,'A')]:['The open switch breaks the load path.','The ideal voltmeter draws no current.','I = 0 A']);
+ steps('voltageSteps',['Internal drop = Ir','Ir = '+(closed?'('+e+' / '+F(R+r)+')':'0')+' × '+r,'Ir ≈ '+eq(drop,'V'),'ΔV = ε − Ir','ΔV ≈ '+e+' − '+F(drop),'ΔV ≈ '+eq(V,'V'),...(closed?['Check using the load voltage','IR = ('+e+' / '+F(R+r)+') × '+R,'IR ≈ '+eq(I*R,'V')]:['The load voltage is 0 V. The full '+e+' V appears across the open switch.'])]);
+ }
+ for(const id of ['emf','load','internal'])$(id).oninput=draw;
+ for(const [id,n] of [['ideal',0],['real',.05],['aging',2]])$(id).onclick=()=>{$('internal').value=n;draw()};
+ $('toggle').onclick=()=>{closed=!closed;draw()};$('pause').onclick=()=>{paused=!paused;draw()};
+ function preset(r,on){$('emf').value=12;$('load').value=3;$('internal').value=r;closed=on;draw()}
+ $('reset').onclick=()=>{paused=reduced;preset(.05,true);document.querySelectorAll('#trials button').forEach(b=>b.setAttribute('aria-pressed','false'));document.querySelectorAll('#trials output').forEach(o=>o.textContent='')};
+ [
+ ['Open the switch. What does the voltmeter read?',['0 V','11.8 V','12 V'],2,.05,false,'I = 0, so Ir = 0. The meter still reads 12 V across the battery.'],
+ ['Close the circuit with an ideal battery. What is the current?',['4 A','3.93 A','0 A'],0,0,true,'With r = 0, the full 12 V appears across 3 Ω. I = 12 / 3 = 4 A.'],
+ ['Use the aging battery with r = 2 Ω. What is the terminal voltage?',['12 V','7.2 V','4.8 V'],1,2,true,'I = 12 / (3 + 2) = 2.4 A. The internal drop is 4.8 V, leaving 7.2 V for the load.']
+ ].forEach(([q,opts,key,r,on,why])=>{
+ const item=document.createElement('article');item.className='trial';item.innerHTML='<h3>'+q+'</h3><div class="actions"></div><output></output>';
+ opts.forEach((a,k)=>{let b=document.createElement('button');b.className='secondary';b.textContent=a;b.onclick=()=>{preset(r,on);item.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));item.lastChild.textContent=(k===key?'Correct. ':'Look again. ')+why};item.children[1].append(b)});$('trials').append(item)
+ });
+ const qs=[
+ ['A 9 V battery has r = 1 Ω and a 2 Ω load. Find its terminal voltage.','V',6,['I = ε / (R + r)','I = 9 / (2 + 1) = 3 A','ΔV = ε − Ir','ΔV = 9 − 3 × 1 = 6 V']],
+ ['A 12 V battery has r = 0.5 Ω and a 5.5 Ω load. Find the current.','A',2,['R + r = 5.5 + 0.5 = 6 Ω','I = 12 / 6 = 2 A']],
+ ['A battery has an emf of 15 V. Its terminal voltage is 13.5 V while it supplies 3 A. Find r.','Ω',.5,['ΔV = ε − Ir','r = (ε − ΔV) / I','r = (15 − 13.5) / 3 = 0.5 Ω']],
+ ['An ideal voltmeter is connected across an 8 V battery with r = 2 Ω. The load switch is open. What does the meter read?','V',8,['I = 0 A','Ir = 0 × 2 = 0 V','ΔV = 8 − 0 = 8 V']]
+ ];
+ let k=0;const solved=new Set(),answers=[];
+ function progress(){put('progressText',solved.size+' of 4 solved');[...$('tabs').children].forEach((b,j)=>{b.textContent='Q'+(j+1)+(solved.has(j)?' ✓':'');b.setAttribute('aria-pressed',String(j===k))})}
+ function problem(j){k=j;const [q,u,val,work]=qs[j];put('question',q);put('unit',u);$('checkNum').value=answers[j]||'';put('feedback','');$('solution').open=false;steps('worked',work);put('nextProblem',j===3?'Back to question 1':'Next question →');progress()}
+ qs.forEach((_,j)=>{const b=document.createElement('button');b.className='secondary';b.onclick=()=>problem(j);$('tabs').append(b)});
+ $('checkNum').oninput=()=>{answers[k]=$('checkNum').value;put('feedback','')};
+ $('numeric').onsubmit=e=>{e.preventDefault();const ok=Number($('checkNum').value.trim())===qs[k][2];if(ok)solved.add(k);put('feedback',ok?'Correct. '+qs[k][2]+' '+qs[k][1]+'.':'Try again. Check the circuit and the requested unit.');$('feedback').classList.toggle('retry',!ok);progress()};
+ $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);draw();window.scrollTo({top:0,behavior:'instant'})
+}
+
 function route(){
  clearInterval(timer);
  const i=labs.findIndex((_,j)=>location.hash===link(j));
@@ -228,6 +364,7 @@ function route(){
  $('homeStyles').media=home?'all':'not all';
  document.querySelectorAll('.labStyles').forEach(style=>style.media=home?'not all':'all');
  if(home){$('app').replaceChildren();window.scrollTo(0,0);return}
+ if(i===0){batteryLab();return}
  const [title,q,p,eq,controls,base,calc]=labs[i],test=tests[i],ex=practice[i];
  let values=base.slice();
  $('app').innerHTML='<header class="hero"><div class="eyebrow">Interactive laboratory '+num(i)+' · Slides '+p+'</div><h1>'+title+'</h1><p>'+q+'</p><span class="eq">'+eq+'</span></header><div class="layout"><section class="panel"><h2>1. Explore the model</h2><div class="visual"><div class="readout"><span id="first"></span><strong id="second"></strong></div><div id="draw"></div></div><p id="note"></p></section><section id="controls" class="panel"><h2>2. Change one quantity</h2>'+controls.map(([n,u,a,b,s],j)=>'<label class="control"><span>'+n+'<output id="o'+j+'"></output></span>'+(Array.isArray(u)?'<select>'+u.map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input type="range" min="'+a+'" max="'+b+'" step="'+s+'">')+'</label>').join('')+'<div class="actions"><button id="reset">Reset</button><span id="extra"></span></div></section></div><section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Start from the original settings. '+test[0]+'</p><div class="actions" id="opts"></div><p id="why" role="status"></p></section><div class="layout"><section class="panel"><h2>4. Follow the calculations</h2><p class="note">These steps follow your settings. Displayed results are rounded.</p><ol class="steps" id="steps"></ol></section><section class="panel" id="challenge"><h2>5. Try it yourself</h2><p>'+ex[0]+'</p><form class="actions"><label><input id="ans" type="text" aria-label="Your numerical answer" required> '+ex[1]+'</label><button>Check</button></form><p id="feedback" role="status"></p><details><summary>Worked solution</summary><ol class="steps">'+ex[3].split('|').map(s=>'<li>'+s+'</li>').join('')+'</ol></details></section></div><nav class="lab-nav"><a href="'+(i?link(i-1):'index.html')+'">← '+(i?'Lab '+i:'Chapter 28')+'</a><a href="'+(i===9?'practice_quiz.html':link(i+1))+'">'+(i===9?'Practice quiz':'Lab '+(i+2))+' →</a></nav>';
@@ -263,3 +400,4 @@ function route(){
 }
 window.onhashchange=route;route()
 </script></body></html>
+
