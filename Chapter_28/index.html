@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9ff">
+  <title>Chapter 28 — Direct-Current Circuits | Physics 102</title>
+  <style>:root{--ink:#26354a;--muted:#53647a;--green:#287a77;--border:#e3deed;--bg:#faf9ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse 70% 31% at 85% 0%,#e8e4ff 0,transparent 78%),radial-gradient(ellipse 60% 28% at 0% 48%,#e6f7f1 0,transparent 80%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(1080px,calc(100% - 32px));margin:auto}nav{padding:17px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.92rem}nav a,a{color:var(--green)}nav a{text-decoration:none;font-weight:700}
+.eyebrow{font-size:.77rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--green)}header.hero{padding:22px 0 13px}h1{font-size:clamp(1.85rem,4.1vw,3.05rem);line-height:1.12;letter-spacing:-.035em;margin:9px 0 12px}p{color:var(--muted)}.subtitle{max-width:780px;margin:0 0 17px}
+.eq{display:inline-block;background:#e8f7f1;border:1px solid #c3e3d8;border-radius:12px;padding:9px 13px;color:#1d5b55;font-weight:800}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(275px,.8fr);gap:19px;margin:18px 0}.panel{background:#fff;border:1px solid var(--border);border-radius:19px;padding:22px;box-shadow:0 6px 20px #3e47630a;min-width:0}
+
+h2{font-size:1.2rem;line-height:1.3;margin:0 0 12px}
+h3{font-size:1rem;margin:16px 0 7px}
+.panel p{margin:8px 0 14px}
+.visual{border:1px solid #dce8eb;border-radius:15px;background:#f8fbfe;overflow:hidden}
+canvas{display:block;width:100%;height:auto}
+.control{display:block;margin:14px 0 17px}
+.control span{display:flex;gap:8px;justify-content:space-between;font-size:.92rem;font-weight:650}
+.control output{color:var(--green);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#287a77;min-height:32px;margin:3px 0}
+button,select,input[type=number],.btn{font:inherit;border-radius:10px;border:1px solid #b6d7cd;padding:9px 12px;min-height:44px}
+select{width:100%;margin-top:6px;color:var(--ink);background:white}
+button,.btn{background:#d8f2eb;color:#1d5452;font-weight:750;cursor:pointer}
+button:hover,.btn:hover{background:#c5e9df}
+button.secondary{background:#f2edfa;color:#5e518e;border-color:#dfd5ec}
+:focus-visible{outline:3px solid #9168ac;outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+input[type=number]{width:min(100%,12rem);color:var(--ink)}
+.metric{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #e9edf2;padding:7px 0;margin:0;font-size:.94rem}
+.metric dd{margin:0;text-align:right;font-weight:750;font-variant-numeric:tabular-nums}
+.metric dt{color:var(--muted)}
+.feedback{min-height:25px;color:#1d635d;font-weight:700}
+#prediction{background:#fff4e9;border-color:#f1ddc4}
+.practice{margin:18px 0;background:#f0f9f5;border-color:#c9e2d9}
+details{margin-top:12px;border:1px solid #e0e9f0;border-radius:12px;background:#f7fafc;padding:10px 14px}
+summary{cursor:pointer;font-weight:750;color:#1d5452;padding:5px 0}
+.steps{padding-left:23px}
+.steps li{margin:8px 0;overflow-wrap:anywhere}
+.note,footer{font-size:.87rem;color:#53647a}
+footer{border-top:1px solid var(--border);padding:21px 0;margin-top:32px}
+.lab-nav{border-top:1px solid var(--border)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0 42px}
+.card{display:flex;flex-direction:column}
+.card p{flex:1}
+.card .btn{align-self:flex-start;text-decoration:none}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){.layout{grid-template-columns:1fr}.panel{padding:16px}.wrap{width:calc(100% - 26px)}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.plate-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.plate-readings div{display:grid;gap:3px;padding:9px;border:1px solid #efdbcf;border-radius:10px;background:#fff0e6;color:#773f36;text-align:center}
+.plate-readings div+div{background:#e6eff9;border-color:#d5e2f3;color:#345879}
+.plate-readings span{font-size:.85rem}
+</style>
+<style>
+.hero .eq{margin:0 5px 5px 0}
+svg{width:100%;display:block;font:13px system-ui;touch-action:pan-y}
+#wire{display:block;width:100%}#motion{margin:12px 0;gap:12px}#motion label{display:flex;gap:6px;align-items:center}#motion input{width:19px;height:19px;accent-color:#226a67}.metric dd{overflow-wrap:anywhere}.metric dt{min-width:30%}.plate-readings strong{font-size:.94rem}.panel{overflow-wrap:anywhere}
+.readout{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:700;padding:10px 14px;background:#ebf1fb;color:#514488}
+.readout strong{color:#12655f}
+#experiment{scroll-margin:10px}
+#controls .control{margin:10px 0}
+#controls .control span{font-size:1rem}
+#controls output{white-space:nowrap}
+#controls input{display:block;margin-bottom:0}
+#controls .plate-readings{margin:12px 0}
+#controls .note{margin-bottom:0}
+#prediction{margin:18px 0}
+#prediction article+article{border-top:1px solid #ead2bb;margin-top:18px;padding-top:14px}
+#prediction h3{margin-top:0}
+button[aria-pressed=true]{color:white;background:#226a67;border-color:#226a67}
+.feedback:empty{display:none}
+.feedback.retry{color:#963d22}
+#practice-question{font-weight:600;color:var(--ink)}
+#practice-form label{display:block;margin-bottom:6px}
+#progress{font-size:.92rem}
+#next{margin-top:12px}
+#comparison{background:#f2edff;padding:10px 13px;border-radius:10px;color:#514488}
+@media(max-width:740px){
+header.hero{padding:4px 0 0}
+.layout{gap:10px;margin:12px 0}
+#experiment .panel{padding:13px}
+#experiment h2{font-size:1.08rem;margin-bottom:8px}
+#experiment .note{margin:7px 0}
+#controls .control span{font-size:.92rem}
+.actions button{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 28</strong><div><a href="index.html">← All Chapter 28 labs</a> · <a href="../index.html">Course home</a></div></nav>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:16px;margin:20px 0}
+.cards a{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border-top:5px solid #8ccdc0}
+.cards a:nth-child(3n+2){border-top-color:#bba6ed}
+.cards a:nth-child(3n){border-top-color:#f6bc8d}
+.cards a:hover{border-color:var(--green)}.cards h2{margin:9px 0}.cards b{margin-top:auto;color:var(--green)}
+#app{overflow-wrap:anywhere}.btn{text-decoration:none;display:inline-block}
+svg text{font:600 13px system-ui;fill:#26354a}
+#draw svg{background:#f8fbfe}
+#step{margin:16px 0}
+#challenge input{max-width:100%;width:145px;font:inherit;padding:10px;border:1px solid #b6d7cd;border-radius:10px}
+#feedback:empty{display:none}
+#controls button{margin:2px 0}
+#controls .control{margin:10px 0}
+.hero p{max-width:700px}
+@media(max-width:740px){.layout{grid-template-columns:1fr}.panel{min-width:0}}
+</style>
+<main id="app"></main></div><footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer>
+<script>
+const $=id=>document.getElementById(id), F=x=>Math.abs(x)<1e-10?'0':String(+x.toPrecision(4)), num=i=>String(i+1).padStart(2,'0'),link=i=>'#lab-'+num(i);
+const teal='#17796f',purple='#705399',orange='#b84e21',ink='#354764';
+const path=(d,c=ink,w=2.5)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" stroke-linejoin="round"/>',
+txt=(x,y,s,c=ink)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" style="fill:'+c+'">'+s+'</text>',
+dot=(x,y,c=ink,r=4)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>',
+zig=(x,y,s,c=teal)=>path('M'+(x-25)+' '+y+'l5 -7 8 14 8 -14 8 14 8 -14 8 14 5 -7',c,3)+txt(x,y-16,s,c),
+cell=(x,y,s,rev=false)=>path('M'+(x-5)+' '+(y-(rev?7:14))+'v'+(rev?14:28)+'M'+(x+5)+' '+(y-(rev?14:7))+'v'+(rev?28:14),purple,3)+txt(x-16,y-7,rev?'−':'+',purple)+txt(x+16,y-7,rev?'+':'−',purple)+txt(x,y+30,s,purple),
+arrow=(x,y,i)=>i===0?dot(x,y,orange):path('M'+(x-7*Math.sign(i))+' '+(y-6)+'L'+x+' '+y+'l'+(-7*Math.sign(i))+' 6',orange,3),
+svg=(s,title)=>'<svg viewBox="0 0 360 222" role="img" aria-label="'+title+'">'+s+'</svg>';
+function series(v,a,b,i,e){
+ return path('M175 173H32V65H80M130 65H230M280 65H328V173H185')+cell(180,173,v+' V')+zig(105,65,a)+zig(255,65,b,purple)+arrow(180,65,i)+txt(180,97,'I = '+F(i)+' A',orange)+txt(180,133,e)
+}
+function branches(v,rs,ii){
+ let s=path('M42 34V186M318 34V186M42 186H175M185 186H318')+cell(180,186,v+' V');
+ rs.forEach((r,j)=>{let y=34+j*58;s+=path('M42 '+y+'H113M163 '+y+'H318')+zig(138,y,r+' Ω')+dot(42,y)+dot(318,y)+arrow(221,y,ii[j])+txt(259,y-10,F(ii[j])+' A',orange)});return s
+}
+function mixed(v,a,b,c,d){
+ return path('M175 176H15V91H35M85 91H111M161 91H186V46H232M282 46H342V176H185M186 91V128H232M282 128H342')+cell(180,176,v+' V')+zig(60,91,a+' Ω')+zig(136,91,b+' Ω')+zig(257,46,c+' Ω',purple)+zig(257,128,d+' Ω',purple)+dot(186,91)+dot(342,128)+arrow(208,46,1)+arrow(208,128,1)
+}
+const voltage=['Voltage','V',1,48,1],ohm=(s)=>[s,'Ω',1,20,1],emf=['EMF ε','V',1,24,1],internal=['Internal r','Ω',0,4,.05],battery=[emf,ohm('Load R'),internal];
+function bat([v,R,r],n){
+ let i=v/(R+r),u=i*R,p=v*i,w=i*u,h=i*i*r;
+ let s=series(v,'Load '+R+' Ω','r = '+r+' Ω',i,'Terminal voltage '+F(u)+' V');
+ if(n)s=path('M30 46H330','#ecd9d1',26)+path('M30 46h'+300*w/p,teal,26)+txt(180,21,'Battery output '+F(p)+' W')+txt(180,85,'Load '+F(w)+' W',teal)+txt(180,109,'Internal heating '+F(h)+' W',orange)+txt(180,151,'Useful fraction '+F(100*w/p)+'%',purple)+txt(180,187,'I = '+F(i)+' A');
+ return [s,'I = '+F(i)+' A',n?'Load '+F(w)+' W':'ΔV = '+F(u)+' V',['I = ε / (R + r)','I = '+v+' / ('+R+' + '+r+') = '+F(i)+' A','ΔV = ε − Ir = '+F(u)+' V','Check ΔV = IR = '+F(u)+' V',...(n?['Source power = εI = '+F(p)+' W','Load power = I²R = '+F(w)+' W','Internal power = I²r = '+F(h)+' W','Check εI = I²R + I²r']:[])],n?'Green shows power delivered to the load. Peach shows energy converted to heat inside the battery each second.':'EMF is energy supplied per unit charge. During discharge the internal resistance reduces the voltage available to the load.']
+}
+const labs=[
+['Inside a real battery','Why can a 12 V battery deliver less than 12 V to a lamp?','1–10','I = ε / (R + r) · ΔV = ε − Ir',battery,[12,3,.05],x=>bat(x,0)],
+['Battery power and aging','Where does the energy go as a battery ages? Compare the same load on a fresh and an aging battery.','9–12','εI = I²R + I²r',battery,[12,3,.05],x=>bat(x,1)],
+['Resistors in series','Which resistor gets the larger voltage drop when both carry the same current?','13–16','Rₑq = R₁ + R₂',[voltage,ohm('R₁'),ohm('R₂')],[12,2,4],([v,a,b])=>{
+ let r=a+b,i=v/r;return [series(v,a+' Ω',b+' Ω',i,F(i*a)+' V + '+F(i*b)+' V = '+v+' V'),'Rₑq = '+r+' Ω','I = '+F(i)+' A',['Rₑq = '+a+' + '+b+' = '+r+' Ω','I₁ = I₂ = '+v+' / '+r+' = '+F(i)+' A','ΔV₁ = IR₁ = '+F(i*a)+' V','ΔV₂ = IR₂ = '+F(i*b)+' V','ΔV₁ + ΔV₂ = '+v+' V'],'There is one path for charge. The larger resistance accounts for a larger share of the voltage.']
+}],
+['Parallel branches','At the same voltage, which branch draws the most current and delivers the most power?','17–20, 23–25','1/Rₑq = 1/R₁ + 1/R₂ + 1/R₃',[voltage,ohm('R₁'),ohm('R₂'),ohm('R₃')],[18,3,6,9],([v,...rs])=>{
+ let ii=rs.map(r=>v/r),i=ii.reduce((s,x)=>s+x,0);return [branches(v,rs,ii),'Rₑq = '+F(v/i)+' Ω','Total '+F(i)+' A',['1/Rₑq = '+rs.map(r=>'1/'+r).join(' + '),'Rₑq = '+F(v/i)+' Ω',...ii.map((x,j)=>'I'+(j+1)+' = '+v+' / '+rs[j]+' = '+F(x)+' A'),'I = I₁ + I₂ + I₃ = '+F(i)+' A',...ii.map((x,j)=>'P'+(j+1)+' = ΔV × I'+(j+1)+' = '+F(v*x)+' W'),'Total power = '+F(v*i)+' W'],'All branches share the same voltage. The lowest resistance draws the largest current.']
+}],
+['Reduce a mixed circuit','Combine the parallel pair first. Then work backwards to find every branch current.','21–22, 60–61','Rₑq = R₁ + R₂ + R₃R₄/(R₃ + R₄)',[voltage,ohm('Left R₁'),ohm('Left R₂'),ohm('Upper R₃'),ohm('Lower R₄')],[42,8,4,6,3],([v,a,b,c,d])=>{
+ let p=c*d/(c+d),r=a+b+p,i=v/r,u=i*p;
+ return [mixed(v,a,b,c,d),'Rₑq = '+F(r)+' Ω','I = '+F(i)+' A',['R₃₄ = '+c+' × '+d+' / ('+c+' + '+d+') = '+F(p)+' Ω','Rₑq = '+a+' + '+b+' + '+F(p)+' = '+F(r)+' Ω','I₁ = I₂ = ΔV / Rₑq = '+F(i)+' A','Parallel voltage = I × R₃₄ = '+F(u)+' V','I₃ = '+F(u)+' / '+c+' ≈ '+F(u/c)+' A','I₄ = '+F(u)+' / '+d+' ≈ '+F(u/d)+' A','Check I₃ + I₄ = '+F(i)+' A'],'Only the purple resistors share both endpoints. For problem 28-13 the two series resistors are grouped on the left without changing any currents.']
+}],
+['Junctions and meters','Measure current through a branch and voltage across it. Where should each meter go?','26–27, 34–35','I = I₁ + I₂',[voltage,ohm('Upper R₁'),ohm('Lower R₂'),['Meter position',['Total current','Upper current','Lower current','Upper voltage','Lower voltage']]],[12,4,6,0],([v,a,b,m])=>{
+ let x=v/a,y=v/b,i=x+y,val=[i,x,y,v,v][m],u=m>2?' V':' A',cy=m===0?183:m===1?57:130;
+ let s=path('M175 183H35V57H150M200 57H325V183H185M35 130H150M200 130H325')+cell(180,183,v+' V')+(m===3?zig(175,57,'')+txt(175,82,a+' Ω'):zig(175,57,a+' Ω'))+zig(175,130,b+' Ω')+dot(35,130)+dot(325,130)+arrow(265,57,1)+arrow(265,130,1);
+ if(m<3)s+=dot(89,cy,teal,16)+txt(89,cy+5,'A','white');
+ else{let y1=m===3?57:130,y2=m===3?20:153;s+=path('M117 '+y1+'V'+y2+'H234V'+y1,purple)+dot(117,y1)+dot(234,y1)+dot(175,y2,purple,14)+txt(175,y2+5,'V','white')}
+ return [s,'Meter '+F(val)+u,'Total '+F(i)+' A',['I₁ = '+v+' / '+a+' = '+F(x)+' A','I₂ = '+v+' / '+b+' = '+F(y)+' A','I = I₁ + I₂ = '+F(i)+' A','ΔV₁ = ΔV₂ = '+v+' V'],m<3?'An ideal ammeter has zero resistance and sits in series with the current being measured.':'An ideal voltmeter draws no current. Connect it in parallel across the two ends of the resistor.']
+}],
+['Loop signs and direction','Two batteries oppose each other. What does a negative current tell you?','28–31','ε₁ − IR₁ − ε₂ − IR₂ = 0',[['Left ε₁','V',1,24,1],['Right ε₂','V',1,24,1],ohm('Top R₁'),ohm('Bottom R₂')],[6,12,8,10],([a,b,r,s])=>{
+ let i=(a-b)/(r+s),z=path('M40 105V50H155M205 50H320V105M320 115V180H205M155 180H40V115')+zig(180,50,r+' Ω')+zig(180,180,s+' Ω')+txt(180,111,i>0?'Clockwise':i<0?'Counterclockwise':'No current',orange);
+ for(let x of [40,320])z+=path('M'+(x-15)+' 105h30M'+(x-7)+' 115h14',purple,3)+txt(x+20,97,'+')+txt(x===40?77:283,139,(x===40?a:b)+' V');
+ return [z+arrow(102,50,i)+arrow(260,180,-i),'Clockwise is +','I = '+F(i)+' A',['Trace clockwise from the lower left.','Left source gives +'+a+' V','Top resistor gives −'+r+'I','Right source gives −'+b+' V','Bottom resistor gives −'+s+'I','I = ('+a+' − '+b+') / ('+r+' + '+s+')','I = '+F(i)+' A'],'Crossing a battery from − to + raises potential. Crossing a resistor along the current lowers it. Orange arrows show actual current.']
+}],
+['Two loops, three currents','Can one branch carry current backwards? Solve the two loops using the voltage shared by all three branches.','32–37, 63','I₁ + I₂ = I₃',[['Upper source','V',1,24,1],['Middle source (signed)','V',-24,24,1],ohm('Top R₁'),ohm('Middle R₂'),ohm('Bottom R₃')],[10,14,6,4,2],([a,b,r,s,t])=>{
+ const u=(a/r-b/s)/(1/r+1/s+1/t),x=(a-u)/r,y=(-b-u)/s,z=u/t;
+ let g=path('M23 40V174M337 40V174');
+ [40,107,174].forEach((h,j)=>{
+ g+=path('M23 '+h+'H'+(j===2?164:77)+(j===2?'':'M87 '+h+'H164')+'M214 '+h+'H337')+zig(189,h,[r,s,t][j]+' Ω')+arrow(271,h,j===0?x:j===1?y:-z)+txt(273,h-14,'I'+(j+1),orange);
+ if(j<2)g+=j===1&&b===0?path('M77 107H87'):cell(82,h,(j===0?a:Math.abs(b))+' V',j===0||b<0)
+ });
+ return [g+dot(23,107)+dot(337,107)+txt(180,210,'Orange arrows show actual flow',orange),'I₁ = '+F(x)+' A','I₂ = '+F(y)+' A',['Let U = Vright − Vleft.','I₁ = ('+a+' − U) / '+r,'I₂ = ('+(-b)+' − U) / '+s,'I₃ = U / '+t,'Substitute into I₁ + I₂ = I₃.','U = ('+a+'/'+r+' + ('+(-b)+')/'+s+') / (1/'+r+' + 1/'+s+' + 1/'+t+')','U ≈ '+F(u)+' V','I₁ ≈ '+F(x)+' A','I₂ ≈ '+F(y)+' A','I₃ ≈ '+F(z)+' A','Check I₁ + I₂ − I₃ = 0 A'],'Assume I₁ and I₂ point right and I₃ points left. A negative result reverses that assumption. The middle source is positive when its + terminal is on the left. Set a negative value to reverse it.']
+}],
+...['Charging a capacitor','Discharging a capacitor'].map((title,d)=>[title,d?'When charge falls to half, what fraction of the energy remains?':'Watch charge build up as the current fades. How much charge arrives in one time constant?',d?'48–54':'38–47, 51–52, 55',d?'q = Q₀ exp(−t/τ) · U = q²/(2C)':'q = Cε(1 − exp(−t/τ)) · τ = RC',[[d?'Initial voltage':'EMF','V',1,24,1],['Resistance','kΩ',.1,1000,.1],['Capacitance','µF',1,50,1],['Time in τ','τ',0,5,.01]],[12,800,5,1],([v,r,c,k])=>{
+ let tau=r*c/1000,e=Math.exp(-k),q=v*c*(d?e:1-e),i=(d?-1:1)*v/r*e,h=q*q/(2*c);
+ const X=n=>42+58*n,Y=n=>175-130*n;
+ let g=txt(95,19,'Charge %',teal)+txt(242,19,d?'Energy %':'Current %',purple);
+ for(let j=0;j<=5;j++)g+=path('M'+X(j)+' 45V175M42 '+Y(j/5)+'H332','#dce4ee',1)+txt(X(j),193,j)+txt(22,Y(j/5)+4,j*20);
+ for(let m=0;m<2;m++){let fn=n=>m?Math.exp(-(d?2:1)*n):d?Math.exp(-n):1-Math.exp(-n),color=m?purple:teal;g+=path(Array.from({length:101},(_,j)=>(j?'L':'M')+X(j/20)+' '+Y(fn(j/20))).join(''),color,3)+dot(X(k),Y(fn(k)),color,5)}
+ g+=path('M'+X(k)+' 38V175',orange,1.5)+txt(179,214,'Time / τ');
+ return [g,'q = '+F(q)+' µC','i = '+F(i)+' mA',['τ = RC = '+r+' × '+c+' × 10⁻³ s = '+F(tau)+' s','t = '+k+'τ = '+F(k*tau)+' s',(d?'Q₀':'Qmax')+' = '+c+' × '+v+' = '+v*c+' µC','exp(−t/τ) ≈ '+F(e),'q = '+v*c+(d?' × exp(−t/τ)':' × (1 − exp(−t/τ))')+' ≈ '+F(q)+' µC','i = '+(d?'−':'')+'('+v+' / '+r+')exp(−t/τ) ≈ '+F(i)+' mA','Capacitor voltage = q/C ≈ '+F(q/c)+' V','U = q²/(2C) ≈ '+F(h)+' µJ'],d?'Both curves show percentages of initial values. Negative current means charge leaves the initially positive plate. Energy falls faster because it depends on q².':'Charge is shown as a percentage of maximum charge. Current is shown as a percentage of initial current. At one τ these are 63.2% and 36.8%.']
+}])
+];
+const tests=[
+['Switch to an ideal battery. What happens to terminal voltage?','It rises to 12 V','It falls to zero','It stays below 12 V',[12,3,0],'With r = 0, there is no internal voltage drop.'],
+['Raise r to 2 Ω. How does load power change?','It rises','It falls','It stays fixed',[12,3,2],'The current falls to 2.4 A. The load now receives 17.28 W.'],
+['Double R₂ from 4 Ω to 8 Ω. What happens to I₁?','It doubles','It stays fixed','It falls',[12,2,8],'Both currents fall to 1.2 A because the total resistance rises.'],
+['Change the 9 Ω branch to 3 Ω. What happens to the 6 Ω branch current?','It remains 3 A','It rises to 6 A','It falls to 1 A',[18,3,6,3],'Its voltage stays at 18 V. Only the modified branch draws extra current.'],
+['Change the 3 Ω branch to 6 Ω. Which branch draws more?','Upper','Neither','Lower',[42,8,4,6,6],'Equal resistances at the same voltage split the current equally.'],
+['Move the ammeter from the main wire to the lower branch. What will it read?','5 A','3 A','2 A',[12,4,6,2],'The lower branch carries 12 / 6 = 2 A. The main wire carries 5 A.'],
+['Set both sources to 12 V. Which way does the current flow?','No current','Clockwise','Counterclockwise',[12,12,8,10],'The two voltage rises cancel around the loop.'],
+['Reduce the middle source to 2 V. What happens to I₃?','It stays negative','It becomes positive','It vanishes',[10,2,6,4,2],'The upper source now dominates. The bottom branch carries current to the left.'],
+['At t = 0, what is the charge on an initially uncharged capacitor?','60 µC','30 µC','0 µC',[12,800,5,0],'Charge starts at zero while the current starts at 15 µA.'],
+['After about 0.69τ, half the charge remains. How much energy remains?','About one quarter','About half','About three quarters',[12,800,5,.69],'Energy scales with the square of charge. Half the charge means one quarter of the energy.']
+];
+const practice=[
+['A 9 V source has r = 1 Ω and a 2 Ω load. Find the terminal voltage.','V',6,'I = 9 / (2 + 1) = 3 A|ΔV = 9 − 3 × 1 = 6 V'],
+['A battery supplies 4 A with r = 0.25 Ω. Find its internal heating power.','W',4,'P = I²r|P = 16 × 0.25 = 4 W'],
+['Three resistors of 2, 3 and 5 Ω are in series across 20 V. Find the drop across 3 Ω.','V',6,'Rₑq = 10 Ω|I = 20 / 10 = 2 A|ΔV = 2 × 3 = 6 V'],
+['Find the total current drawn by 4 Ω and 12 Ω in parallel across 12 V.','A',4,'I₁ = 12 / 4 = 3 A|I₂ = 12 / 12 = 1 A|I = 4 A'],
+['A 2 Ω resistor is in series with a parallel pair of 6 Ω and 3 Ω. Find the total resistance.','Ω',4,'Parallel pair = (6 × 3) / (6 + 3) = 2 Ω|Rₑq = 2 + 2 = 4 Ω'],
+['A junction receives 8 A. One branch carries away 2.5 A. What current leaves through the only other branch?','A',5.5,'8 = 2.5 + I|I = 8 − 2.5 = 5.5 A'],
+['A clockwise trip gives +5 V and −11 V across two sources. The total resistance is 3 Ω. Find the signed clockwise current.','A',-2,'5 − 11 − 3I = 0|I = −6 / 3 = −2 A'],
+['Using I₁ + I₂ = I₃, find I₂ when I₁ = 3 A and I₃ = −1 A.','A',-4,'I₂ = I₃ − I₁|I₂ = −1 − 3 = −4 A'],
+['Problem 28-37. A 20 µF capacitor charges through 100 Ω from 9 V. Find q after one time constant.','µC',113.7817,'τ = 100 × 20 × 10⁻⁶ = 0.002 s|Qmax = 20 × 9 = 180 µC|q = 180(1 − e⁻¹) ≈ 113.8 µC'],
+['A discharging capacitor has τ = 4 s. When does its energy reach one quarter of its initial value?','s',2.77259,'U / U₀ = e⁻²ᵗ⁄τ = 1/4|t = τ ln(4) / 2|t ≈ 2.77 s']
+];
+let timer;
+function route(){
+ clearInterval(timer);
+ const i=labs.findIndex((_,j)=>location.hash===link(j));
+ document.title=(i<0?'Direct-Current Circuits':labs[i][0])+' | Physics 102 · Chapter 28';
+ if(i<0){
+ $('app').innerHTML='<header class="hero layout"><div><div class="eyebrow">Chapter 28 · Physics 102</div><h1>Direct-Current Circuits</h1><p>Follow energy through a battery, trace currents around a circuit and watch a capacitor charge. Each lab includes a prediction and a worked problem.</p><div class="actions"><a class="btn" href="#lab-01">Start Lab 01 →</a><a href="practice_quiz.html">Practice quiz →</a></div></div><div class="visual">'+svg(mixed(42,8,4,6,3),'Mixed circuit from slide 21')+'</div></header><h2>10 interactive laboratories</h2><div class="cards">'+labs.map(([title,q,p],j)=>'<a class="panel" href="'+link(j)+'"><div class="eyebrow">Lab '+num(j)+' · Slides '+p+'</div><h2>'+title+'</h2><p>'+q+'</p><b>Open lab →</b></a>').join('')+'</div><a class="btn" href="practice_quiz.html">Chapter 28 practice quiz →</a>';window.scrollTo(0,0);return}
+ const [title,q,p,eq,controls,base,calc]=labs[i],test=tests[i],ex=practice[i];
+ let values=base.slice();
+ $('app').innerHTML='<header class="hero"><div class="eyebrow">Interactive laboratory '+num(i)+' · Slides '+p+'</div><h1>'+title+'</h1><p>'+q+'</p><span class="eq">'+eq+'</span></header><div class="layout"><section class="panel"><h2>1. Explore the model</h2><div class="visual"><div class="readout"><span id="first"></span><strong id="second"></strong></div><div id="draw"></div></div><p id="note"></p></section><section id="controls" class="panel"><h2>2. Change one quantity</h2>'+controls.map(([n,u,a,b,s],j)=>'<label class="control"><span>'+n+'<output id="o'+j+'"></output></span>'+(Array.isArray(u)?'<select>'+u.map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input type="range" min="'+a+'" max="'+b+'" step="'+s+'">')+'</label>').join('')+'<div class="actions"><button id="reset">Reset</button><span id="extra"></span></div></section></div><section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Start from the original settings. '+test[0]+'</p><div class="actions" id="opts"></div><p id="why" role="status"></p></section><div class="layout"><section class="panel"><h2>4. Follow the calculations</h2><p class="note">These steps follow your settings. Displayed results are rounded.</p><ol class="steps" id="steps"></ol></section><section class="panel" id="challenge"><h2>5. Try it yourself</h2><p>'+ex[0]+'</p><form class="actions"><label><input id="ans" type="text" aria-label="Your numerical answer" required> '+ex[1]+'</label><button>Check</button></form><p id="feedback" role="status"></p><details><summary>Worked solution</summary><ol class="steps">'+ex[3].split('|').map(s=>'<li>'+s+'</li>').join('')+'</ol></details></section></div><nav class="lab-nav"><a href="'+(i?link(i-1):'index.html')+'">← '+(i?'Lab '+i:'Chapter 28')+'</a><a href="'+(i===9?'practice_quiz.html':link(i+1))+'">'+(i===9?'Practice quiz':'Lab '+(i+2))+' →</a></nav>';
+ const inputs=[...document.querySelectorAll('#controls input,#controls select')];
+ function show(){
+ inputs.forEach((inp,j)=>{if(inp.tagName==='SELECT')inp.selectedIndex=values[j];else{inp.value=values[j];$('o'+j).textContent=values[j]+' '+controls[j][1]}});
+ const [g,a,b,list,note]=calc(values,i);$('draw').innerHTML=svg(g,title+' — '+a+', '+b);$('first').textContent=a;$('second').textContent=b;$('note').textContent=note;$('steps').innerHTML=list.map(s=>'<li>'+s+'</li>').join('')
+ }
+ function stop(){clearInterval(timer);timer=null;if($('play'))$('play').textContent='Play 0–5τ'}
+ function change(x){stop();values=x.slice();$('why').textContent='';for(const b of $('opts').children)b.setAttribute('aria-pressed','false');show()}
+ inputs.forEach((el,j)=>el.oninput=()=>{let x=values.slice();x[j]=el.tagName==='SELECT'?el.selectedIndex:+el.value;change(x)});
+ $('reset').onclick=()=>change(base);
+ function extra(label,x){let b=document.createElement('button');b.className='secondary';b.textContent=label;b.onclick=()=>change(x);$('extra').append(b)}
+ if(i===0)extra('Ideal battery',[12,3,0]);
+ if(i===1)extra('Aging battery',[12,3,2]);
+ if(i===4)extra('Problem 28-13',[34,4,9,7,10]);
+ if(i===7){
+ extra('Balance the bottom branch',[6,4,6,4,2]);
+ extra('28-22 · reduced',[12,-4,4,6,8]);
+ extra('28-24 · reduced',[12,8,4,6,2]);
+ $('controls').insertAdjacentHTML('beforeend','<p class="note">The presets redraw each circuit with horizontal branches. For 28-22, combine 1 + 3 Ω and 5 + 1 Ω. For 28-24, read I₃ through the 2 Ω branch. Use the arrows here for the signs.</p>')
+}
+ if(i>=8){
+ $('extra').innerHTML='<button class="secondary" id="play">Play 0–5τ</button>';
+ $('play').onclick=()=>{if(timer){stop();return}change([...values.slice(0,3),0]);$('play').textContent='Stop';timer=setInterval(()=>{values[3]=Math.min(5,+(values[3]+.02).toFixed(2));show();if(values[3]>=5)stop()},40)};
+ extra('One τ',[12,800,5,1]);$('extra').lastElementChild.onclick=()=>change([...values.slice(0,3),1]);if(i===8)extra('Problem 28-37',[9,.1,20,1]);else {extra('≈ Quarter charge',[12,800,5,1.39]);$('extra').lastElementChild.onclick=()=>change([...values.slice(0,3),1.39])}
+ $('extra').insertAdjacentHTML('afterend','<p class="note">Playback uses two seconds per τ. Read the physical time in step 4.</p>')
+ }
+ test.slice(1,4).forEach((a,j)=>{let b=document.createElement('button');b.className='secondary';b.textContent=a;b.onclick=()=>{change(test[4]);b.setAttribute('aria-pressed','true');$('why').textContent=(i%3===j?'Correct. ':'Look again. ')+test[5]};$('opts').append(b)});
+ $('challenge').querySelector('form').onsubmit=e=>{e.preventDefault();let n=Number($('ans').value.trim().replace('−','-'));$('feedback').textContent=Math.abs(n-ex[2])<=.01*Math.abs(ex[2])?'Correct. '+F(ex[2])+' '+ex[1]:'Try again. Check the sign and units, or open the worked solution.'};
+ $('ans').oninput=()=>$('feedback').textContent='';
+ show();window.scrollTo({top:0,behavior:'instant'})
+}
+window.onhashchange=route;route()
+</script></body></html>
