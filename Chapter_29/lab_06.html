@@ -1,1 +1,156 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Circular Motion in a Magnetic Field | Physics 102</title><link rel="stylesheet" href="chapter.css"><style>[hidden]{display:none!important}.eq{margin:0 4px 5px 0}.layout .panel{min-width:0}canvas{max-width:600px;margin:auto}.panel article+article{border-top:1px solid #eee1d2;padding-top:12px}.control span{flex-wrap:wrap}.metric{flex-wrap:wrap}.practice input{max-width:100%}#tests .feedback:empty{display:none}#tests button{min-height:44px}</style></head><body data-lab="6"><div class="wrap"><nav><strong>PHYSICS 102 / CHAPTER 29</strong><div><a href="index.html">← All Chapter 29 labs</a> · <a href="../index.html">Course home</a></div></nav><header class="hero"><div class="eyebrow">Interactive Laboratory 06 · Magnetic Fields</div><h1 id="title">Circular Motion in a Magnetic Field</h1><p class="subtitle" id="intro"></p><div id="equations"></div></header><main><div class="layout"><section class="panel"><h2>1. Explore the experiment</h2><div class="visual"><canvas id="diagram" width="720" height="456" role="img"></canvas></div><p class="note">The orbit is rescaled to fit the diagram. Its physical radius and period are reported below.</p><button id="play" hidden>Play slow motion</button></section><section class="panel"><h2>2. Experiment controls</h2><div id="controls"></div><button class="secondary" id="reset">Reset experiment</button></section></div><section class="panel" id="prediction"><h2>3. Make a prediction</h2><div id="tests"></div></section><div class="layout"><section class="panel"><h2>4. Live measurements</h2><dl id="readings"></dl></section><section class="panel"><h2>5. Calculate step by step</h2><details><summary>Show calculation steps</summary><ol id="steps" class="steps"></ol></details></section></div><section class="panel practice"><h2>6. Practice problems</h2><p id="progress" role="status"></p><p id="problem"></p><div class="actions" id="practiceChoices"></div><form id="numeric"><label for="answer" id="unit"></label><div class="actions"><input id="answer" required type="number" inputmode="decimal" step="any"><button>Check answer</button></div></form><p id="feedback" role="status" class="feedback"></p><details id="solution"><summary>Show worked solution</summary><ol id="worked" class="steps"></ol></details><button id="next" class="secondary">Next question →</button></section></main><nav class="lab-nav"><a href="lab_05.html">← Previous lab</a><a href="lab_07.html">Next lab →</a></nav></div><footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer><script src="labs.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9ff">
+<title>Lab 06 — Circular Motion in a Magnetic Field | Physics 102</title>
+<link rel="stylesheet" href="chapter.css">
+<style>
+[hidden]{display:none!important}.hero .eq{margin:0 5px 5px 0}.layout .panel{min-width:0}
+svg{display:block;width:100%;height:auto;font:13px system-ui,sans-serif}#orbit{max-width:490px;margin:auto}#orbit text:not(#chargeLabel){paint-order:stroke;stroke:#f8fbfe;stroke-width:3px;stroke-linejoin:round}
+.readout{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap;background:#ebf1fb;color:#514488;font-size:.9rem;font-weight:750;padding:10px 12px}.readout strong{color:#12655f}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:center;padding:8px;font-size:.85rem;color:#53647a}.legend span{display:inline-flex;gap:5px;align-items:center}.swatch{display:inline-block;width:15px;height:4px;border-radius:3px}
+.phase{padding:10px 12px;background:#fff;border-top:1px solid #dce8eb}.phase .control{margin:5px 0}.phase .actions button{flex:1}.phase .actions{gap:7px}
+.control span{flex-wrap:wrap}.control output{white-space:nowrap}.control input{min-height:40px}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.presets button{font-size:.86rem;line-height:1.3;padding:8px 5px}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.results div{padding:10px 8px;border-radius:10px;text-align:center;background:#fff0e6;border:1px solid #efdbcf;color:#773f36}.results div+div{background:#e6eff9;border-color:#d5e2f3;color:#345879}.results span,.results strong{display:block;overflow-wrap:anywhere}.results span{font-size:.82rem}
+#comparison{padding:12px;background:#f7fafc;border-radius:12px;border:1px solid #dce8eb;margin:12px 0}.bar-head{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;align-items:center;font-size:.86rem;font-weight:700}.bar{height:12px;border-radius:4px;background:#e4e9f1;position:relative;margin:5px 0 12px;overflow:hidden}.bar span{display:block;height:100%;border-radius:4px}.bar-ref{background:#a59ac3}.bar-now{background:#287a77}#comparison h3{margin:0 0 10px}#comparison p{margin:6px 0 9px;font-size:.86rem}
+.trend{padding:10px 12px;background:#edf7f3;border:1px solid #d3e8df;border-radius:10px;color:#265950;font-size:.9rem}.trend p{color:inherit;margin:5px 0}
+#prediction article+article{border-top:1px solid #ead2bb;padding-top:13px;margin-top:15px}#prediction h3{margin:0 0 9px}
+.answer-btn[aria-pressed=true]{background:#226a67;color:white;border-color:#226a67}.feedback:empty{display:none}.feedback{min-height:0}.feedback.retry{color:#963d22}
+.metric{flex-wrap:wrap;gap:6px 12px}.metric dd{max-width:100%;overflow-wrap:anywhere}.calc{display:block;font-weight:700;margin:4px 0;overflow-wrap:anywhere}.steps strong{color:#1d635d}
+#answerLabel{display:block;margin-bottom:6px}#practice-question{font-weight:650;color:var(--ink)}#next{margin-top:12px}#next:disabled{opacity:.6;cursor:not-allowed}
+.quick{padding-left:20px}.quick li{margin:7px 0}.jump{font-weight:700;font-size:.9rem}
+@media(max-width:740px){header.hero{padding:4px 0 0}.layout{gap:10px;margin:12px 0}.panel{padding:16px}.readout{padding:8px 10px}.legend{font-size:.8rem}}
+</style>
+</head>
+<body data-lab="6"><div class="wrap">
+<nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 29</strong><div><a href="index.html">← All Chapter 29 labs</a> · <a href="../index.html">Course home</a></div></nav>
+<header class="hero"><div class="eyebrow">Interactive Laboratory 06 · Magnetic Fields</div>
+<h1>Circular Motion in a Magnetic Field</h1><p class="subtitle">Explore why a charged particle follows a circular path when its velocity is perpendicular to a uniform magnetic field. What controls the radius, and what changes the direction of rotation?</p>
+<div class="eq">|q|vB = mv²/r</div><div class="eq">r = mv/(|q|B)</div><div class="eq">v = |q|Br/m</div>
+</header>
+<main><noscript>Enable JavaScript to use the simulation and check your answers.</noscript>
+<div class="layout" id="experiment">
+<section class="panel"><h2>1. Explore the circular path</h2>
+<p class="note">The particle starts moving to the right (perpendicular to B). The red magnetic force always points toward the center; the blue velocity is tangent to the path.</p>
+<div class="visual">
+<div class="readout"><span id="particleRead"></span><strong id="rotationRead"></strong></div>
+<svg id="orbit" viewBox="0 0 420 310" role="img" aria-label="Circular orbit" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="vhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#3466a0"/></marker><marker id="fhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b34b35"/></marker></defs>
+<rect width="420" height="310" fill="#f8fbfe"/><g id="fieldGrid"></g>
+<circle cx="210" cy="157" r="94" fill="#edf4fa" fill-opacity=".5" stroke="#657b9a" stroke-width="1.7" stroke-dasharray="6 5"/>
+<line id="radiusLine" x1="210" y1="157" stroke="#66778e" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="210" cy="157" r="3.5" fill="#26354a"/>
+<text id="centerLabel" x="210" y="157" text-anchor="middle" font-size="11" fill="#53647a">Center</text>
+<text id="rLabel" font-size="13" fill="#53647a" font-weight="700">r</text>
+<g id="vectors"><line id="force" stroke="#b34b35" stroke-width="4" stroke-linecap="round" marker-end="url(#fhead)"/><line id="velocity" stroke="#3466a0" stroke-width="4" stroke-linecap="round" marker-end="url(#vhead)"/>
+<text id="forceLabel" font-weight="750" fill="#a13c28">F<tspan font-size="9" baseline-shift="sub">B</tspan></text><text id="vLabel" fill="#275c9a" font-weight="750">v</text></g>
+<circle id="particle" r="11" fill="#514488" stroke="white" stroke-width="2"/><text id="chargeLabel" fill="white" font-weight="800" font-size="15" text-anchor="middle" dominant-baseline="central">+</text>
+<text x="14" y="21" id="fieldLabel" fill="#287a77" font-size="13" font-weight="750"></text><text x="406" y="296" text-anchor="end" fill="#53647a" font-size="11">Auto-zoomed orbit</text>
+</svg>
+<div class="legend"><span><i class="swatch" style="background:#3466a0"></i>Velocity v</span><span><i class="swatch" style="background:#b34b35"></i>Magnetic force</span><span><i class="swatch" style="background:#657b9a"></i>Radius r</span></div>
+<div class="phase"><div class="actions"><button id="play" aria-pressed="false">▶ Play slow motion</button><button id="quarter" class="secondary">Advance 90°</button></div><label for="phase" class="control"><span>Progress around orbit <output id="phaseOut">0°</output></span><input id="phase" type="range" min="0" max="360" step="1" value="0"></label></div></div>
+<p class="note">The circle is auto-zoomed, the arrows show direction (not relative magnitudes), and each displayed revolution takes 6 seconds. The real radius and period are calculated below. ⊗ means into the page; ⊙ means out of the page.</p>
+<div id="comparison"><h3>Compare the actual radii</h3><p id="refDescription"></p>
+<div class="bar-head"><span>Reference radius</span><strong id="refRadius"></strong></div><div class="bar"><span class="bar-ref" id="refBar"></span></div>
+<div class="bar-head"><span>Current radius</span><strong id="curRadius"></strong></div><div class="bar"><span class="bar-now" id="curBar"></span></div>
+<p id="ratio" role="status"></p><p class="note">Bars share the same linear scale; a very small orbit may be thinner than one screen pixel.</p>
+<button id="saveRef" class="secondary">Use current orbit as reference</button></div>
+<a id="returnPrediction" href="#prediction" class="jump" hidden>← Back to predictions</a>
+</section>
+<section class="panel" id="controls"><h2>2. Change one quantity</h2>
+<label for="kind" class="control"><span>Particle</span><select id="kind"><option value="p">Proton (+e)</option><option value="e">Electron (−e)</option></select></label>
+<label for="speed" class="control"><span>Speed v <output id="vOut"></output></span><input id="speed" type="range" min=".5" max="8" step=".1" value="4"></label>
+<label for="B" class="control"><span>Magnetic field B <output id="bOut"></output></span><input id="B" type="range" min=".1" max="1" step=".05" value=".5"></label>
+<label for="direction" class="control"><span>Field direction</span><select id="direction"><option value="-1">Into the page (−z)</option><option value="1">Out of the page (+z)</option></select></label>
+<p class="note">Only circular motion is modeled: v and B are nonzero, and v is perpendicular to B. No electric field acts.</p>
+<div class="results"><div><span>Orbit radius</span><strong id="radius"></strong></div><div><span>Physical period</span><strong id="period"></strong></div></div>
+<h3>Try a comparison</h3><div class="presets"><button data-preset="base">Original proton</button><button data-preset="doubleB">Double B</button><button data-preset="doubleV">Double v</button><button data-preset="electron">Switch to electron</button><button data-preset="reverse">Reverse B</button><button data-preset="lecture">Near lecture example</button></div>
+<p class="note">Presets use the original proton case as the reference. Try changing just one slider yourself.</p>
+<div class="trend"><p><strong>Observe:</strong> The force turns the velocity without changing its magnitude.</p><p id="periodTrend"></p></div>
+<button id="reset" class="secondary" style="margin-top:13px">Reset experiment</button></section>
+</div>
+<section class="panel" id="prediction"><h2>3. Make a prediction</h2><p class="note">Each question compares the same starting proton configuration (4.00 × 10⁶ m/s, 0.50 T into the page) with one change.</p><div id="tests"></div></section>
+<div class="layout">
+<section class="panel"><h2>4. Live measurements</h2><dl id="readings"></dl><h3>Quick review</h3><ul class="quick"><li>At fixed m and B, r increases with speed.</li><li>At fixed m and v, r decreases as B increases.</li><li>Reversing q or B reverses rotation without changing the radius if |q| and m stay the same.</li><li>Magnetic force does no work. Speed and kinetic energy stay constant.</li></ul></section>
+<section class="panel"><h2>5. Calculate step by step</h2><p class="note">Using your current values (SI units).</p><details open><summary>Show calculation steps</summary><ol id="steps" class="steps"></ol></details><details><summary>Lecture example 29.2 — find speed</summary><p>A proton traces a circle of radius 14 cm in a 0.35 T field perpendicular to its velocity.</p><ol class="steps"><li>r = 14 cm = 0.14 m</li><li>v = |q|Br/m</li><li>v = (1.60 × 10⁻¹⁹)(0.35)(0.14) / (1.67 × 10⁻²⁷)</li><li><strong>v ≈ 4.7 × 10⁶ m/s</strong></li></ol><button class="secondary" data-preset="lecture">Explore these values</button><p class="note">The preset uses the rounded lecture speed.</p></details></section>
+</div>
+<section class="panel practice"><h2>6. Practice problems</h2><p id="progress" role="status"></p><p id="practice-question"></p><div class="actions" id="practiceChoices"></div><form id="numeric"><label for="answer" id="answerLabel"></label><div class="actions"><input id="answer" required type="number" inputmode="decimal" step="any"><button>Check answer</button></div></form><p id="feedback" class="feedback" role="status"></p><details id="solution"><summary>Show worked solution</summary><ol id="worked" class="steps"></ol></details><button id="next" class="secondary">Next question →</button></section>
+</main><nav class="lab-nav" aria-label="Lab navigation"><a href="lab_05.html">← Previous lab</a><a href="practice_quiz.html">Practice center</a><a href="lab_07.html">Next lab →</a></nav></div>
+<footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),e=1.60e-19,masses={p:1.67e-27,e:9.11e-31};
+const initial={kind:'p',speed:4,B:.5,direction:-1},presets={base:initial,doubleB:{...initial,B:1},doubleV:{...initial,speed:8},electron:{...initial,kind:'e'},reverse:{...initial,direction:1},lecture:{...initial,speed:4.7,B:.35}};
+const supers='⁰¹²³⁴⁵⁶⁷⁸⁹',exp=n=>String(n).split('').map(c=>c==='-'?'⁻':supers[+c]).join('');
+const fmt=n=>Number(n.toPrecision(3)).toString(),sci=n=>{if(n===0)return '0';const [a,b]=n.toExponential(2).split('e');return a+' × 10'+exp(Number(b))};
+function readState(){return {kind:$('kind').value,speed:+$('speed').value,B:+$('B').value,direction:+$('direction').value}}
+function calculate(s){const m=masses[s.kind],q=s.kind==='p'?e:-e,v=s.speed*1e6,F=e*v*s.B,r=m*v/(e*s.B),T=2*Math.PI*m/(e*s.B),a=F/m,sign=-Math.sign(q)*s.direction;return {m,q,v,F,r,T,a,sign}}
+function radiusText(r){return r>=1?fmt(r)+' m':r>=.01?fmt(r*100)+' cm':r>=.001?fmt(r*1e3)+' mm':fmt(r*1e6)+' µm'}
+function periodText(T){return T>=1e-9?fmt(T*1e9)+' ns':fmt(T*1e12)+' ps'}
+function particleName(s){return s.kind==='p'?'Proton':'Electron'}
+let reference={...initial},phase=0,playing=false,frame=0,last=0,current=initial,reading=calculate(initial);
+function stop(){playing=false;if(frame)cancelAnimationFrame(frame);frame=0;last=0;$('play').textContent='▶ Play slow motion';$('play').setAttribute('aria-pressed','false')}
+function setState(s){stop();phase=0;$('kind').value=s.kind;$('speed').value=s.speed;$('B').value=s.B;$('direction').value=s.direction;render()}
+function setAttrs(id,obj){const t=$(id);for(const [k,v] of Object.entries(obj))t.setAttribute(k,v)}
+function drawField(s){let g='';for(let x=24;x<420;x+=37)for(let y=39;y<294;y+=36){g+='<circle cx="'+x+'" cy="'+y+'" r="6.8" stroke="#9abdbb" stroke-width="1" fill="none"/>';g+=s.direction===-1?'<path d="M'+(x-3)+' '+(y-3)+'l6 6m0 -6l-6 6" stroke="#83aead" stroke-width="1.2"/>':'<circle cx="'+x+'" cy="'+y+'" r="2.1" fill="#83aead"/>'}$('fieldGrid').innerHTML=g;$('fieldLabel').textContent=s.direction===-1?'B ⊗ into page':'B ⊙ out of page'}
+function drawOrbit(){const {sign,q}=reading,ang=sign*(phase*Math.PI/180-Math.PI/2),c=Math.cos(ang),s=Math.sin(ang),x=210+94*c,y=157-94*s,tx=-sign*s,ty=-sign*c,nx=-c,ny=s;
+ setAttrs('particle',{cx:x,cy:y});setAttrs('chargeLabel',{x,y});$('chargeLabel').textContent=q>0?'+':'−';
+ setAttrs('radiusLine',{x2:x,y2:y});setAttrs('centerLabel',{x:210-15*c,y:157+15*s+3});setAttrs('rLabel',{x:210+55*c-19*tx,y:157-55*s-19*ty+4,'text-anchor':'middle'});setAttrs('force',{x1:x,y1:y,x2:x+58*nx,y2:y+58*ny});setAttrs('velocity',{x1:x,y1:y,x2:x+72*tx,y2:y+72*ty});
+ setAttrs('forceLabel',{x:x+62*nx+17*tx,y:y+62*ny+17*ty+3,'text-anchor':'middle'});setAttrs('vLabel',{x:x+78*tx-15*nx,y:y+78*ty-15*ny+3,'text-anchor':'middle'});
+ $('phase').value=Math.round(phase);$('phaseOut').textContent=Math.round(phase)+'°';
+}
+function updateComparison(){const rr=calculate(reference),ratio=reading.r/rr.r,max=Math.max(reading.r,rr.r);
+ $('refDescription').textContent=particleName(reference)+' · '+fmt(reference.speed)+' × 10⁶ m/s · '+fmt(reference.B)+' T';
+ $('refRadius').textContent=radiusText(rr.r);$('curRadius').textContent=radiusText(reading.r);
+ $('refBar').style.width=(100*rr.r/max)+'%';$('curBar').style.width=(100*reading.r/max)+'%';
+ $('ratio').textContent=Math.abs(ratio-1)<1e-10?'The radii are equal.':ratio>1?'Current radius = '+fmt(ratio)+' times the reference radius.':'Current radius = '+fmt(ratio*100)+'% of the reference radius ('+fmt(1/ratio)+' times smaller).';
+ const tr=reading.T/rr.T;$('periodTrend').textContent='Period: '+(Math.abs(tr-1)<1e-10?'unchanged from the reference.':fmt(tr)+' times the reference period.')+' At fixed mass and B, period is independent of speed.';
+}
+function render(){current=readState();reading=calculate(current);const r=reading,s=current,m=sci(r.m),v=fmt(s.speed)+' × 10⁶',b=fmt(s.B);
+ $('particleRead').textContent=particleName(s)+' ('+(r.q>0?'+e':'−e')+')';$('rotationRead').textContent=r.sign>0?'Counterclockwise':'Clockwise';
+ $('vOut').textContent=v+' m/s';$('bOut').textContent=b+' T';$('radius').textContent=radiusText(r.r);$('period').textContent=periodText(r.T);
+ $('orbit').setAttribute('aria-label',particleName(s)+' travels '+(r.sign>0?'counterclockwise':'clockwise')+' with tangent velocity and inward magnetic force. Physical radius '+radiusText(r.r)+'.');
+ const rows=[['Mass',m+' kg'],['Charge',(r.q>0?'+':'−')+'1.60 × 10⁻¹⁹ C'],['Speed (constant)',v+' m/s'],['Magnetic force',sci(r.F)+' N'],['Centripetal acceleration',sci(r.a)+' m/s²'],['Radius',sci(r.r)+' m = '+radiusText(r.r)],['Physical period',sci(r.T)+' s'],['Magnetic power','0 W']];
+ $('readings').innerHTML=rows.map(([a,b])=>'<div class="metric"><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('');
+ const steps=[
+  'Centripetal force:<span class="calc">F<sub>B</sub> = |q|vB = mv²/r</span><span class="calc">F<sub>B</sub> = (1.60 × 10⁻¹⁹)('+v+')('+b+')</span><span class="calc"><strong>≈ '+sci(r.F)+' N</strong></span>',
+  'Radius:<span class="calc">r = mv/(|q|B)</span><span class="calc">r = ('+m+')('+v+') / [(1.60 × 10⁻¹⁹)('+b+')]</span><span class="calc"><strong>≈ '+sci(r.r)+' m</strong></span><span class="calc">≈ '+radiusText(r.r)+'</span>',
+  'Centripetal acceleration:<span class="calc">a = F<sub>B</sub>/m = v²/r</span><span class="calc">a ≈ ('+sci(r.F)+') / ('+m+')</span><span class="calc"><strong>≈ '+sci(r.a)+' m/s²</strong></span>',
+  'Period (time for one revolution):<span class="calc">T = 2πr/v = 2πm/(|q|B)</span><span class="calc">T = 2π('+m+') / [(1.60 × 10⁻¹⁹)('+b+')]</span><span class="calc"><strong>≈ '+sci(r.T)+' s</strong></span>'];
+ $('steps').innerHTML=steps.map(t=>'<li>'+t+'</li>').join('');drawField(s);drawOrbit();updateComparison()
+}
+function tick(t){if(!playing)return;if(last)phase=(phase+Math.min(60,t-last)*.06)%360;last=t;drawOrbit();frame=requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(playing){stop();return}playing=true;last=0;$('play').textContent='Pause';$('play').setAttribute('aria-pressed','true');frame=requestAnimationFrame(tick)};
+$('quarter').onclick=()=>{stop();phase=(phase+90)%360;drawOrbit()};
+$('phase').oninput=()=>{stop();phase=+$('phase').value;drawOrbit()};
+for(const id of ['kind','speed','B','direction'])$(id).addEventListener('input',()=>{stop();phase=0;render()});
+function applyPreset(key){reference={...initial};setState(presets[key])}
+for(const b of document.querySelectorAll('[data-preset]'))b.onclick=()=>applyPreset(b.dataset.preset);
+$('saveRef').onclick=()=>{reference={...current};updateComparison()};$('reset').onclick=()=>{reference={...initial};setState(initial)};
+const tests=[
+ {q:'If the field magnitude doubles while speed stays fixed, what happens to the radius?',opts:['Doubles','Halves','Stays the same'],answer:1,why:'r is inversely proportional to B, so the radius halves.',preset:'doubleB'},
+ {q:'If the speed doubles while the field stays fixed, what happens to the period?',opts:['Doubles','Halves','Stays the same'],answer:2,why:'The radius doubles, so the distance and speed both double. T = 2πm/(|q|B) is unchanged.',preset:'doubleV'},
+ {q:'Replace the proton with an electron at the same speed and field. What changes?',opts:['Smaller radius and opposite rotation','Same radius and opposite rotation','Larger radius and same rotation'],answer:0,why:'The electron has much less mass, so its radius is about 1/1830 as large. Its negative charge reverses rotation.',preset:'electron'},
+ {q:'Reverse only the magnetic field direction. What happens?',opts:['Radius doubles','Rotation reverses; radius stays the same','Speed increases'],answer:1,why:'The magnetic force reverses, but its magnitude is unchanged. The particle turns the other way at the same speed.',preset:'reverse'}
+];
+for(const item of tests){const art=document.createElement('article'),h=document.createElement('h3'),opts=document.createElement('div'),fb=document.createElement('p'),link=document.createElement('a');h.textContent=item.q;opts.className='actions';fb.className='feedback';fb.setAttribute('role','status');link.className='jump';link.href='#experiment';link.textContent='View result in the experiment ↑';link.hidden=true;link.onclick=()=>applyPreset(item.preset);
+ item.opts.forEach((opt,j)=>{const b=document.createElement('button');b.textContent=opt;b.className='answer-btn';b.setAttribute('aria-pressed','false');b.onclick=()=>{applyPreset(item.preset);for(const x of opts.children)x.setAttribute('aria-pressed',String(x===b));fb.textContent=(j===item.answer?'Correct! ':'Not quite. ')+item.why;fb.classList.toggle('retry',j!==item.answer);link.hidden=false;$('returnPrediction').hidden=false};opts.append(b)});art.append(h,opts,fb,link);$('tests').append(art)}
+const questions=[
+ {q:'Lecture example 29.2: A proton moves in a circular orbit of radius 14 cm in a uniform 0.35 T magnetic field perpendicular to its velocity. Find its speed.',value:e*.35*.14/masses.p/1e6,unit:'× 10⁶ m/s',steps:['r = 0.14 m','v = |q|Br/m','v = (1.60 × 10⁻¹⁹)(0.35)(0.14) / (1.67 × 10⁻²⁷)','v ≈ 4.7 × 10⁶ m/s']},
+ {q:'A proton moves at 4.00 × 10⁶ m/s perpendicular to a 0.50 T magnetic field. Find the radius of its path.',value:.0835,unit:'m',steps:['r = mv/(|q|B)','r = (1.67 × 10⁻²⁷)(4.00 × 10⁶) / [(1.60 × 10⁻¹⁹)(0.50)]','r = 0.0835 m']},
+ {q:'A proton moving at 3.00 × 10⁶ m/s follows a circular orbit of radius 0.10 m. Find the magnetic field magnitude.',value:masses.p*3e6/(e*.1),unit:'T',steps:['B = mv/(|q|r)','B = (1.67 × 10⁻²⁷)(3.00 × 10⁶) / [(1.60 × 10⁻¹⁹)(0.10)]','B ≈ 0.313 T']},
+ {q:'An electron moves at 2.00 × 10⁶ m/s perpendicular to a 0.20 T magnetic field. Find the radius in micrometers.',value:masses.e*2e6/(e*.2)*1e6,unit:'µm',steps:['r = mv/(|q|B)','r = (9.11 × 10⁻³¹)(2.00 × 10⁶) / [(1.60 × 10⁻¹⁹)(0.20)]','r ≈ 5.69 × 10⁻⁵ m','r ≈ 56.9 µm']},
+ {q:'Where does the magnetic force point during uniform circular motion?',opts:['Along the velocity','Toward the circle center','Away from the center'],answer:1,steps:['The magnetic force is the centripetal force.','It is perpendicular to velocity and directed toward the center.']},
+ {q:'A proton initially moves to the right in a magnetic field directed out of the page. Which way does the proton first turn?',opts:['Upward (counterclockwise)','Downward (clockwise)','It continues straight'],answer:1,steps:['For a positive charge, use the right-hand rule.','v is right (+x); B points out (+z).','The force points downward (−y), giving clockwise rotation.']},
+ {q:'A particle completes a circular orbit in time T. If its speed is tripled with the same mass, charge and B, what is the new period?',opts:['T/3','3T','T'],answer:2,steps:['T = 2πm/(|q|B)','T does not depend on speed.','The radius triples, but the period is unchanged.']}
+];
+let qi=0,solved=new Set(),checked=new Set(),finished=false;
+function mark(ok){checked.add(qi);if(ok)solved.add(qi);$('feedback').textContent=ok?'Correct! Well done.':'Not quite. Review the equation, direction or units, then try again or open the solution.';$('feedback').classList.toggle('retry',!ok);$('progress').textContent='Question '+(qi+1)+' of '+questions.length+' · '+solved.size+' correct';$('next').disabled=false}
+function quiz(){const q=questions[qi];$('progress').textContent='Question '+(qi+1)+' of '+questions.length+' · '+solved.size+' correct';$('practice-question').textContent=q.q;$('practiceChoices').replaceChildren();$('feedback').textContent='';$('feedback').classList.remove('retry');$('solution').hidden=false;$('solution').open=false;$('worked').innerHTML=q.steps.map(s=>'<li>'+s+'</li>').join('');$('numeric').hidden=!!q.opts;
+ if(q.opts)q.opts.forEach((opt,j)=>{const b=document.createElement('button');b.className='answer-btn';b.textContent=opt;b.setAttribute('aria-pressed','false');b.onclick=()=>{for(const x of $('practiceChoices').children)x.setAttribute('aria-pressed',String(x===b));mark(j===q.answer)};$('practiceChoices').append(b)});
+ else{$('answer').value='';$('answerLabel').textContent='Enter the value in '+q.unit+'.'}
+ $('next').textContent=qi===questions.length-1?'Finish practice':'Next question →';$('next').disabled=!checked.has(qi)}
+$('numeric').onsubmit=ev=>{ev.preventDefault();const q=questions[qi],n=$('answer').valueAsNumber;mark(Number.isFinite(n)&&Math.abs(n-q.value)<=Math.abs(q.value)*.02)};
+$('next').onclick=()=>{if(finished){finished=false;qi=0;solved=new Set();checked=new Set();quiz();return}if(qi<questions.length-1){qi++;quiz();return}finished=true;$('progress').textContent='Practice complete · '+solved.size+' of '+questions.length+' answered correctly';$('practice-question').textContent=solved.size===questions.length?'Excellent work. Continue to Lab 7 to find the angle from a magnetic force.':'Review the solutions and try again to strengthen your understanding.';$('practiceChoices').replaceChildren();$('numeric').hidden=true;$('feedback').textContent='';$('solution').hidden=true;$('next').textContent='Start again'};
+setState(initial);quiz();
+</script></body></html>
