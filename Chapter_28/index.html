@@ -935,6 +935,178 @@ function mixedLab(){
  $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);draw();window.scrollTo({top:0,behavior:'instant'})
 }
 
+function junctionLab(){
+ $('app').innerHTML=`
+ <style>
+ #junction .actions{margin:10px 0}
+ #junction .metergrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+ #junction .metergrid button{font-size:.9rem;line-height:1.3;padding:8px}
+ #junction .balance{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+ #junction .balance div{background:#e7f6ef;border-radius:10px;padding:10px;text-align:center;color:#19645c}
+ #junction .balance div+div{background:#eee9fa;color:#5d468c}
+ #junction .balance small{display:block;font-weight:600;font-size:.8rem}
+ #junction .balance strong{display:block;font-size:1.15rem;overflow-wrap:anywhere}
+ #junction .track{height:18px;display:flex;border-radius:5px;overflow:hidden;background:#e3e8ee}
+ #junction .track span{display:block;transition:width .15s}
+ #junction .legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;margin:6px 0;font-size:.85rem;font-weight:700}
+ #junction svg text{font-family:system-ui,sans-serif;font-size:12.5px}
+ #junction .meterhelp{padding:10px 12px;background:#f0f5fa;border-radius:10px;color:#354764}
+ #junction .trial output{display:block;color:#1c635b;font-weight:650;font-size:.91rem;margin-top:6px}
+ #junction .trial output:empty{display:none}
+ #junction .readings{font-weight:700;color:#246c64}
+ #junction .metergrid button[aria-pressed=true],#junction .actions button[aria-pressed=true]{color:white;background:#226a67;border-color:#226a67}
+ #junction .problemButtons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}
+ #junction .problemButtons button{padding:7px 2px;font-size:.85rem}
+ #junction #lecturePanel{margin:18px 0}
+ #junction #lecturePanel .layout{margin:0}
+ #junction .unitentry{display:flex;align-items:center;gap:8px;flex:1 1 145px}
+ #junction .unitentry input{width:100%;min-width:0}
+ #junction .note{line-height:1.5}
+ @media(max-width:740px){#junction .metergrid button{min-height:44px}#junction #controls .control{margin:6px 0}}
+ @media(prefers-reduced-motion:reduce){#junction .track span{transition:none}}
+ </style>
+ <div id="junction">
+ <header class="hero"><div class="eyebrow">Interactive laboratory 06 · Slides 26–27, 34–35</div><h1>Junctions and Meters</h1><p>Follow current into and out of a junction. Connect an ideal ammeter or voltmeter and see what the instrument measures.</p>
+ <span class="eq">ΣI = 0</span> <span class="eq">I = I₁ + I₂</span></header>
+ <div class="layout" id="experiment">
+ <section class="panel"><h2>1. Follow the current</h2>
+ <div class="visual"><div class="readout"><span id="meterReading"></span><strong id="totalReading"></strong></div><div id="draw"></div></div>
+ <p class="meterhelp" id="meterNote" role="status"></p>
+ <h3>Check the junction rule</h3><div class="balance"><div><small>Current entering</small><strong id="enter"></strong></div><div><small>Current leaving</small><strong id="leave"></strong></div></div>
+ <div class="track" aria-hidden="true"><span id="upperBar" style="background:#17796f"></span><span id="lowerBar" style="background:#705399"></span></div><div class="legend"><span id="upperLegend" style="color:#17796f"></span><span id="lowerLegend" style="color:#705399"></span></div>
+ <p id="junctionEq" class="readings"></p><p class="note">Charge is conserved at both junctions. Current splits at J and recombines at K. The arrows show conventional current.</p>
+ </section>
+ <section class="panel" id="controls"><h2>2. Choose a measurement</h2>
+ <h3>Ammeter · connected in series</h3><div class="metergrid"><button class="secondary" id="m0">Main current</button><button class="secondary" id="m1">Upper current</button><button class="secondary" id="m2">Lower current</button></div>
+ <h3>Voltmeter · connected in parallel</h3><div class="metergrid"><button class="secondary" id="m3">Across R₁</button><button class="secondary" id="m4">Across R₂</button></div>
+ <label class="control"><span>Battery voltage <output id="vo"></output></span><input id="v" type="range" min="1" max="24" step="1" value="12"></label>
+ <label class="control"><span>Upper R₁ <output id="ao"></output></span><input id="a" type="range" min="1" max="20" step="1" value="4"></label>
+ <label class="control"><span>Lower R₂ <output id="bo"></output></span><input id="b" type="range" min="1" max="20" step="1" value="6"></label>
+ <button class="secondary" id="reset">Reset circuit</button>
+ <p class="note">Ideal meters do not change the circuit currents. An ideal ammeter has zero resistance. An ideal voltmeter has infinite resistance and draws zero current.</p></section>
+ </div>
+ <section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Choose an answer. The circuit resets to the matching example so you can check your prediction.</p><div id="trials"></div></section>
+ <section class="panel" id="lecturePanel"><h2>4. Where should the meters go? · Problem 28-22</h2>
+ <p>In the lecture circuit, identify each distinct branch current and each component voltage. Select a meter to reveal the correct connection.</p>
+ <div class="layout"><div><div class="visual"><div class="readout"><span id="lectureRead"></span><strong id="lectureCount"></strong></div><div id="lectureDraw"></div></div><p class="meterhelp" id="lectureNote" role="status"></p></div>
+ <div><h3>Choose what to measure</h3><div class="actions"><button class="secondary" id="lectureA">Ammeters</button><button class="secondary" id="lectureV">Voltmeters</button></div>
+ <label class="control"><span id="targetLabel"></span><select id="target"></select></label>
+ <p class="note" id="lectureHint"></p>
+ <details><summary>How many meters are needed?</summary><p><b>3 ammeters:</b> one for each distinct branch current.</p><p><b>7 voltmeters:</b> one across each of the five resistors and two batteries if all voltages are measured directly and simultaneously.</p><p class="note">You can reuse a single meter if measurements are taken one at a time. Revisit Lab 8 to calculate currents in this type of circuit.</p></details>
+ </div></div></section>
+ <div class="layout"><section class="panel"><h2>5. Follow the calculations</h2><p class="note">For the two parallel resistors in section 1. Readings are rounded.</p><h3>Find the branch currents</h3><ol class="steps" id="branchSteps"></ol><h3>Apply Kirchhoff’s junction rule</h3><ol class="steps" id="junctionSteps"></ol><h3>Find the voltmeter readings</h3><ol class="steps" id="voltSteps"></ol></section>
+ <section class="panel"><h2>6. Try it yourself</h2><div class="problemButtons" id="tabs"></div><p id="progressText" class="note"></p><p id="question"></p>
+ <form class="actions" id="numeric"><label class="unitentry"><input id="checkNum" type="number" step="any" aria-label="Your numerical answer" required><span id="unit"></span></label><button>Check</button></form>
+ <p class="feedback" id="feedback" role="status"></p><details id="solution"><summary>Worked solution</summary><ol class="steps" id="worked"></ol></details><div class="actions"><button id="nextProblem" class="secondary">Next question →</button></div></section></div>
+ <nav class="lab-nav"><a href="#lab-05">← Lab 5</a><a href="#lab-07">Lab 7 →</a></nav></div>`;
+ const put=(id,value)=>$(id).textContent=value, steps=(id,arr)=>$(id).innerHTML=arr.map(x=>'<li>'+x+'</li>').join('');
+ const red='#ad472b',blue='#245eaa',D=ink;
+ const mark=(x,y,s,c)=>'<circle cx="'+x+'" cy="'+y+'" r="13" fill="#fff" stroke="'+c+'" stroke-width="2.8"/>'+txt(x,y+4.5,s,c);
+ const hArrow=(x,y,d=1)=>path('M'+(x-7*d)+' '+(y-4.5)+'L'+x+' '+y+'L'+(x-7*d)+' '+(y+4.5),orange,2.4);
+ const vArrow=(x,y,d=1)=>path('M'+(x-4.5)+' '+(y-7*d)+'L'+x+' '+y+'L'+(x+4.5)+' '+(y-7*d),orange,2.4);
+ const resistor=(x,y,c,vertical=false)=>'<g transform="translate('+x+' '+y+')'+(vertical?' rotate(90)':'')+'">'+path('M-21 0l6 -7 6 14 6 -14 6 14 6 -14 6 14 6 -7',c,2.9)+'</g>';
+ const wire=(d,c=D)=>path(d,c,2.6);
+ const graph=(s,alt,h)=>'<svg viewBox="0 0 360 '+h+'" role="img" aria-label="'+alt+'">'+s+'</svg>';
+ const join=(x,y,label)=>dot(x,y,D,4)+txt(x-1,y-10,label,D);
+ const meters=['Main current I','Upper branch I₁','Lower branch I₂','Voltage across R₁','Voltage across R₂'];
+ let m=0;
+ function draw(){
+  const v=+$('v').value,a=+$('a').value,b=+$('b').value,x=v/a,y=v/b,I=x+y,unit=m<3?' A':' V',read=[I,x,y,v,v][m];
+  for(let [id,n,u] of [['v',v,' V'],['a',a,' Ω'],['b',b,' Ω']])put(id+'o',n+u);
+  for(let j=0;j<5;j++)$('m'+j).setAttribute('aria-pressed',String(j===m));
+  const g1=75,g2=190,mid=132,left=36,right=324,rx=192;
+  let g=wire('M36 75V190M324 75V260M324 260H187M173 260H36');
+  if(m===0)g+=wire('M36 190V218M36 244V260')+mark(36,231,'A',teal);
+  else g+=wire('M36 190V260');
+  g+=path('M173 245V275M187 251V269',purple,3)+txt(162,248,'+',purple)+txt(198,248,'−',purple)+txt(180,295,v+' V',purple);
+  [g1,g2].forEach((yy,j)=>{
+   const active=m===j+1,c=j?purple:teal;
+   g+=wire('M36 '+yy+'H'+(active?85:171)+'M213 '+yy+'H324');
+   if(active)g+=wire('M111 '+yy+'H171')+mark(98,yy,'A',teal);
+   g+=resistor(rx,yy,c)+txt(rx,yy-15,(j?'R₂':'R₁')+' = '+(j?b:a)+' Ω',c)+hArrow(284,yy)+txt(284,yy-10,F(j?y:x)+' A',orange);
+   if(m===j+3){
+    const vy=j?226:27;
+    g+=wire('M151 '+yy+'V'+vy+'H179',blue)+wire('M205 '+vy+'H233V'+yy,blue)+mark(192,vy,'V',blue)+dot(151,yy,blue,3)+dot(233,yy,blue,3)+txt(162,vy-7,'+',blue)+txt(222,vy-7,'−',blue);
+   }
+  });
+  g+=join(left,mid,'J')+join(right,mid,'K')+dot(left,g1)+dot(left,g2)+dot(right,g1)+dot(right,g2);
+  // The points J and K lie on the common rails. Current enters via the battery lead.
+  g+=vArrow(36,208,-1)+vArrow(324,236,1)+txt(71,214,'I = '+F(I)+' A',orange);
+  // Mark the incoming and outgoing junction explicitly at the lower left/right branch nodes, not the middle of the bare rails.
+  g=g.replace(join(left,mid,'J')+join(right,mid,'K'),txt(20,194,'J',D)+txt(341,194,'K',D));
+  $('draw').innerHTML=graph(g,'Parallel circuit with '+a+' and '+b+' ohm resistors. Meter connected to '+meters[m]+'. Reading '+F(read)+unit+'.',308);
+  put('meterReading',(m<3?'Ammeter: ':'Voltmeter: ')+F(read)+unit);put('totalReading','I = '+F(I)+' A');
+  put('meterNote',m<3?meters[m]+': the ammeter replaces a short section of wire. The measured current passes through the meter.':meters[m]+': the voltmeter’s two leads connect across the resistor. No current passes through an ideal voltmeter.');
+  put('enter',F(I)+' A');put('leave',F(I)+' A');$('upperBar').style.width=100*x/I+'%';$('lowerBar').style.width=100*y/I+'%';
+  put('upperLegend','I₁ = '+F(x)+' A');put('lowerLegend','I₂ = '+F(y)+' A');put('junctionEq',F(I)+' A ≈ '+F(x)+' A + '+F(y)+' A (rounded)');
+  steps('branchSteps',['Both resistors have ΔV = '+v+' V.','I₁ = ΔV / R₁ = '+v+' / '+a+' ≈ '+F(x)+' A','I₂ = ΔV / R₂ = '+v+' / '+b+' ≈ '+F(y)+' A']);
+  steps('junctionSteps',['Choose currents entering the junction as positive.','I − I₁ − I₂ = 0','I = I₁ + I₂','I ≈ '+F(x)+' + '+F(y)+' ≈ '+F(I)+' A','At K the two branch currents recombine.']);
+  steps('voltSteps',['ΔV₁ = ΔV₂ = ΔVbattery','ΔV₁ = ΔV₂ = '+v+' V','A voltmeter connected in parallel across either resistor reads '+v+' V.']);
+ }
+ function preset(v,a,b,k){$('v').value=v;$('a').value=a;$('b').value=b;m=k;draw()}
+ for(let j=0;j<5;j++)$('m'+j).onclick=()=>{m=j;draw()};
+ for(let id of ['v','a','b'])$(id).oninput=draw;
+ $('reset').onclick=()=>preset(12,4,6,0);
+ const trials=[
+ ['Move the ammeter to the lower branch. What will it read?',['5 A','3 A','2 A'],2,[12,4,6,2],'The lower resistor carries 12 / 6 = 2 A. Only the main wire carries 5 A.'],
+ ['Move the voltmeter from R₁ to R₂. What does it read?',['12 V','6 V','4 V'],0,[12,4,6,4],'Both resistors share the same two nodes, so ΔV₁ = ΔV₂ = 12 V.'],
+ ['Double R₂ from 6 Ω to 12 Ω. What happens to the current entering J?',['It falls to 4 A','It remains 5 A','It rises to 6 A'],0,[12,4,12,0],'I₁ remains 3 A. I₂ becomes 1 A, so the incoming current is 4 A.']
+ ];
+ trials.forEach(([q,opts,correct,vals,why])=>{let el=document.createElement('article');el.className='trial';el.innerHTML='<h3>'+q+'</h3><div class="actions"></div><output role="status"></output>';opts.forEach((o,j)=>{let b=document.createElement('button');b.className='secondary';b.textContent=o;b.onclick=()=>{preset(...vals);el.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));el.lastElementChild.textContent=(j===correct?'Correct. ':'Look again. ')+why};el.children[1].append(b)});$('trials').append(el)});
+ // Problem 28-22: original topology, one selected meter at a time.
+ const U=(4/6+12/4)/(1/8+1/6+1/4),IL=U/8,IC=(U-4)/6,IR=(12-U)/4;
+ const currTargets=['Left branch · 8 Ω','Middle branch · 5 Ω, 1 Ω, 4 V','Right branch · 3 Ω, 1 Ω, 12 V'];
+ const voltsTargets=['Left resistor · 8 Ω','Middle upper resistor · 5 Ω','Middle lower resistor · 1 Ω','Right top resistor · 3 Ω','Right side resistor · 1 Ω','Middle battery · 4 V','Right battery · 12 V'];
+ let meterType='A';
+ function lecture(){
+  const k=+$('target').value,am=meterType==='A';
+  $('lectureA').setAttribute('aria-pressed',String(am));$('lectureV').setAttribute('aria-pressed',String(!am));
+  const ax=[45,177,310][k],ay=[224,47,167][k];
+  const lineV=(x,y1,y2)=>{
+   if(am&&x===ax&&ay-13>=y1&&ay+13<=y2)return wire('M'+x+' '+y1+'V'+(ay-13)+'M'+x+' '+(ay+13)+'V'+y2)+mark(x,ay,'A',teal);
+   return wire('M'+x+' '+y1+'V'+y2);
+  };
+  const vres=(x,y,label,c)=>resistor(x,y,c,true)+txt(x+29,y+4,label,c);
+  const battery=(x,y,label)=>path('M'+(x-16)+' '+(y-6)+'h32M'+(x-8)+' '+(y+6)+'h16',purple,3)+txt(x-23,y-8,'+',purple)+txt(x-23,y+13,'−',purple)+txt(x+29,y+4,label,purple);
+  let g=wire('M45 26H245M287 26H310M45 295H310')+dot(177,26)+dot(177,295);
+  g+=lineV(45,26,111)+vres(45,132,'8 Ω',teal)+lineV(45,153,295);
+  g+=lineV(177,26,74)+vres(177,95,'5 Ω',teal)+lineV(177,116,145)+vres(177,166,'1 Ω',teal)+lineV(177,187,244)+battery(177,250,'4 V')+lineV(177,256,295);
+  g+=resistor(266,26,teal)+txt(266,15,'3 Ω',teal)+lineV(310,26,76)+resistor(310,97,teal,true)+txt(337,101,'1 Ω',teal)+lineV(310,118,244)+battery(310,250,'12 V')+lineV(310,256,295);
+  // Positive current flows down the left and middle branches and up the right.
+  g+=vArrow(45,185,1)+vArrow(177,214,1)+vArrow(310,134,-1)+hArrow(228,26,-1);
+  if(!am){
+   const locations=[[45,111,153,20],[177,74,116,135],[177,145,187,135],[0,245,287,0],[310,76,118,267],[177,238,262,128],[310,238,262,261]];
+   let [x,y1,y2,side]=locations[k];
+   if(k===3){g+=wire('M245 26V56H253M279 56H287V26',blue)+mark(266,56,'V',blue)+dot(245,26,blue,3)+dot(287,26,blue,3)+txt(244,69,'−',blue)+txt(290,69,'+',blue)}
+   else{
+    let center=(y1+y2)/2;
+    g+=wire('M'+x+' '+y1+'H'+side+'V'+(center-13)+'M'+side+' '+(center+13)+'V'+y2+'H'+x,blue)+mark(side,center,'V',blue)+dot(x,y1,blue,3)+dot(x,y2,blue,3);
+    g+=txt(side-1,y1-3,k===4?'−':'+',blue)+txt(side-1,y2+11,k===4?'+':'−',blue);
+   }
+  }
+  const val=am?[IL,IC,IR][k]:[8*IL,5*IC,IC,3*IR,IR,4,12][k];
+  put('lectureRead',(am?'Ammeter':'Voltmeter')+': '+F(val)+(am?' A':' V'));put('lectureCount',am?'Branch '+(k+1)+' of 3':'Component '+(k+1)+' of 7');
+  $('lectureDraw').innerHTML=graph(g,'Problem 28-22 circuit, '+(am?currTargets[k]:voltsTargets[k])+', meter reads '+F(val)+(am?' amperes.':' volts.'),311);
+  put('lectureNote',am?'The ammeter is inserted into the '+['left','middle','right'][k]+' branch. All components in that branch carry the same current. The orange arrows show the actual current directions.':'The voltmeter is connected to the two ends of '+['the 8 Ω resistor','the 5 Ω resistor','the middle 1 Ω resistor','the 3 Ω resistor','the right 1 Ω resistor','the 4 V battery','the 12 V battery'][k]+'. The + probe is at the higher potential.');
+  put('lectureHint',am?'One ideal ammeter per branch measures all three distinct currents. Select another branch to compare.':'One ideal voltmeter across each element measures its potential difference directly. Select each of the seven components in turn.');
+ }
+ function mode(t){meterType=t;put('targetLabel',t==='A'?'Branch':'Component');$('target').innerHTML=(t==='A'?currTargets:voltsTargets).map((q,i)=>'<option value="'+i+'">'+q+'</option>').join('');lecture()}
+ $('lectureA').onclick=()=>mode('A');$('lectureV').onclick=()=>mode('V');$('target').onchange=lecture;
+ const qs=[
+ ['A junction receives 8 A. One branch carries away 2.5 A. What current leaves through the other branch?','A',5.5,['Iin = Iout','8 = 2.5 + I','I = 8 − 2.5 = 5.5 A']],
+ ['Two resistors, 3 Ω and 9 Ω, are connected in parallel to an ideal 18 V source. What does an ammeter in the 9 Ω branch read?','A',2,['ΔV = 18 V','I = ΔV / R','I = 18 / 9 = 2 A']],
+ ['Two resistors, 4 Ω and 8 Ω, are connected in parallel to an ideal 16 V source. What does a voltmeter connected across the 8 Ω resistor read?','V',16,['The branches share the same two nodes.','ΔV₁ = ΔV₂ = ΔVsource','ΔV₂ = 16 V']],
+ ['In Problem 28-22, how many voltmeters are needed to measure the voltage across every resistor and each battery directly and simultaneously?','meters',7,['Five resistors require five voltmeters.','Two batteries require two voltmeters.','Total = 5 + 2 = 7.']]
+ ];
+ let k=0;const solved=new Set(),answers=[];
+ function progress(){put('progressText',solved.size+' of 4 solved');[...$('tabs').children].forEach((b,j)=>{b.textContent='Q'+(j+1)+(solved.has(j)?' ✓':'');b.setAttribute('aria-pressed',String(j===k))})}
+ function problem(j){k=j;const [q,u,val,work]=qs[j];put('question',q);put('unit',u);$('checkNum').value=answers[j]??'';put('feedback','');$('solution').open=false;steps('worked',work);put('nextProblem',j===3?'Back to question 1':'Next question →');progress()}
+ qs.forEach((_,j)=>{const b=document.createElement('button');b.className='secondary';b.onclick=()=>problem(j);$('tabs').append(b)});
+ $('checkNum').oninput=()=>{answers[k]=$('checkNum').value;put('feedback','')};
+ $('numeric').onsubmit=e=>{e.preventDefault();const val=$('checkNum').value.trim(),ok=val!==''&&Number(val)===qs[k][2];if(ok)solved.add(k);put('feedback',ok?'Correct. '+qs[k][2]+' '+qs[k][1]+'.':'Try again. Check the connection and the requested unit.');$('feedback').classList.toggle('retry',!ok);progress()};
+ $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);mode('A');draw();window.scrollTo({top:0,behavior:'instant'});
+}
+
 function route(){
  clearInterval(timer);
  const i=labs.findIndex((_,j)=>location.hash===link(j));
@@ -950,6 +1122,7 @@ function route(){
  if(i===2){seriesLab();return}
  if(i===3){parallelLab();return}
  if(i===4){mixedLab();return}
+ if(i===5){junctionLab();return}
  const [title,q,p,eq,controls,base,calc]=labs[i],test=tests[i],ex=practice[i];
  let values=base.slice();
  $('app').innerHTML='<header class="hero"><div class="eyebrow">Interactive laboratory '+num(i)+' · Slides '+p+'</div><h1>'+title+'</h1><p>'+q+'</p><span class="eq">'+eq+'</span></header><div class="layout"><section class="panel"><h2>1. Explore the model</h2><div class="visual"><div class="readout"><span id="first"></span><strong id="second"></strong></div><div id="draw"></div></div><p id="note"></p></section><section id="controls" class="panel"><h2>2. Change one quantity</h2>'+controls.map(([n,u,a,b,s],j)=>'<label class="control"><span>'+n+'<output id="o'+j+'"></output></span>'+(Array.isArray(u)?'<select>'+u.map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input type="range" min="'+a+'" max="'+b+'" step="'+s+'">')+'</label>').join('')+'<div class="actions"><button id="reset">Reset</button><span id="extra"></span></div></section></div><section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Start from the original settings. '+test[0]+'</p><div class="actions" id="opts"></div><p id="why" role="status"></p></section><div class="layout"><section class="panel"><h2>4. Follow the calculations</h2><p class="note">These steps follow your settings. Displayed results are rounded.</p><ol class="steps" id="steps"></ol></section><section class="panel" id="challenge"><h2>5. Try it yourself</h2><p>'+ex[0]+'</p><form class="actions"><label><input id="ans" type="text" aria-label="Your numerical answer" required> '+ex[1]+'</label><button>Check</button></form><p id="feedback" role="status"></p><details><summary>Worked solution</summary><ol class="steps">'+ex[3].split('|').map(s=>'<li>'+s+'</li>').join('')+'</ol></details></section></div><nav class="lab-nav"><a href="'+(i?link(i-1):'index.html')+'">← '+(i?'Lab '+i:'Chapter 28')+'</a><a href="'+(i===9?'practice_quiz.html':link(i+1))+'">'+(i===9?'Practice quiz':'Lab '+(i+2))+' →</a></nav>';
