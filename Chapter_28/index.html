@@ -1672,6 +1672,191 @@ function chargingLab(){
  $('nextProblem').onclick=()=>problem((questionIndex+1)%4);problem(0);loadExample(0);window.scrollTo({top:0,behavior:'instant'});
 }
 
+function dischargeLab(){
+ $('app').innerHTML=`
+ <style>
+ #discharge .actions{margin:10px 0}
+ #discharge button:disabled{opacity:.55;cursor:not-allowed}
+ #discharge .presets{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0 12px}
+ #discharge .presets button{font-size:.89rem;line-height:1.3;padding:8px}
+ #discharge .presets small{display:block;font-weight:500;font-size:.77rem}
+ #discharge .times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+ #discharge .times button{padding:7px 3px;line-height:1.25;font-size:.87rem}
+ #discharge .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+ #discharge .stats div{background:#f0f5fa;border-radius:11px;padding:10px 9px;min-width:0}
+ #discharge .stats div:nth-child(1){background:#e7f6ef;color:#19645c}
+ #discharge .stats div:nth-child(2){background:#eee9fa;color:#5d468c}
+ #discharge .stats small{display:block;font-size:.81rem;font-weight:650}
+ #discharge .stats strong{display:block;font-size:1.1rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+ #discharge .status{background:#f0f5fa;padding:11px 12px;border-radius:10px;color:#354764}
+ #discharge .formula{background:#e6f6ee;color:#1d635d;font-weight:750;padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}
+ #discharge .track{height:18px;display:flex;border-radius:5px;overflow:hidden;background:#e3e8ee}
+ #discharge .track span{display:block;transition:width .12s}
+ #discharge .legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;margin:6px 0;font-size:.86rem;font-weight:700}
+ #discharge .legend span{display:flex;align-items:center;gap:6px}
+ #discharge .legend i{display:inline-block;width:18px;border-top:3px solid}
+ #discharge svg text{font-family:system-ui,sans-serif;font-size:12px}
+ #discharge .readings{width:100%;border-collapse:collapse;font-size:.9rem}
+ #discharge .readings th,#discharge .readings td{padding:7px 3px;text-align:left;border-bottom:1px solid #e4e9ef}
+ #discharge .readings th{font-size:.82rem;color:#53647a}
+ #discharge .readings tr.active{background:#f1ecfa;color:#5d468c;font-weight:700}
+ #discharge .trial output{display:block;color:#1d635d;font-weight:650;font-size:.92rem;margin:6px 0}
+ #discharge .trial output:empty{display:none}
+ #discharge .problemButtons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}
+ #discharge .problemButtons button{padding:7px 2px;font-size:.84rem}
+ #discharge .unitentry{display:flex;align-items:center;gap:8px;flex:1 1 145px}
+ #discharge .unitentry input{width:100%;min-width:0}
+ #discharge #graphPanel{margin:18px 0}
+ #discharge #graphPanel .layout{margin:0}
+ #discharge #controls .control{margin:9px 0}
+ #discharge .res-number{display:flex;align-items:center;gap:7px;margin-top:0;font-size:.85rem}
+ #discharge .res-number input{width:100px;max-width:60%}
+ @media(max-width:740px){#discharge .presets button{font-size:.82rem}#discharge .times button{font-size:.81rem}#discharge .readings{font-size:.83rem}#discharge #controls .control{margin:6px 0}}
+ @media(prefers-reduced-motion:reduce){#discharge .track span{transition:none}}
+ </style>
+ <div id="discharge"><header class="hero">
+ <div class="eyebrow">Interactive laboratory 10 · Slides 48–50, 53–54</div><h1>Discharging a Capacitor</h1>
+ <p>Connect a charged capacitor to a resistor and watch its charge, current and stored energy decrease. Why does energy decay faster than charge?</p>
+ <span class="eq">τ = RC</span> <span class="eq">q = Qᵢ exp(−t/τ)</span> <span class="eq">i = −(Qᵢ/RC) exp(−t/τ)</span></header>
+ <div class="layout" id="experiment">
+ <section class="panel"><h2>1. Watch the discharge</h2>
+ <div class="visual"><div class="readout"><span id="switchState"></span><strong id="timeRead"></strong></div><div id="draw"></div></div>
+ <div class="legend"><span style="color:#b84e21"><i></i>Actual conventional current</span><span style="color:#17796f">+ Positive plate</span><span style="color:#705399">− Negative plate</span></div>
+ <div class="actions"><button id="closeSwitch">Connect to b</button><button class="secondary" id="play" disabled>Play</button><button class="secondary" id="reset">Reset</button></div>
+ <p class="status" id="stateNote"></p>
+ <div class="stats"><div><small>Charge magnitude q</small><strong id="chargeRead"></strong><small id="chargePct"></small></div><div><small>Signed current i</small><strong id="currentRead"></strong><small id="currentPct"></small></div><div><small>Capacitor voltage V꜀</small><strong id="capRead"></strong></div><div><small>Stored energy U</small><strong id="energyRead"></strong><small id="energyPct"></small></div></div>
+ <h3>Where the initial energy goes</h3><div class="track" aria-hidden="true"><span id="storeBar" style="background:#17796f"></span><span id="heatBar" style="background:#b84e21"></span></div><div class="legend"><span style="color:#17796f" id="storeLegend"></span><span style="color:#b84e21" id="heatLegend"></span></div><p id="energyCheck" class="formula"></p>
+ <p class="note">Plate symbols illustrate the remaining charge qualitatively. The battery is disconnected from the discharge loop. Energy lost by the capacitor is transferred as thermal energy to the resistor.</p>
+ </section>
+ <section class="panel" id="controls"><h2>2. Set up the experiment</h2>
+ <p class="note">The initial voltage, resistance and capacitance can be changed. Initially use the same numerical values as Lab 9.</p>
+ <label class="control"><span>Initial capacitor voltage Vᵢ <output id="eo"></output></span><input id="e" type="range" min="1" max="24" step="1" value="12"></label>
+ <label class="control"><span>Resistance R <output id="ro"></output></span><input id="r" type="range" min="0.1" max="1000" step="0.1" value="800"></label>
+ <label class="res-number">Set exact R (kΩ) <input id="rExact" type="number" min="0.1" max="1000" step="0.1" value="800"></label>
+ <label class="control"><span>Capacitance C <output id="co"></output></span><input id="c" type="range" min="1" max="50" step="1" value="5"></label>
+ <p class="formula" id="tauRead"></p>
+ <h3>Time controls</h3><label class="control"><span>Time / τ <output id="ko"></output></span><input id="k" type="range" min="0" max="5" step="any" value="0"></label>
+ <div class="times"><button class="secondary" data-k="0">0⁺</button><button class="secondary" data-k="1">1τ</button><button class="secondary" data-k="5">5τ</button></div>
+ <h3>Example 28.10</h3>
+ <div class="presets"><button class="secondary" id="quarterQ">Quarter charge<small>Part A · slide 53</small></button><button class="secondary" id="quarterU">Quarter energy<small>Part B · slide 54</small></button></div>
+ <p class="note">Jumping to a time connects the switch to b and pauses the model. Playback is illustrative: 1τ takes 2 seconds on screen. Changing a component prepares a newly charged, isolated capacitor.</p>
+ </section></div>
+ <section class="panel" id="graphPanel"><h2>3. Compare the decay curves</h2>
+ <p>Charge q and current magnitude |i| have the same exponential decay. Energy depends on q² and falls twice as fast in the exponent.</p>
+ <div class="layout"><div><div class="visual"><div id="graph"></div></div><div class="legend"><span style="color:#17796f"><i></i>q / Qᵢ and |i| / Iᵢ</span><span style="color:#705399"><i></i>U / Uᵢ</span><span style="color:#b84e21"><i></i>Selected time</span></div><p class="note">The dashed line marks 25%. The two coloured dots show when each curve reaches one quarter.</p></div>
+ <div><h3>Key moments</h3><table class="readings"><thead><tr><th>Time</th><th>q / Qᵢ</th><th>|i| / Iᵢ</th><th>U / Uᵢ</th></tr></thead><tbody id="milestones"></tbody></table>
+ <p class="formula">At 1τ, charge and current magnitude are 36.8% of their initial values. Energy is 13.5%.</p><p class="note">At 5τ, charge is about 0.674% of Qᵢ. In an ideal RC circuit, all three quantities approach zero asymptotically.</p></div></div></section>
+ <section class="panel"><h2>4. Worked Example 28.10</h2><p>Find the time in multiples of τ for each condition. The example is independent of the particular numerical values of R and C.</p>
+ <div class="layout" style="margin:0"><div><h3>A · Charge is one quarter</h3><ol class="steps"><li>q(t) = Qᵢ exp(−t/τ)</li><li>q/Qᵢ = 1/4 = exp(−t/τ)</li><li>−ln 4 = −t/τ</li><li>t = τ ln 4</li><li>t ≈ 1.386τ</li></ol><p class="formula" id="qExampleTime"></p><button class="secondary" id="jumpQ">Show this moment</button></div>
+ <div><h3>B · Energy is one quarter</h3><ol class="steps"><li>U = q²/(2C)</li><li>U/Uᵢ = exp(−2t/τ)</li><li>1/4 = exp(−2t/τ)</li><li>−ln 4 = −2t/τ</li><li>t = (τ/2) ln 4</li><li>t ≈ 0.6931τ</li></ol><p class="formula" id="uExampleTime"></p><button class="secondary" id="jumpU">Show this moment</button></div></div>
+ </section>
+ <section class="panel" id="prediction"><h2>5. Predict, then test</h2><p>Choose an answer to load the matching time and observe the result.</p><div id="trials"></div></section>
+ <div class="layout"><section class="panel"><h2>6. Follow the calculations</h2><h3>Find the initial quantities</h3><ol class="steps" id="initialSteps"></ol>
+ <h3>Calculate charge and signed current</h3><ol class="steps" id="timeSteps"></ol>
+ <h3>Calculate the remaining energy</h3><ol class="steps" id="energySteps"></ol>
+ <h3>Check Kirchhoff’s loop rule</h3><ol class="steps" id="kvlSteps"></ol><p class="note">All calculations use unrounded values. Values shown are rounded to four significant figures.</p></section>
+ <section class="panel"><h2>7. Try it yourself</h2><div class="problemButtons" id="tabs"></div><p id="progressText" class="note"></p><p id="question"></p>
+ <form class="actions" id="numeric"><label class="unitentry"><input id="checkNum" type="number" step="any" aria-label="Your numerical answer" required><span id="unit"></span></label><button>Check</button></form>
+ <p class="feedback" id="feedback" role="status"></p><details id="solution"><summary>Worked solution</summary><ol class="steps" id="worked"></ol></details><div class="actions"><button id="nextProblem" class="secondary">Next question →</button></div></section></div>
+ <nav class="lab-nav"><a href="#lab-09">← Lab 9</a><a href="index.html">All Chapter 28 labs</a><a href="practice_quiz.html">Practice quiz →</a></nav></div>`;
+ const put=(id,text)=>$(id).textContent=text,steps=(id,arr)=>$(id).innerHTML=arr.map(t=>'<li>'+t+'</li>').join('');
+ const fmt=x=>F(x).replace('-','−'),teal='#17796f',purp='#705399',orr='#b84e21',wire=(d,c=ink,w=2.7)=>path(d,c,w);
+ const graph=(g,alt,h)=>'<svg viewBox="0 0 360 '+h+'" role="img" aria-label="'+alt+'">'+g+'</svg>';
+ const ln4=Math.log(4),halfLn4=ln4/2,base=[12,800,5];
+ let closed=false,k=0,playing=false,started=0,initialK=0;
+ const seconds=x=>x===0?'0 s':x<1?fmt(x*1000)+' ms':fmt(x)+' s';
+ const currentUnit=imax=>imax>=1?'mA':'µA';
+ const current=(x,imax)=>fmt(currentUnit(imax)==='mA'?x:x*1000)+' '+currentUnit(imax);
+ const get=()=>{const e=+$('e').value,r=+$('r').value,c=+$('c').value,tau=r*c/1000,imax=e/r,q0=c*e,u0=.5*c*e*e,decay=closed?Math.exp(-k):1,q=q0*decay,i=closed?-imax*decay:0,vc=q/c,vr=closed?-i*r:0,u=u0*decay*decay,heat=u0-u;return {e,r,c,tau,imax,q0,u0,decay,q,i,vc,vr,u,heat}};
+ const resistor=(x,y)=>'<g transform="translate('+x+' '+y+') rotate(90)">'+wire('M-24 0l6 -7 6 14 6 -14 6 14 6 -14 6 14 6 -14 6 7',purp,3)+'</g>';
+ const arr=(x,y,dy,c,l=22)=>wire('M'+x+' '+y+'v'+(dy*l)+'M'+(x-5)+' '+(y+dy*(l-7))+'L'+x+' '+(y+dy*l)+'l5 '+(-7*dy),c,2.8);
+ function circuit(m){
+  const {e,r,c,q0,q,i,imax}=m,frac=q/q0;
+  // Isolate battery path (a). Switch b closes the right-hand RC loop without the battery.
+  let g=wire('M40 67H107M80 239H40V67M94 239H107','#a3afbc')+wire('M152 67H226M240 67H311V123M311 171V239H107V113');
+  g+=dot(107,67,'#8f9bab',4)+dot(107,113,closed?teal:ink,4)+dot(152,67,teal,4)+wire(closed?'M152 67L107 113':'M152 67L118 87',teal,3.5)+txt(107,51,'a','#7b8998')+txt(92,118,'b',closed?teal:ink)+txt(151,44,closed?'At b':'Open',teal);
+  g+=wire('M80 223V255M94 231V247','#8f9bab',3)+txt(75,216,'+','#7b8998')+txt(96,223,'−','#7b8998')+txt(87,277,e+' V','#7b8998');
+  g+=wire('M226 48V86',teal,4)+wire('M240 48V86',purp,4)+txt(233,29,'C = '+c+' µF',teal);
+  g+=resistor(311,147)+txt(274,143,'R',purp)+txt(274,161,fmt(r)+' kΩ',purp);
+  const count=Math.max(1,Math.ceil(frac*4));
+  for(let j=0;j<count;j++){let y=[49,59,83,93][j];g+=(txt(214,y,'+',teal)+txt(252,y,'−',purp)).replace(/style="fill:/g,'style="font-size:9px;fill:')}
+  // A solid upward arrow indicates actual conventional current. It does not cross the insulating gap.
+  if(closed){g+=arr(327,207,-1,orr,24)+txt(282,204,'i',orr)}
+  else g+=txt(217,204,'No current',orr);
+  g+=txt(190,263,closed?'Discharge loop · source isolated':'Charged capacitor · isolated',ink)+txt(73,174,'Battery','#7b8998')+txt(73,188,'isolated','#7b8998');
+  return graph(g,'Capacitor discharge circuit with switch '+(closed?'at b, battery isolated':'open, capacitor charged')+'. Charge '+fmt(q)+' microcoulombs, signed current '+current(i,imax)+'.',291)
+ }
+ function curve(m){
+  const X=v=>39+58*v,Y=v=>163-125*v;
+  let z=wire('M39 26V163H329','#66788c',1.4)+txt(22,15,'%');
+  for(let j=0;j<=5;j++)z+=wire('M'+X(j)+' 28V163','#dce5ee',1)+txt(X(j),181,j);
+  for(let j=0;j<=4;j++)z+=wire('M39 '+Y(j/4)+'H329','#dce5ee',1)+txt(21,Y(j/4)+4,j*25);
+  const curve=(fn,c)=>wire(Array.from({length:126},(_,j)=>(j?'L':'M')+X(j/25)+' '+Y(fn(j/25))).join(''),c,2.8);
+  z+=curve(t=>Math.exp(-t),teal)+curve(t=>Math.exp(-2*t),purp);
+  z+='<path d="M39 '+Y(.25)+'H329" stroke="#7f91a0" stroke-width="1.2" stroke-dasharray="5 4"/>';
+  z+=dot(X(ln4),Y(.25),teal,4.3)+dot(X(halfLn4),Y(.25),purp,4.3);
+  if(closed)z+=wire('M'+X(k)+' 28V163',orr,1.6)+dot(X(k),Y(m.decay),teal,4.7)+dot(X(k),Y(m.decay*m.decay),purp,4.7);
+  z+=txt(184,201,'Time / τ',ink);
+  return graph(z,'Charge and absolute current follow exp(−t/τ), energy follows exp(−2t/τ). Their quarter points are at '+fmt(ln4)+' and '+fmt(halfLn4)+' time constants respectively.'+(closed?' Selected time '+fmt(k)+' tau.':' Switch open; curves describe future discharge.'),213)
+ }
+ function draw(){
+  const m=get(),{e,r,c,tau,q0,imax,u0,decay,q,i,vc,vr,u,heat}=m,t=k*tau;
+  put('eo',e+' V');put('ro',fmt(r)+' kΩ');put('co',c+' µF');$('rExact').value=r;
+  put('tauRead','τ = '+seconds(tau));$('k').value=k;put('ko',fmt(k)+'τ · '+seconds(t));
+  put('switchState',closed?'Switch connected to b':'Switch open');put('timeRead',closed?'t = '+seconds(t):'Before discharge');
+  $('draw').innerHTML=circuit(m);$('graph').innerHTML=curve(m);
+  put('chargeRead',fmt(q)+' µC');put('chargePct',fmt(100*q/q0)+'% of Qᵢ');
+  put('currentRead',current(i,imax));put('currentPct',fmt(100*Math.abs(i)/imax)+'% of Iᵢ (magnitude)');
+  put('capRead',fmt(vc)+' V');put('energyRead',fmt(u)+' µJ');put('energyPct',fmt(100*u/u0)+'% of Uᵢ');
+  $('storeBar').style.width=100*u/u0+'%';$('heatBar').style.width=100*heat/u0+'%';
+  put('storeLegend','Stored: '+fmt(u)+' µJ');put('heatLegend','Thermal: '+fmt(heat)+' µJ');
+  put('energyCheck','U + thermal energy = '+fmt(u+heat)+' µJ = Uᵢ');
+  put('stateNote',!closed?'The capacitor begins fully charged and isolated. The switch is open, so i = 0 while q = Qᵢ. Connect to b to discharge through R.':k===0?'Immediately after connecting to b, q is still Qᵢ and the current has its greatest magnitude. Its negative sign means opposite to the charging direction.':Math.abs(k-halfLn4)<.00001?'At t = 0.6931τ, charge is half its initial value, but energy is already one quarter.':Math.abs(k-ln4)<.00001?'At t = 1.386τ, charge is one quarter and energy is one sixteenth of its initial value.':k>=5?'After 5τ, very little charge, current or stored energy remains. In the ideal model, zero is approached asymptotically.':'The current flows opposite to the charging direction. The charge magnitude, capacitor voltage and energy decrease without charge crossing the insulating gap.');
+  $('closeSwitch').disabled=closed;put('closeSwitch',closed?'Connected to b':'Connect to b');$('play').disabled=!closed;put('play',playing?'Pause':k>=5?'Replay':'Play');
+  [...$('discharge').querySelectorAll('[data-k]')].forEach(b=>b.setAttribute('aria-pressed',String(closed&&+b.dataset.k===k)));
+  $('quarterQ').setAttribute('aria-pressed',String(closed&&Math.abs(k-ln4)<1e-7));$('quarterU').setAttribute('aria-pressed',String(closed&&Math.abs(k-halfLn4)<1e-7));
+  $('milestones').innerHTML=[[0,'0'],[halfLn4,'0.6931'],[1,'1'],[ln4,'1.386'],[5,'5']].map(([n,label])=>'<tr class="'+(closed&&Math.abs(k-n)<1e-7?'active':'')+'"><td>'+label+'τ</td><td>'+fmt(100*Math.exp(-n))+'%</td><td>'+fmt(100*Math.exp(-n))+'%</td><td>'+fmt(100*Math.exp(-2*n))+'%</td></tr>').join('');
+  put('qExampleTime','For this R and C, t ≈ '+seconds(ln4*tau));put('uExampleTime','For this R and C, t ≈ '+seconds(halfLn4*tau));
+  steps('initialSteps',['τ = RC','τ = '+fmt(r*1000)+' × '+c+' × 10⁻⁶','τ = '+fmt(tau)+' s','Qᵢ = CVᵢ','Qᵢ = '+c+' × '+e+' = '+fmt(q0)+' µC','Iᵢ = Vᵢ/R','Iᵢ = '+current(imax,imax)+' (magnitude)','Uᵢ = ½CVᵢ²','Uᵢ = ½ × '+c+' × '+e+'² = '+fmt(u0)+' µJ']);
+  steps('timeSteps',closed?['t = '+fmt(k)+'τ = '+seconds(t),'exp(−t/τ) ≈ '+fmt(decay),'q(t) = Qᵢ exp(−t/τ)','q ≈ '+fmt(q0)+' × '+fmt(decay)+' = '+fmt(q)+' µC','i(t) = −Iᵢ exp(−t/τ)','i ≈ '+current(i,imax),'Negative means opposite to charging.']:['Before switching to b, q = Qᵢ = '+fmt(q0)+' µC and i = 0.','Connect the discharge loop to calculate q(t) and i(t).']);
+  steps('energySteps',['U = q²/(2C)',closed?'U = Uᵢ exp(−2t/τ)':'Before discharge: U = Uᵢ','U ≈ '+fmt(u)+' µJ','Energy transferred to R = Uᵢ − U','Thermal energy ≈ '+fmt(heat)+' µJ']);
+  steps('kvlSteps',closed?['Use the charging direction as positive: i = dq/dt.','−q/C − iR = 0','V꜀ = q/C ≈ '+fmt(vc)+' V','iR ≈ '+fmt(i*r)+' V','−V꜀ − iR = 0']:['The capacitor is isolated by the open switch, so no current flows.','Once b is connected, the battery remains outside the loop.']);
+ }
+ function stop(){clearInterval(timer);timer=null;playing=false}
+ function jump(n){stop();closed=true;k=n;draw()}
+ function start(){stop();if(k>=5)k=0;closed=true;playing=true;initialK=k;started=performance.now();draw();timer=setInterval(()=>{k=Math.min(5,Math.round((initialK+(performance.now()-started)/2000)*100)/100);if(k>=5)stop();draw()},45)}
+ function newCircuit(){stop();closed=false;k=0;draw()}
+ function setBase(){const [e,r,c]=base;$('e').value=e;$('r').value=r;$('c').value=c;newCircuit()}
+ $('closeSwitch').onclick=()=>jump(0);$('play').onclick=()=>{if(playing){stop();draw()}else start()};$('reset').onclick=setBase;
+ for(let id of ['e','r','c'])$(id).oninput=newCircuit;
+ $('rExact').onchange=()=>{let val=+$('rExact').value;if(!Number.isFinite(val)||val<.1||val>1000){$('rExact').value=$('r').value;return} $('r').value=Math.round(val*10)/10;newCircuit()};
+ $('k').oninput=()=>jump(+$('k').value);
+ $('discharge').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>jump(+b.dataset.k));
+ $('quarterQ').onclick=()=>jump(ln4);$('quarterU').onclick=()=>jump(halfLn4);
+ $('jumpQ').onclick=()=>{jump(ln4);$('experiment').scrollIntoView({block:'start',behavior:'auto'})};
+ $('jumpU').onclick=()=>{jump(halfLn4);$('experiment').scrollIntoView({block:'start',behavior:'auto'})};
+ const trials=[
+ ['At t = 0⁺, just after switching to b, how does the discharge current compare with the charging current direction?',['Same direction','Opposite direction','Zero'],1,0,'i = −Iᵢ because conventional current is opposite to the charging direction.'],
+ ['After one time constant, what fraction of initial charge remains?',['63.2%','36.8%','13.5%'],1,1,'q/Qᵢ = exp(−1) ≈ 0.368. The current magnitude has the same fraction.'],
+ ['When the capacitor has half its initial charge, what energy fraction remains?',['Half','One quarter','One eighth'],1,halfLn4,'U/Uᵢ = (q/Qᵢ)² = (1/2)² = 1/4.'],
+ ['When the charge is one quarter of its initial value, what energy fraction remains?',['One quarter','One half','One sixteenth'],2,ln4,'U/Uᵢ = (1/4)² = 1/16 = 6.25%.']
+ ];
+ trials.forEach(([q,opts,correct,n,why])=>{let el=document.createElement('article');el.className='trial';el.innerHTML='<h3>'+q+'</h3><div class="actions"></div><output role="status"></output>';opts.forEach((o,j)=>{let b=document.createElement('button');b.className='secondary';b.textContent=o;b.onclick=()=>{jump(n);el.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));el.lastElementChild.textContent=(j===correct?'Correct. ':'Look again. ')+why};el.children[1].append(b)});$('trials').append(el)});
+ const qs=[
+ ['An 8 µF capacitor discharges through 500 kΩ. Find the time constant.','s',4,['τ = RC','τ = 500 × 10³ × 8 × 10⁻⁶','τ = 4 s']],
+ ['An initially charged capacitor has Vᵢ = 12 V and discharges through 3 kΩ. Find the signed initial current, using the charging direction as positive.','mA',-4,['i(0⁺) = −Vᵢ/R','i = −12/3','i = −4 mA']],
+ ['The time constant of a discharge circuit is 6 s. How long does it take the charge to fall to half its initial value?','s',6*Math.log(2),['q/Qᵢ = exp(−t/τ)','1/2 = exp(−t/6)','t = 6 ln 2','t ≈ 4.159 s']],
+ ['A discharging capacitor has τ = 4 s. When does its energy reach one quarter of its initial value?','s',4*halfLn4,['U/Uᵢ = exp(−2t/τ)','1/4 = exp(−2t/4)','t = (4/2) ln 4','t ≈ 2.773 s']]
+ ];
+ let questionIndex=0;const solved=new Set(),answers=[];
+ function progress(){put('progressText',solved.size+' of 4 solved');[...$('tabs').children].forEach((b,j)=>{b.textContent='Q'+(j+1)+(solved.has(j)?' ✓':'');b.setAttribute('aria-pressed',String(j===questionIndex))})}
+ function problem(j){questionIndex=j;const [q,u,val,work]=qs[j];put('question',q);put('unit',u);$('checkNum').value=answers[j]??'';put('feedback','');$('solution').open=false;steps('worked',work);put('nextProblem',j===3?'Back to question 1':'Next question →');progress()}
+ qs.forEach((_,j)=>{const b=document.createElement('button');b.className='secondary';b.onclick=()=>problem(j);$('tabs').append(b)});
+ $('checkNum').oninput=()=>{answers[questionIndex]=$('checkNum').value;put('feedback','')};
+ $('numeric').onsubmit=e=>{e.preventDefault();const val=$('checkNum').value.trim(),n=Number(val),target=qs[questionIndex][2],ok=val!==''&&Number.isFinite(n)&&Math.abs(n-target)<=.005*Math.abs(target);if(ok)solved.add(questionIndex);put('feedback',ok?'Correct. '+fmt(target)+' '+qs[questionIndex][1]+'.':'Try again. Check the sign, units and equation.');$('feedback').classList.toggle('retry',!ok);progress()};
+ $('nextProblem').onclick=()=>problem((questionIndex+1)%4);problem(0);setBase();window.scrollTo({top:0,behavior:'instant'});
+}
+
 function route(){
  clearInterval(timer);timer=null;
  const i=labs.findIndex((_,j)=>location.hash===link(j));
@@ -1691,6 +1876,7 @@ function route(){
  if(i===6){loopLab();return}
  if(i===7){twoLoopLab();return}
  if(i===8){chargingLab();return}
+ if(i===9){dischargeLab();return}
  const [title,q,p,eq,controls,base,calc]=labs[i],test=tests[i],ex=practice[i];
  let values=base.slice();
  $('app').innerHTML='<header class="hero"><div class="eyebrow">Interactive laboratory '+num(i)+' · Slides '+p+'</div><h1>'+title+'</h1><p>'+q+'</p><span class="eq">'+eq+'</span></header><div class="layout"><section class="panel"><h2>1. Explore the model</h2><div class="visual"><div class="readout"><span id="first"></span><strong id="second"></strong></div><div id="draw"></div></div><p id="note"></p></section><section id="controls" class="panel"><h2>2. Change one quantity</h2>'+controls.map(([n,u,a,b,s],j)=>'<label class="control"><span>'+n+'<output id="o'+j+'"></output></span>'+(Array.isArray(u)?'<select>'+u.map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input type="range" min="'+a+'" max="'+b+'" step="'+s+'">')+'</label>').join('')+'<div class="actions"><button id="reset">Reset</button><span id="extra"></span></div></section></div><section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Start from the original settings. '+test[0]+'</p><div class="actions" id="opts"></div><p id="why" role="status"></p></section><div class="layout"><section class="panel"><h2>4. Follow the calculations</h2><p class="note">These steps follow your settings. Displayed results are rounded.</p><ol class="steps" id="steps"></ol></section><section class="panel" id="challenge"><h2>5. Try it yourself</h2><p>'+ex[0]+'</p><form class="actions"><label><input id="ans" type="text" aria-label="Your numerical answer" required> '+ex[1]+'</label><button>Check</button></form><p id="feedback" role="status"></p><details><summary>Worked solution</summary><ol class="steps">'+ex[3].split('|').map(s=>'<li>'+s+'</li>').join('')+'</ol></details></section></div><nav class="lab-nav"><a href="'+(i?link(i-1):'index.html')+'">← '+(i?'Lab '+i:'Chapter 28')+'</a><a href="'+(i===9?'practice_quiz.html':link(i+1))+'">'+(i===9?'Practice quiz':'Lab '+(i+2))+' →</a></nav>';
