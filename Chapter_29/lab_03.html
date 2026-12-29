@@ -1,1 +1,225 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Right-Hand Rule and Force Direction | Physics 102</title><link rel="stylesheet" href="chapter.css"><style>[hidden]{display:none!important}.eq{margin:0 4px 5px 0}.layout .panel{min-width:0}canvas{max-width:600px;margin:auto}.panel article+article{border-top:1px solid #eee1d2;padding-top:12px}.control span{flex-wrap:wrap}.metric{flex-wrap:wrap}.practice input{max-width:100%}#tests .feedback:empty{display:none}#tests button{min-height:44px}</style></head><body data-lab="3"><div class="wrap"><nav><strong>PHYSICS 102 / CHAPTER 29</strong><div><a href="index.html">← All Chapter 29 labs</a> · <a href="../index.html">Course home</a></div></nav><header class="hero"><div class="eyebrow">Interactive Laboratory 03 · Magnetic Fields</div><h1 id="title">Right-Hand Rule and Force Direction</h1><p class="subtitle" id="intro"></p><div id="equations"></div></header><main><div class="layout"><section class="panel"><h2>1. Explore the experiment</h2><div class="visual"><canvas id="diagram" width="720" height="456" role="img"></canvas></div><p class="note">The diagram is schematic. Use the controls and read the measurements below.</p><button id="play" hidden>Play slow motion</button></section><section class="panel"><h2>2. Experiment controls</h2><div id="controls"></div><button class="secondary" id="reset">Reset experiment</button></section></div><section class="panel" id="prediction"><h2>3. Make a prediction</h2><div id="tests"></div></section><div class="layout"><section class="panel"><h2>4. Live measurements</h2><dl id="readings"></dl></section><section class="panel"><h2>5. Calculate step by step</h2><details><summary>Show calculation steps</summary><ol id="steps" class="steps"></ol></details></section></div><section class="panel practice"><h2>6. Practice problems</h2><p id="progress" role="status"></p><p id="problem"></p><div class="actions" id="practiceChoices"></div><form id="numeric"><label for="answer" id="unit"></label><div class="actions"><input id="answer" required type="number" inputmode="decimal" step="any"><button>Check answer</button></div></form><p id="feedback" role="status" class="feedback"></p><details id="solution"><summary>Show worked solution</summary><ol id="worked" class="steps"></ol></details><button id="next" class="secondary">Next question →</button></section></main><nav class="lab-nav"><a href="lab_02.html">← Previous lab</a><a href="lab_04.html">Next lab →</a></nav></div><footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer><script src="labs.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf9ff">
+<title>Lab 03 — Right-Hand Rule and Force Direction | Physics 102</title>
+<link rel="stylesheet" href="chapter.css">
+<style>
+[hidden]{display:none!important}.hero .eq{margin:0 5px 5px 0}.layout .panel{min-width:0}
+svg{display:block;width:100%;height:auto;font:13px system-ui,sans-serif}.readout{display:flex;gap:5px 10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 14px;background:#ebf1fb;color:#514488;font-size:.9rem;font-weight:700}.readout strong{color:#12655f}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;padding:8px 10px;color:#53647a;font-size:.86rem}.legend span{display:inline-flex;align-items:center;gap:6px}.swatch{width:15px;height:4px;border-radius:3px;display:inline-block}
+.symbols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.symbols div{border:1px solid #e0e9f0;border-radius:10px;background:#f7fafc;padding:9px;text-align:center;font-size:.87rem;color:#53647a}.symbols b{display:block;color:#287a77;font-size:1.6rem;line-height:1.2}
+#controls .control{margin:12px 0}#controls .control span{font-size:1rem;flex-wrap:wrap}.direction-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.direction-presets button{font-size:.88rem;padding:8px 5px;line-height:1.3}
+#forceCard{background:#fff0e6;border:1px solid #efdbcf;border-radius:12px;padding:12px;text-align:center;color:#773f36;margin:15px 0}#forceCard span{display:block;font-size:.88rem}#forceCard strong{display:block;font-size:1.22rem;margin-top:4px}
+.answer-btn[aria-pressed="true"]{background:#226a67;color:white;border-color:#226a67}
+#prediction{margin:18px 0}.test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.test-card{border:1px solid #eedac4;border-radius:13px;background:#fffdf9;padding:14px;min-width:0}.test-card h3{margin:0 0 9px}.mini{max-width:420px;margin:9px auto 12px}.mini .visual{border-radius:11px}
+.test-card .actions{gap:7px}.test-card .actions button{font-size:.9rem;padding:8px 10px}.feedback:empty{display:none}.feedback{min-height:0}.feedback.retry{color:#963d22}
+.task{margin:12px 0;padding:12px;background:#edf7f3;border:1px solid #d3e8df;border-radius:10px;font-size:.91rem;color:#265950}.jump{display:inline-block;margin-top:7px;font-weight:700;font-size:.9rem}.metric{flex-wrap:wrap}.metric dd{max-width:100%;overflow-wrap:anywhere}
+#practice-question{font-weight:650;color:var(--ink)}#next{margin-top:12px}#next:disabled{opacity:.6;cursor:not-allowed}.practice-diagram{max-width:420px;margin:8px 0 12px}.steps li strong{color:#1d635d}
+@media(max-width:740px){header.hero{padding:4px 0 0}.layout{gap:10px;margin:12px 0}.panel{padding:16px}#prediction{margin:12px 0}.readout{padding:8px 10px}.legend{font-size:.8rem}.test-grid{grid-template-columns:1fr}.test-card{padding:12px}}
+</style>
+</head>
+<body data-lab="3">
+<div class="wrap">
+<nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 29</strong><div><a href="index.html">← All Chapter 29 labs</a> · <a href="../index.html">Course home</a></div></nav>
+<header class="hero"><div class="eyebrow">Interactive Laboratory 03 · Magnetic Fields</div>
+<h1>Right-Hand Rule and Force Direction</h1>
+<p class="subtitle">Choose the velocity direction, magnetic field direction and charge sign. Use the right-hand rule to predict the initial direction of the magnetic force.</p>
+<div class="eq">F⃗<sub>B</sub> = q(v⃗ × B⃗)</div><div class="eq">F⃗<sub>B</sub> ⟂ v⃗ and B⃗ (nonzero force)</div>
+</header>
+<main>
+<noscript>Enable JavaScript to use the diagrams and check your answers.</noscript>
+<div class="layout" id="experiment">
+<section class="panel">
+<h2>1. Explore force direction</h2>
+<div class="visual">
+<div class="readout"><span id="chargeRead"></span><strong id="forceRead"></strong></div>
+<svg id="mainDiagram" viewBox="0 0 360 238" role="img"></svg>
+<div class="legend"><span><i class="swatch" style="background:#3466a0"></i>Velocity v</span><span><i class="swatch" style="background:#287a77"></i>Magnetic field B</span><span><i class="swatch" style="background:#b34b35"></i>Force F<sub>B</sub></span></div>
+</div>
+<p class="note">Green arrows or symbols describe the uniform magnetic field. Blue and red vectors start at the particle. The diagram shows initial directions, not a trajectory or scaled magnitudes.</p>
+<div class="symbols"><div><b>⊙</b>Out of the page<br>(toward you, +z)</div><div><b>⊗</b>Into the page<br>(away from you, −z)</div></div>
+<p class="task"><strong>Try this:</strong> With a nonzero force, keep v and B unchanged and switch from a proton to an electron. The force reverses, but its magnitude is unchanged.</p>
+<a id="returnPrediction" class="jump" href="#prediction" hidden>← Back to predictions</a>
+</section>
+<section class="panel" id="controls">
+<h2>2. Change one quantity</h2>
+<label class="control" for="particle"><span>Charged particle</span><select id="particle"><option value="1">Proton (+e)</option><option value="-1">Electron (−e)</option></select></label>
+<label class="control" for="velocity"><span>Velocity direction v</span><select id="velocity"></select></label>
+<label class="control" for="field"><span>Magnetic field direction B</span><select id="field"></select></label>
+<div id="forceCard"><span>Magnetic force direction</span><strong id="forceDirection"></strong></div>
+<p id="status" class="note"></p>
+<h3>Quick setups</h3>
+<div class="direction-presets"><button data-case="a">Proton · B into page</button><button data-case="b">Electron · B up</button><button data-case="c">Opposite directions</button><button data-case="d">45° field</button></div>
+<button id="reset" class="secondary" style="margin-top:12px">Reset experiment</button>
+<details><summary>Two right-hand rules</summary><ol class="steps"><li><strong>Cross product:</strong> point your right-hand fingers along v, curl toward B, and your thumb gives v × B.</li><li><strong>Palm method:</strong> point your fingers along B and your thumb along v. Your palm pushes in the force direction for a positive charge.</li></ol><p>For a negative charge, reverse the indicated direction in either method. For parallel or antiparallel vectors, the force is zero.</p></details>
+</section>
+</div>
+<section class="panel" id="prediction">
+<h2>3. Predict, then test</h2>
+<p>Four direction cases adapted from Figure P29.2 on the final lecture slide. Choose the initial deflection before revealing its force arrow.</p>
+<div id="tests" class="test-grid"></div>
+</section>
+<div class="layout">
+<section class="panel"><h2>4. Read your observations</h2><dl id="readings"></dl><p class="note">A moving charge experiences no magnetic force when it moves parallel or antiparallel to B. The direction of the force is also undefined when the force is zero.</p></section>
+<section class="panel"><h2>5. Apply the right-hand rule</h2>
+<details id="live" open><summary>Show step-by-step solution</summary><ol class="steps" id="steps"></ol></details>
+<p class="note">Remember: always form v × B first, then account for the sign of q. Reversing the order B × v reverses the cross product.</p>
+</section></div>
+<section class="panel practice">
+<h2>6. Practice problems</h2>
+<p id="progress" role="status"></p>
+<p id="practice-question"></p>
+<div class="visual practice-diagram"><svg id="practiceDiagram" viewBox="0 0 360 238" role="img"></svg><div class="legend"><span><i class="swatch" style="background:#3466a0"></i>v</span><span><i class="swatch" style="background:#287a77"></i>B</span><span id="practiceForceLegend" hidden><i class="swatch" style="background:#b34b35"></i>F<sub>B</sub></span></div></div>
+<div id="practiceChoices" class="actions"></div>
+<p id="feedback" class="feedback" role="status"></p>
+<details id="solution"><summary>Show explanation</summary><ol class="steps" id="worked"></ol></details>
+<button class="secondary" id="next">Next question →</button>
+</section>
+</main>
+<nav class="lab-nav" aria-label="Lab navigation"><a href="lab_02.html">← Previous lab</a><a href="practice_quiz.html">Practice center</a><a href="lab_04.html">Next lab →</a></nav>
+</div>
+<footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), tol=1e-10;
+const BLUE='#3466a0',GREEN='#287a77',RED='#b34b35',INK='#26354a';
+const directions={
+ right:{name:'Right (+x)',v:[1,0,0]},left:{name:'Left (−x)',v:[-1,0,0]},
+ up:{name:'Up (+y)',v:[0,1,0]},down:{name:'Down (−y)',v:[0,-1,0]},
+ out:{name:'Out of page (+z)',v:[0,0,1]},in:{name:'Into page (−z)',v:[0,0,-1]},
+ diagonal:{name:'Up-right (45°)',v:[Math.SQRT1_2,Math.SQRT1_2,0]},
+ zero:{name:'Zero',v:[0,0,0]}
+};
+const standard=['right','left','up','down','out','in'];
+function options(id,keys,zeroName){for(const k of keys){const o=document.createElement('option');o.value=k;o.textContent=k==='zero'?zeroName:directions[k].name;$(id).append(o)}}
+options('velocity',[...standard,'zero'],'At rest (v = 0)');
+options('field',[...standard,'diagonal','zero'],'No field (B = 0)');
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dot=(a,b)=>a.reduce((sum,n,i)=>sum+n*b[i],0), norm=a=>Math.hypot(...a);
+function name(a){
+ if(norm(a)<tol)return 'Zero force';
+ if(Math.abs(a[2])>tol)return a[2]>0?'Out of the page':'Into the page';
+ const x=Math.abs(a[0])<tol?0:a[0],y=Math.abs(a[1])<tol?0:a[1];
+ if(x&&y)return (y>0?'Up':'Down')+'-'+(x>0?'right':'left');
+ return x?(x>0?'Right':'Left'):(y>0?'Up':'Down');
+}
+function result(s){
+ const v=directions[s.v].v,B=directions[s.b].v,P=cross(v,B),F=P.map(n=>s.q*n),m=norm(v)*norm(B);
+ const theta=m?Math.round(Math.acos(Math.max(-1,Math.min(1,dot(v,B)/m)))*180/Math.PI):null;
+ return {v,B,P,F,theta,zero:norm(F)<tol};
+}
+const states={
+ a:{q:1,v:'right',b:'in'},b:{q:-1,v:'left',b:'up'},c:{q:1,v:'left',b:'right'},d:{q:1,v:'up',b:'diagonal'}
+};
+const particle=s=>s.q===1?'Proton (+e)':'Electron (−e)';
+const get=()=>({q:+$('particle').value,v:$('velocity').value,b:$('field').value});
+function setState(s){$('particle').value=s.q;$('velocity').value=s.v;$('field').value=s.b;render()}
+function depth(x,y,z,color,r=10,opacity=1){
+ const shape=z>0?'<circle cx="'+x+'" cy="'+y+'" r="'+r*.28+'" fill="'+color+'"/>':'<path d="M'+(x-r*.42)+' '+(y-r*.42)+'L'+(x+r*.42)+' '+(y+r*.42)+'M'+(x-r*.42)+' '+(y+r*.42)+'L'+(x+r*.42)+' '+(y-r*.42)+'" stroke="'+color+'" stroke-width="2" stroke-linecap="round"/>';
+ return '<g opacity="'+opacity+'"><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#f7fafc" stroke="'+color+'" stroke-width="1.8"/>'+shape+'</g>';
+}
+function diagram(svg,s,showForce){
+ const r=result(s),id=svg.id,cx=180,cy=112,field=r.B;
+ const label=(x,y,t,color=INK,anchor='middle',weight=750)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+color+'" font-weight="'+weight+'">'+t+'</text>';
+ const defs='<defs>'+[[BLUE,'v'],[GREEN,'b'],[RED,'f']].map(([color,key])=>'<marker id="'+id+'-'+key+'" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="'+color+'"/></marker>').join('')+'</defs>';
+ const arrow=(x,y,X,Y,color,key,width=3.6,opacity=1)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" opacity="'+opacity+'" marker-end="url(#'+id+'-'+key+')"/>';
+ let draw=defs+'<rect width="360" height="238" fill="#f7fafc"/>';
+ // Background represents uniform B, separate from the vector tails at the particle.
+ if(norm(field)>tol){
+  const visible=[r.v,...(showForce?[r.F]:[])].filter(a=>norm(a)>tol&&Math.abs(a[2])<tol);
+  const nearVector=(x,y)=>visible.some(a=>{const m=norm(a),u=a[0]/m,w=-a[1]/m,l=Math.min(89,Math.max(0,(x-cx)*u+(y-cy)*w));return Math.hypot(x-cx-l*u,y-cy-l*w)<23});
+  for(let y=46;y<=181;y+=45)for(let x=36;x<=324;x+=48){
+   if(Math.hypot(x-cx,y-cy)<42||nearVector(x,y))continue;
+   if(Math.abs(field[2])>tol)draw+=depth(x,y,field[2],GREEN,8,.65);
+   else{const ux=field[0]*17,uy=-field[1]*17;draw+=arrow(x-ux,y-uy,x+ux,y+uy,GREEN,'b',1.7,.56)}
+  }
+ }
+ draw+='<rect x="10" y="9" width="111" height="23" rx="7" fill="#fff" stroke="#dce6eb"/>'+label(65,25,particle(s),INK,'middle',700);
+ draw+=label(350,24,s.b==='zero'?'B = 0':'B: '+name(field),GREEN,'end',700);
+ // Draw planar vectors first; depth vectors use a dot or cross centered on the particle.
+ const vecs=[{a:r.v,color:BLUE,key:'v',label:'v'}];
+ if(showForce)vecs.push({a:r.F,color:RED,key:'f',label:'F'});
+ let depthVector=null;
+ for(const item of vecs){
+  const {a,color,key}=item,m=norm(a);if(m<tol)continue;
+  if(Math.abs(a[2])>tol){depthVector=item;continue}
+  const dx=a[0]/m,dy=-a[1]/m,L=80,X=cx+L*dx,Y=cy+L*dy;
+  const labelX=Y>178?X+17:X+15*dx+(Math.abs(dx)<.2?12:0),labelY=Y>178?Y:Y+15*dy+5;
+  draw+=arrow(cx,cy,X,Y,color,key,3.6)+label(labelX,labelY,item.label,color);
+ }
+ if(depthVector){draw+=depth(cx,cy,depthVector.a[2],depthVector.color,13);draw+=label(cx+19,cy+20,depthVector.label,depthVector.color,'start')}
+ else draw+='<circle cx="'+cx+'" cy="'+cy+'" r="8" fill="'+INK+'" stroke="white" stroke-width="1.5"/><text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" fill="white" font-size="10" font-weight="800">'+(s.q===1?'+':'−')+'</text>';
+ const msg=showForce?(r.zero?'F = 0 · no initial deflection':'F: '+name(r.F)):'Predict the force direction';
+ draw+='<rect x="45" y="202" width="270" height="27" rx="9" fill="#fff" stroke="#dce6eb"/>'+label(180,220,msg,showForce?RED:INK);
+ svg.innerHTML=draw;
+ svg.setAttribute('aria-label',particle(s)+', velocity '+(s.v==='zero'?'zero':directions[s.v].name)+', magnetic field '+(s.b==='zero'?'zero':directions[s.b].name)+(showForce?', force '+name(r.F):', predict the force'));
+}
+function description(s,r){
+ if(s.v==='zero')return 'The particle is at rest. The magnetic force is zero.';
+ if(s.b==='zero')return 'The magnetic field is zero. The magnetic force is zero.';
+ if(r.zero)return r.theta===0?'v and B are parallel. Their cross product is zero.':'v and B are antiparallel. Their cross product is zero.';
+ return s.q===1?'Positive charge: keep the right-hand-rule direction.':'Negative charge: reverse the right-hand-rule direction.';
+}
+function stepsFor(s){
+ const r=result(s),first='Identify v: '+(s.v==='zero'?'at rest':directions[s.v].name)+'.<br>Identify B: '+(s.b==='zero'?'no field':directions[s.b].name)+'.';
+ if(r.zero)return [first,'F⃗ = q(v⃗ × B⃗)',description(s,r),'<strong>F = 0 N; no initial magnetic deflection.</strong>'];
+ return [first,'Point your right-hand fingers along v and curl toward B.','The thumb gives v × B: <strong>'+name(r.P)+'</strong>.',s.q===1?'q &gt; 0: keep this direction.':'q &lt; 0: reverse this direction.','<strong>Initial force: '+name(r.F)+'.</strong>'];
+}
+function render(){
+ const s=get(),r=result(s);diagram($('mainDiagram'),s,true);
+ $('chargeRead').textContent=particle(s);$('forceRead').textContent=r.zero?'F = 0':'F: '+name(r.F);$('forceDirection').textContent=name(r.F);$('status').textContent=description(s,r);
+ const rows=[['Velocity v',s.v==='zero'?'At rest':directions[s.v].name],['Magnetic field B',s.b==='zero'?'Zero field':directions[s.b].name],['Angle between v and B',r.theta===null?'Undefined (zero vector)':r.theta+'°'],['Charge sign',s.q===1?'Positive (+)':'Negative (−)'],['v × B (right-hand rule)',r.zero?'Zero vector':name(r.P)],['Actual force F',name(r.F)],['Force perpendicular to v and B',r.zero?'Not applicable (zero force)':'Yes']];
+ $('readings').innerHTML=rows.map(([k,v])=>'<div class="metric"><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('');
+ $('steps').innerHTML=stepsFor(s).map(t=>'<li>'+t+'</li>').join('');
+}
+for(const id of ['particle','velocity','field'])$(id).addEventListener('input',render);
+for(const b of document.querySelectorAll('[data-case]'))b.onclick=()=>setState(states[b.dataset.case]);
+$('reset').onclick=()=>setState(states.a);
+const tests=[
+ {title:'(a) Positive charge with B into the page',state:states.a,opts:['Up','Down','Into the page'],why:'A positive charge moving right through B into the page has an upward magnetic force.'},
+ {title:'(b) Negative charge moving left, B upward',state:states.b,opts:['Into the page','Out of the page','Down'],why:'For a positive charge, left × up points into the page. Reverse it for the electron: out of the page.'},
+ {title:'(c) Positive charge moving opposite to B',state:states.c,opts:['Left','Right','Zero force'],why:'The vectors are antiparallel (θ = 180°). sin 180° = 0, so there is no magnetic deflection.'},
+ {title:'(d) Positive charge moving upward, B at 45°',state:states.d,opts:['Into the page','Out of the page','Up-right'],why:'Only the rightward component of B contributes. Up × right points into the page.'}
+];
+for(const [i,item] of tests.entries()){
+ const card=document.createElement('article');card.className='test-card';const h=document.createElement('h3');h.textContent=item.title;
+ const wrap=document.createElement('div');wrap.className='mini visual';
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id='testDiagram'+i;svg.setAttribute('viewBox','0 0 360 238');svg.setAttribute('role','img');wrap.append(svg);diagram(svg,item.state,false);
+ const actions=document.createElement('div');actions.className='actions';const fb=document.createElement('p');fb.className='feedback';fb.setAttribute('role','status');
+ const link=document.createElement('a');link.href='#experiment';link.className='jump';link.textContent='Try this setup in the experiment ↑';link.hidden=true;
+ link.onclick=()=>{setState(item.state);$('returnPrediction').hidden=false};
+ item.opts.forEach(opt=>{const b=document.createElement('button');b.className='answer-btn';b.textContent=opt;b.setAttribute('aria-pressed','false');
+ b.onclick=()=>{for(const x of actions.children)x.setAttribute('aria-pressed',String(x===b));const ok=opt===name(result(item.state).F);fb.textContent=(ok?'Correct! ':'Not quite. ')+item.why;fb.classList.toggle('retry',!ok);diagram(svg,item.state,true);setState(item.state);link.hidden=false;$('returnPrediction').hidden=false};actions.append(b)});
+ card.append(h,wrap,actions,fb,link);$('tests').append(card);
+}
+const questions=[
+ {q:'A proton moves out of the page in a magnetic field pointing left. In which direction is its force?',state:{q:1,v:'out',b:'left'},opts:['Up','Down','Right']},
+ {q:'An electron moves upward in a magnetic field directed into the page. What is the force direction?',state:{q:-1,v:'up',b:'in'},opts:['Left','Right','Into the page']},
+ {q:'A proton moves right in a magnetic field pointing right. What is its initial magnetic deflection?',state:{q:1,v:'right',b:'right'},opts:['Zero force','Up','Down']},
+ {q:'An electron moves into the page in a field pointing right. Where does its magnetic force point?',state:{q:-1,v:'in',b:'right'},opts:['Down','Out of the page','Up']},
+ {q:'A proton moves left and the magnetic field points down. Which way does the force point?',state:{q:1,v:'left',b:'down'},opts:['Out of the page','Into the page','Left']},
+ {q:'An electron is at rest in a nonzero magnetic field. What is the magnetic force?',state:{q:-1,v:'zero',b:'up'},opts:['Up','Down','Zero force']}
+];
+let qi=0,solved=new Set(),checked=new Set(),finished=false;
+function updateProgress(){$('progress').textContent='Question '+(qi+1)+' of '+questions.length+' · '+solved.size+' correct'}
+function revealPractice(){diagram($('practiceDiagram'),questions[qi].state,true);$('practiceForceLegend').hidden=false}
+function quiz(){
+ const q=questions[qi];updateProgress();$('practice-question').textContent=q.q;$('practiceChoices').replaceChildren();$('feedback').textContent='';$('feedback').classList.remove('retry');$('solution').hidden=false;$('solution').open=false;$('practiceForceLegend').hidden=true;$('practiceDiagram').parentElement.hidden=false;diagram($('practiceDiagram'),q.state,false);
+ $('worked').innerHTML=stepsFor(q.state).map(t=>'<li>'+t+'</li>').join('');
+ for(const opt of q.opts){const b=document.createElement('button');b.className='answer-btn';b.textContent=opt;b.setAttribute('aria-pressed','false');
+ b.onclick=()=>{for(const x of $('practiceChoices').children)x.setAttribute('aria-pressed',String(x===b));checked.add(qi);const ok=opt===name(result(q.state).F);if(ok){solved.add(qi);revealPractice()}$('feedback').textContent=ok?(result(q.state).zero?'Correct! The magnetic force is zero.':'Correct! Compare your answer with the red force vector.'):'Not quite. Check the charge sign and try again, or open the explanation.';$('feedback').classList.toggle('retry',!ok);updateProgress();$('next').disabled=false};$('practiceChoices').append(b)}
+ $('next').textContent=qi===questions.length-1?'Finish practice':'Next question →';$('next').disabled=!checked.has(qi);
+}
+$('solution').addEventListener('toggle',()=>{if($('solution').open&&!finished)revealPractice()});
+$('next').onclick=()=>{
+ if(finished){finished=false;qi=0;solved=new Set();checked=new Set();quiz();return}
+ if(qi<questions.length-1){qi++;quiz();return}
+ finished=true;$('progress').textContent='Practice complete · '+solved.size+' of '+questions.length+' answered correctly';$('practice-question').textContent=solved.size===questions.length?'Excellent work. Continue to the component method in Lab 4.':'Review the explanations and retry to strengthen your understanding.';$('practiceChoices').replaceChildren();$('practiceDiagram').parentElement.hidden=true;$('feedback').textContent='';$('solution').hidden=true;$('next').textContent='Start again';
+};
+setState(states.a);quiz();
+</script>
+</body>
+</html>
