@@ -626,6 +626,149 @@ function seriesLab(){
  $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);draw();window.scrollTo({top:0,behavior:'instant'})
 }
 
+function parallelLab(){
+ $('app').innerHTML=`
+ <style>
+ #parallel .flow{stroke-dasharray:1 17;stroke-linecap:round;animation:parallelFlow 1s linear infinite}
+ @keyframes parallelFlow{to{stroke-dashoffset:-18}}
+ #parallel .actions{margin:12px 0}
+ #parallel .share{display:flex;height:18px;border-radius:6px;overflow:hidden;background:#e5ebf1}
+ #parallel .share span{transition:width .2s}
+ #parallel .branch{padding:10px 0;border-bottom:1px solid #dce5e9}
+ #parallel .branch:last-of-type{border-bottom:0}
+ #parallel .branch label{margin:6px 0}
+ #parallel .branch button{padding:5px 12px;min-height:38px}
+ #parallel .branchHead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+ #parallel .branchHead strong{font-size:.95rem}
+ #parallel .measurements{width:100%;border-collapse:collapse;text-align:center;font-size:.9rem}
+ #parallel .measurements td,#parallel .measurements th{padding:7px 2px;border-bottom:1px solid #e4e8ef}
+ #parallel .measurements th:first-child,#parallel .measurements td:first-child{text-align:left}
+ #parallel .measurements th{color:#53647a;font-weight:600}
+ #parallel #draw svg text{font-size:13px;font-family:system-ui,sans-serif}
+ #parallel #draw svg{display:block}
+ #parallel .readout{font-variant-numeric:tabular-nums}
+ @media(prefers-reduced-motion:reduce){#parallel .share span{transition:none}}
+ #parallel .control output{white-space:nowrap}
+ #parallel .note{font-size:.93rem}
+ #parallel .trial{margin-top:12px;border-top:1px solid #e6dacc;padding-top:12px}
+ #parallel .trial h3{margin-top:0}
+ #parallel .trial output{display:block}
+ #parallel .feedback{margin:8px 0}
+ #parallel #checkNum{font:inherit;max-width:100%;width:9rem;padding:10px;border:1px solid #96bcb6;border-radius:10px}
+ #parallel #progressText{color:#286963;font-weight:bold}
+ #parallel .compare button{flex:1 1 90px;padding:8px}
+ #parallel .compare small{display:block}
+ #parallel .readout{font-variant-numeric:tabular-nums}
+ #parallel #meterNote{margin-bottom:0}
+ #parallel .control{margin:12px 0}
+ @media(max-width:740px){#parallel .panel{padding:14px}#parallel .layout{gap:12px}#parallel .actions{gap:6px}}
+
+
+
+ </style>
+ <div id="parallel"><header class="hero">
+ <div class="eyebrow">Interactive laboratory 04 · Slides 17–20, 23–25</div>
+ <h1>Resistors in Parallel</h1>
+ <p>Three branches share the same voltage. Which draws the most current? Open a switch and watch what happens to the other branches.</p>
+ <span class="eq">ΔV₁ = ΔV₂ = ΔV₃ (all closed)</span> <span class="eq">I = I₁ + I₂ + I₃</span></header>
+ <div class="layout" id="experiment"><section class="panel"><h2>1. Trace the separate paths</h2>
+ <div class="visual"><div class="readout"><span id="req"></span><strong id="cur"></strong></div><div id="draw"></div></div>
+ <p class="note">The two vertical rails are the same two nodes for every branch. Orange dots show conventional current and disappear from any open branch. Animation is illustrative.</p>
+ <div class="actions"><button id="pause" class="secondary"></button><button class="secondary" id="combine"></button></div>
+ <h3>Compare branch readings</h3>
+ <table class="measurements"><thead><tr><th>Branch</th><th>Voltage*</th><th>Current</th><th>Power</th></tr></thead><tbody id="readings"></tbody></table>
+ <p class="note">*Voltage across each resistor. An open switch gives zero resistor voltage and the full supply voltage across the switch.</p>
+ <h3 style="margin-bottom:6px">Share of total power</h3><div class="share" id="bar" aria-hidden="true"></div>
+ <p class="note" id="comparison" role="status"></p></section>
+ <section class="panel" id="controls"><h2>2. Change one branch</h2>
+ <label class="control"><span>Ideal battery voltage <output id="vo"></output></span><input id="v" type="range" min="1" max="48" value="18"></label>
+ <div id="branchControls"></div>
+ <p class="note">Opening one branch leaves the others connected across the same ideal battery. Reset restores the lecture example.</p>
+ <button id="reset" class="secondary">Reset to slide 23</button></section></div>
+ <section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Each test starts from the 18 V example, with three closed branches of 3 Ω, 6 Ω and 9 Ω. Choose an answer to see the result.</p><div id="trials"></div></section>
+ <div class="layout"><section class="panel"><h2>4. Follow the calculations</h2>
+ <h3>Equivalent resistance</h3><ol class="steps" id="sumSteps"></ol>
+ <h3>Current in each branch</h3><ol class="steps" id="currentSteps"></ol>
+ <h3>Power in each branch</h3><ol class="steps" id="powerSteps"></ol>
+ <p class="note">Calculations use full precision. Displayed results are rounded. When all switches are open, the network has no conducting path.</p></section>
+ <section class="panel"><h2>5. Try it yourself</h2><div id="tabs" class="actions"></div><p id="progressText" role="status"></p>
+ <p id="question"></p><form id="numeric" class="actions"><label><input type="text" id="checkNum" inputmode="decimal" required aria-label="Numerical answer"> <span id="unit"></span></label><button>Check</button></form>
+ <p class="feedback" id="feedback" role="status"></p>
+ <details id="solution"><summary>Worked solution</summary><ol class="steps" id="worked"></ol></details>
+ <div class="actions"><button id="nextProblem" class="secondary"></button></div></section></div>
+ <nav class="lab-nav"><a href="#lab-03">← Lab 3</a><a href="#lab-05">Lab 5 →</a></nav></div>`;
+ const put=(id,x)=>$(id).textContent=x,steps=(id,rows)=>$(id).innerHTML=rows.map(x=>'<li>'+x+'</li>').join('');
+
+
+
+ const sub=['₁','₂','₃'],colors=['#14796f','#705399','#ac4b27'],ids=['a','b','c'];
+ let active=[true,true,true],combined=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ $('branchControls').innerHTML=ids.map((id,j)=>'<div class="branch"><div class="branchHead"><strong style="color:'+colors[j]+'">Branch '+(j+1)+'</strong><button class="secondary" id="switch'+j+'" aria-pressed="true"></button></div><label class="control"><span>Resistance R'+sub[j]+' <output id="'+id+'o"></output></span><input id="'+id+'" type="range" min="1" max="20" value="'+[3,6,9][j]+'"></label></div>').join('');
+ function draw(){
+ const v=+$('v').value,rs=ids.map(id=>+$(id).value),G=rs.reduce((t,r,j)=>t+(active[j]?1/r:0),0),R=G?1/G:Infinity,ii=rs.map((r,j)=>active[j]?v/r:0),ss=ii.reduce((a,b)=>a+b,0),pp=ii.map(x=>v*x);
+ put('vo',v+' V');ids.forEach((id,j)=>{put(id+'o',rs[j]+' Ω');put('switch'+j,active[j]?'Open branch':'Close branch');$('switch'+j).setAttribute('aria-pressed',String(active[j]))});
+ put('req','Rₑq = '+(G?F(R)+' Ω':'∞ (open)'));put('cur','I = '+F(ss)+' A');
+ put('pause',paused?'Play dots':'Pause dots');$('pause').disabled=!G;
+ put('combine',combined?'Show branches':'Show equivalent');$('combine').setAttribute('aria-pressed',String(combined));$('combine').disabled=false;
+ const rows=combined?[{r:R,I:ss,on:!!G,c:teal,label:'Rₑq',y:101}]:rs.map((r,j)=>({r,I:ii[j],on:active[j],c:colors[j],label:'R'+sub[j],y:47+61*j}));
+ const top=rows[0].y,bot=rows[rows.length-1].y;
+ let g=path('M30 '+top+'V238H174 M186 238H330V'+top)+path('M174 221V255M186 229V247',purple,3)+txt(160,226,'+',purple)+txt(200,226,'−',purple)+txt(180,270,v+' V',purple);
+ function animate(d,n){return n?'<path class="flow" d="'+d+'" fill="none" stroke="#e56717" stroke-width="4.5" style="animation-duration:'+(1.6/(1+Math.sqrt(n)))+'s;animation-play-state:'+(paused?'paused':'running')+'"/>':''}
+ rows.forEach(({r,I,on,c,label,y},j)=>{
+ const left='M30 '+y+'H67',right='M99 '+y+'H158l5 -7 8 14 8 -14 8 14 8 -14 8 14 5 -7H330';
+ g+=path(left)+path(right)+path(on?'M67 '+y+'H99':'M67 '+y+'L96 '+(y-19),on?teal:'#77869b',3)+dot(67,y)+dot(99,y)+dot(30,y)+dot(330,y)+path('M158 '+y+'l5 -7 8 14 8 -14 8 14 8 -14 8 14 5 -7',c,4);
+ g+=txt(183,y-16,label+' = '+(Number.isFinite(r)?F(r)+' Ω':'∞'),c)+txt(270,y-16,F(I)+' A',orange);
+ if(on)g+=animate(left+'H99'+right.slice(right.indexOf('H158')),I)+path('M267 '+(y-6)+'l9 6 -9 6',orange,3);
+ });
+ for(let j=rows.length-1;j>=0;j--){
+ let y=rows[j].y,end=j===rows.length-1?238:rows[j+1].y;
+ // Rail current below a junction is the sum of all branches above it.
+ const rail=rows.slice(0,j+1).reduce((n,x)=>n+x.I,0);
+ g+=animate('M30 '+end+'V'+y,rail)+animate('M330 '+y+'V'+end,rail);
+ }
+ if(G)g+=animate('M174 238H30',ss)+animate('M330 238H186',ss);
+ g+=txt(83,211,'Total '+F(ss)+' A',orange);
+ $('draw').innerHTML='<svg viewBox="0 0 360 282" role="img" aria-label="'+(combined?'Equivalent circuit. ':'Three parallel branches. ')+ 'Total current '+F(ss)+' amperes. '+v+' volts across the network.">'+g+'</svg>';
+ const totalPower=pp.reduce((a,b)=>a+b,0);
+ $('readings').innerHTML=rs.map((r,j)=>'<tr><td style="color:'+colors[j]+'"><b>R'+sub[j]+'</b>'+(active[j]?'':' (open)')+'</td><td>'+(active[j]?v:0)+' V</td><td>'+F(ii[j])+' A</td><td>'+F(pp[j])+' W</td></tr>').join('')+'<tr><td><b>Total</b></td><td>'+v+' V</td><td><b>'+F(ss)+' A</b></td><td><b>'+F(totalPower)+' W</b></td></tr>';
+ $('bar').innerHTML=pp.map((p,j)=>'<span style="width:'+(totalPower?100*p/totalPower:0)+'%;background:'+colors[j]+'"></span>').join('');
+ const count=active.filter(Boolean).length;
+ put('comparison',!G?'All branches are open. No current flows.':combined?'The equivalent resistor draws the same total current and power as the original network. The table keeps the original branch readings for comparison.':count===1?'Only one branch conducts. Its resistance is the equivalent resistance.':'Each closed branch receives '+v+' V. Lower resistance means more current and more power. The total current is the sum of the branch currents.');
+ steps('sumSteps',G?['1/Rₑq = sum of reciprocals of closed branch resistances','1/Rₑq = '+rs.filter((_,j)=>active[j]).map(r=>'1/'+r).join(' + '),'1/Rₑq ≈ '+F(G)+' Ω⁻¹','Rₑq ≈ '+F(R)+' Ω']:['All branches are open.','Total conductance = 0 Ω⁻¹','Rₑq = ∞']);
+ steps('currentSteps',[...rs.map((r,j)=>'I'+sub[j]+' = '+(active[j]?v+' / '+r+' ≈ '+F(ii[j])+' A':'0 A (open branch)')),'I = I₁ + I₂ + I₃','I ≈ '+ii.map(F).join(' + ')+' = '+F(ss)+' A']);
+ steps('powerSteps',[...rs.map((r,j)=>'P'+sub[j]+' = I²R ≈ '+F(ii[j])+'² × '+r+' = '+F(pp[j])+' W'),'Ptotal = P₁ + P₂ + P₃','Ptotal ≈ '+pp.map(F).join(' + ')+' = '+F(totalPower)+' W','Check: Psource = ΔV × I ≈ '+v+' × '+F(ss)+' = '+F(v*ss)+' W']);
+ }
+ ['v',...ids].forEach(id=>$(id).oninput=draw);
+ ids.forEach((id,j)=>$('switch'+j).onclick=()=>{active[j]=!active[j];combined=false;draw()});
+ $('pause').onclick=()=>{paused=!paused;draw()};$('combine').onclick=()=>{combined=!combined;draw()};
+ function preset(n){$('v').value=18;ids.forEach((id,j)=>$(id).value=[3,6,n===2?3:9][j]);active=[true,true,n!==1];combined=false;draw()}
+ $('reset').onclick=()=>{preset(0);document.querySelectorAll('#trials button').forEach(b=>b.setAttribute('aria-pressed','false'));document.querySelectorAll('#trials output').forEach(o=>o.textContent='')};
+ [
+ ['Which branch receives the most power?',['3 Ω','6 Ω','9 Ω'],0,0,'At the same 18 V, P = V²/R. The 3 Ω branch receives 108 W, the 6 Ω branch 54 W, and the 9 Ω branch 36 W.'],
+ ['Open the 9 Ω branch. What happens to current in the 6 Ω branch?',['It falls to 0 A','It stays 3 A','It rises to 5 A'],1,1,'Its voltage is still 18 V, so I₂ = 18/6 = 3 A. Total current falls from 11 A to 9 A.'],
+ ['Change the 9 Ω branch to 3 Ω. How much total current flows?',['11 A','12 A','15 A'],2,2,'The first and third branches each draw 6 A; the middle branch draws 3 A. The sum is 15 A.']
+ ].forEach(([q,opts,key,r,why])=>{
+ const item=document.createElement('article');item.className='trial';item.innerHTML='<h3>'+q+'</h3><div class="actions"></div><output></output>';
+ opts.forEach((a,k)=>{let b=document.createElement('button');b.className='secondary';b.textContent=a;b.onclick=()=>{preset(r);item.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));item.lastChild.textContent=(k===key?'Correct. ':'Look again. ')+why};item.children[1].append(b)});$('trials').append(item)
+ });
+
+
+
+ const qs=[
+ ['An 8 Ω resistor and a 24 Ω resistor are in parallel. Find their equivalent resistance.','Ω',6,['1/Rₑq = 1/8 + 1/24','Rₑq = (8 × 24) / (8 + 24) = 6 Ω']],
+ ['A 4 Ω branch and a 12 Ω branch are connected in parallel across 12 V. Find the total current.','A',4,['I₁ = 12 / 4 = 3 A','I₂ = 12 / 12 = 1 A','I = 3 + 1 = 4 A']],
+ ['Three parallel resistors of 3 Ω, 6 Ω and 9 Ω are connected to 18 V. Find the power in the 6 Ω branch.','W',54,['ΔV₂ = 18 V','P₂ = ΔV₂² / R₂','P₂ = 18² / 6 = 54 W']],
+ ['Two resistors of 2 Ω and 6 Ω are connected in parallel across 12 V. The 2 Ω branch is disconnected. Find the new total current.','A',2,['I₁ = 0 A','I₂ = 12 / 6 = 2 A','I = 0 + 2 = 2 A']]
+ ];
+ let k=0;const solved=new Set(),answers=[];
+ function progress(){put('progressText',solved.size+' of 4 solved');[...$('tabs').children].forEach((b,j)=>{b.textContent='Q'+(j+1)+(solved.has(j)?' ✓':'');b.setAttribute('aria-pressed',String(j===k))})}
+ function problem(j){k=j;const [q,u,val,work]=qs[j];put('question',q);put('unit',u);$('checkNum').value=answers[j]||'';put('feedback','');$('solution').open=false;steps('worked',work);put('nextProblem',j===3?'Back to question 1':'Next question →');progress()}
+ qs.forEach((_,j)=>{const b=document.createElement('button');b.className='secondary';b.onclick=()=>problem(j);$('tabs').append(b)});
+ $('checkNum').oninput=()=>{answers[k]=$('checkNum').value;put('feedback','')};
+ $('numeric').onsubmit=e=>{e.preventDefault();const ok=Number($('checkNum').value.trim())===qs[k][2];if(ok)solved.add(k);put('feedback',ok?'Correct. '+qs[k][2]+' '+qs[k][1]+'.':'Try again. Check the circuit and the requested unit.');$('feedback').classList.toggle('retry',!ok);progress()};
+ $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);draw();window.scrollTo({top:0,behavior:'instant'})
+}
+
 function route(){
  clearInterval(timer);
  const i=labs.findIndex((_,j)=>location.hash===link(j));
@@ -639,6 +782,7 @@ function route(){
  if(i===0){batteryLab();return}
  if(i===1){powerLab();return}
  if(i===2){seriesLab();return}
+ if(i===3){parallelLab();return}
  const [title,q,p,eq,controls,base,calc]=labs[i],test=tests[i],ex=practice[i];
  let values=base.slice();
  $('app').innerHTML='<header class="hero"><div class="eyebrow">Interactive laboratory '+num(i)+' · Slides '+p+'</div><h1>'+title+'</h1><p>'+q+'</p><span class="eq">'+eq+'</span></header><div class="layout"><section class="panel"><h2>1. Explore the model</h2><div class="visual"><div class="readout"><span id="first"></span><strong id="second"></strong></div><div id="draw"></div></div><p id="note"></p></section><section id="controls" class="panel"><h2>2. Change one quantity</h2>'+controls.map(([n,u,a,b,s],j)=>'<label class="control"><span>'+n+'<output id="o'+j+'"></output></span>'+(Array.isArray(u)?'<select>'+u.map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input type="range" min="'+a+'" max="'+b+'" step="'+s+'">')+'</label>').join('')+'<div class="actions"><button id="reset">Reset</button><span id="extra"></span></div></section></div><section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Start from the original settings. '+test[0]+'</p><div class="actions" id="opts"></div><p id="why" role="status"></p></section><div class="layout"><section class="panel"><h2>4. Follow the calculations</h2><p class="note">These steps follow your settings. Displayed results are rounded.</p><ol class="steps" id="steps"></ol></section><section class="panel" id="challenge"><h2>5. Try it yourself</h2><p>'+ex[0]+'</p><form class="actions"><label><input id="ans" type="text" aria-label="Your numerical answer" required> '+ex[1]+'</label><button>Check</button></form><p id="feedback" role="status"></p><details><summary>Worked solution</summary><ol class="steps">'+ex[3].split('|').map(s=>'<li>'+s+'</li>').join('')+'</ol></details></section></div><nav class="lab-nav"><a href="'+(i?link(i-1):'index.html')+'">← '+(i?'Lab '+i:'Chapter 28')+'</a><a href="'+(i===9?'practice_quiz.html':link(i+1))+'">'+(i===9?'Practice quiz':'Lab '+(i+2))+' →</a></nav>';
@@ -674,6 +818,7 @@ function route(){
 }
 window.onhashchange=route;route()
 </script></body></html>
+
 
 
 
