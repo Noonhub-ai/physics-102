@@ -1,1 +1,166 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Find the Angle from Magnetic Force | Physics 102</title><link rel="stylesheet" href="chapter.css"><style>[hidden]{display:none!important}.eq{margin:0 4px 5px 0}.layout .panel{min-width:0}canvas{max-width:600px;margin:auto}.panel article+article{border-top:1px solid #eee1d2;padding-top:12px}.control span{flex-wrap:wrap}.metric{flex-wrap:wrap}.practice input{max-width:100%}#tests .feedback:empty{display:none}#tests button{min-height:44px}</style></head><body data-lab="7"><div class="wrap"><nav><strong>PHYSICS 102 / CHAPTER 29</strong><div><a href="index.html">← All Chapter 29 labs</a> · <a href="../index.html">Course home</a></div></nav><header class="hero"><div class="eyebrow">Interactive Laboratory 07 · Magnetic Fields</div><h1 id="title">Find the Angle from Magnetic Force</h1><p class="subtitle" id="intro"></p><div id="equations"></div></header><main><div class="layout"><section class="panel"><h2>1. Explore the experiment</h2><div class="visual"><canvas id="diagram" width="720" height="456" role="img"></canvas></div><p class="note">The diagram is schematic. Use the controls and read the measurements below.</p><button id="play" hidden>Play slow motion</button></section><section class="panel"><h2>2. Experiment controls</h2><div id="controls"></div><button class="secondary" id="reset">Reset experiment</button></section></div><section class="panel" id="prediction"><h2>3. Make a prediction</h2><div id="tests"></div></section><div class="layout"><section class="panel"><h2>4. Live measurements</h2><dl id="readings"></dl></section><section class="panel"><h2>5. Calculate step by step</h2><details><summary>Show calculation steps</summary><ol id="steps" class="steps"></ol></details></section></div><section class="panel practice"><h2>6. Practice problems</h2><p id="progress" role="status"></p><p id="problem"></p><div class="actions" id="practiceChoices"></div><form id="numeric"><label for="answer" id="unit"></label><div class="actions"><input id="answer" required type="number" inputmode="decimal" step="any"><button>Check answer</button></div></form><p id="feedback" role="status" class="feedback"></p><details id="solution"><summary>Show worked solution</summary><ol id="worked" class="steps"></ol></details><button id="next" class="secondary">Next question →</button></section></main><nav class="lab-nav"><a href="lab_06.html">← Previous lab</a><a href="practice_quiz.html">Practice quiz →</a></nav></div><footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer><script src="labs.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9ff">
+<title>Lab 07 — Find the Angle from Magnetic Force | Physics 102</title>
+<link rel="stylesheet" href="chapter.css">
+<style>
+[hidden]{display:none!important}.hero .eq{margin:0 5px 5px 0}.layout .panel{min-width:0}
+svg{display:block;width:100%;height:auto;font:13px system-ui,sans-serif}.readout{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap;background:#ebf1fb;color:#514488;font-size:.9rem;font-weight:750;padding:10px 12px}.readout strong{color:#12655f}
+.angle-scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px}.angle-scenes.single{grid-template-columns:1fr}.angle-card{background:#fff;border:1px solid #dce8eb;border-radius:10px;min-width:0}.angle-card h3{font-size:.93rem;color:#26354a;text-align:center;margin:8px 0 0}.angle-card svg{max-width:320px;margin:auto}.angle-card svg text{paint-order:stroke;stroke:white;stroke-width:3px;stroke-linejoin:round}
+.legend{display:flex;gap:5px 12px;flex-wrap:wrap;justify-content:center;padding:8px 10px;font-size:.84rem;color:#53647a}.legend span{display:inline-flex;align-items:center;gap:5px}.swatch{width:15px;height:4px;display:inline-block;border-radius:3px}.swatch.dot{width:8px;height:8px;border-radius:50%}
+#graphBox{margin-top:12px}#forceGraph{max-width:540px;margin:auto}
+.control span{flex-wrap:wrap}.control output{white-space:nowrap}.control input[type=range]{min-height:40px}
+.force-entry{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.84rem;color:#53647a}.force-entry input{width:6.7rem}.force-entry label{font-weight:700}#forceHint{min-height:2.8em}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.presets button{font-size:.86rem;line-height:1.3;padding:8px 5px}
+.result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.result-grid div{padding:10px 8px;border-radius:10px;text-align:center;color:#773f36;background:#fff0e6;border:1px solid #efdbcf}.result-grid div+div{color:#345879;background:#e6eff9;border-color:#d5e2f3}.result-grid span,.result-grid strong{display:block;overflow-wrap:anywhere}.result-grid span{font-size:.82rem}
+.status{padding:11px 12px;background:#edf7f3;border:1px solid #d3e8df;border-radius:10px;color:#265950;font-size:.9rem}.status p{margin:5px 0;color:inherit}.status.invalid{background:#fff0e6;border-color:#efcfbf;color:#963d22}
+.no-solution{padding:14px;color:#963d22;text-align:center}.no-solution p{color:inherit;margin:6px 0}.note-small{font-size:.82rem;color:#53647a;padding:0 9px;text-align:center}
+#prediction article+article{border-top:1px solid #ead2bb;padding-top:13px;margin-top:15px}#prediction h3{margin:0 0 9px}
+.answer-btn[aria-pressed=true]{background:#226a67;color:white;border-color:#226a67}.feedback:empty{display:none}.feedback{min-height:0}.feedback.retry{color:#963d22}
+.metric{flex-wrap:wrap;gap:6px 12px}.metric dd{max-width:100%;overflow-wrap:anywhere}.calc{display:block;font-weight:700;margin:4px 0;overflow-wrap:anywhere}.steps strong{color:#1d635d}.quick{padding-left:20px}.quick li{margin:7px 0}.jump{font-weight:700;font-size:.9rem}.mobile-jump{display:none}@media(max-width:740px){.mobile-jump{display:block;margin:10px 0}}
+#answerLabel{display:block;margin-bottom:6px}#practice-question{font-weight:650;color:var(--ink)}#next{margin-top:12px}#next:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:960px){.angle-scenes{grid-template-columns:1fr}}
+@media(max-width:740px){header.hero{padding:4px 0 0}.layout{gap:10px;margin:12px 0}.panel{padding:16px}.readout{padding:8px 10px}.legend{font-size:.8rem}}
+</style>
+</head>
+<body data-lab="7"><div class="wrap">
+<nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 29</strong><div><a href="index.html">← All Chapter 29 labs</a> · <a href="../index.html">Course home</a></div></nav>
+<header class="hero"><div class="eyebrow">Interactive Laboratory 07 · Magnetic Fields</div>
+<h1>Find the Angle from Magnetic Force</h1><p class="subtitle">Work backward from a measured magnetic force to find the angle between the particle's velocity and the magnetic field. Why can one force magnitude give two different angles?</p>
+<div class="eq">F<sub>B</sub> = |q|vB sin θ</div><div class="eq">sin θ = F<sub>B</sub>/(|q|vB)</div><div class="eq">θ₂ = 180° − θ₁</div>
+</header>
+<main><noscript>Enable JavaScript to use the lab and check your answers.</noscript>
+<div class="layout" id="experiment">
+<section class="panel"><h2>1. Explore the possible angles</h2><a href="#controls" class="jump mobile-jump">Change measurements ↓</a>
+<p class="note">B points right. The measured force depends on the velocity component perpendicular to B. Compare the possible velocity directions below.</p>
+<div class="visual">
+<div class="readout"><span id="solutionCount" role="status"></span><strong id="angleSummary"></strong></div>
+<div class="angle-scenes" id="scenes"></div>
+<div class="no-solution" id="noSolution" hidden><strong>No physical angle exists</strong><p>The measured force is greater than the maximum magnetic force.</p></div>
+<div class="legend" id="diagramLegend"><span><i class="swatch" style="background:#287a77"></i>Magnetic field B</span><span><i class="swatch" style="background:#3466a0"></i>Velocity v</span><span><i class="swatch" style="background:#b34b35"></i>Perpendicular component</span></div></div>
+<p class="note" id="angleNote"></p>
+<div class="visual" id="graphBox"><div class="readout"><span>Force versus angle</span><strong id="graphRatio"></strong></div>
+<svg id="forceGraph" viewBox="0 0 420 248" role="img" aria-label="Normalized magnetic force as a function of the angle"></svg>
+<div class="legend"><span><i class="swatch" style="background:#3466a0"></i>sin θ</span><span><i class="swatch" style="background:#b34b35"></i><b style="font-weight:400">Measured F<sub>B</sub>/F<sub>max</sub></b></span><span><i class="swatch dot" style="background:#b34b35"></i>Solutions</span></div></div>
+<p id="graphNote" class="note"></p>
+<a id="returnPrediction" href="#prediction" class="jump" hidden>← Back to predictions</a>
+</section>
+<section class="panel" id="controls"><h2>2. Change the measurements</h2>
+<p class="note">A proton moves in a uniform magnetic field; |q| = 1.60 × 10⁻¹⁹ C. Only the force magnitude is given.</p>
+<label for="speed" class="control"><span>Speed v <output id="vOut"></output></span><input id="speed" type="range" min="1" max="8" step=".5" value="4"></label>
+<label for="B" class="control"><span>Magnetic field B <output id="bOut"></output></span><input id="B" type="range" min=".2" max="2" step=".1" value="1.7"></label>
+<label for="F" class="control"><span><b>Measured force F<sub>B</sub></b> <output id="fOut"></output></span><input id="F" type="range" min="0" max="32" step=".01" value="8.2"></label>
+<div class="force-entry"><label for="forceNumber">Exact coefficient</label><input id="forceNumber" type="number" min="0" max="32" step=".01" inputmode="decimal" value="8.2" aria-describedby="forceUnit"><span id="forceUnit">× 10⁻¹³ N</span></div>
+<p id="forceHint" class="note">Enter a value from 0 to 32 (up to two decimals).</p>
+<div class="result-grid"><div><span>Maximum force</span><strong id="maxForce"></strong></div><div><span>F<sub>B</sub>/F<sub>max</sub></span><strong id="ratio"></strong></div></div>
+<div class="status" id="statusBox" role="status"><strong id="statusTitle"></strong><p id="statusText"></p></div>
+<h3>Try a special case</h3>
+<div class="presets"><button data-preset="zero">Zero force</button><button data-preset="half">Half of maximum</button><button data-preset="max">Maximum force</button><button data-preset="above">Above maximum</button><button data-preset="lecture">Lecture problem 6</button></div>
+<p class="note">The first four presets keep your current speed and field.</p><a href="#experiment" class="jump mobile-jump">See updated angles ↑</a>
+<button id="reset" class="secondary" style="margin-top:10px">Reset experiment</button>
+</section></div>
+<section class="panel" id="prediction"><h2>3. Make a prediction</h2><div id="tests"></div></section>
+<div class="layout"><section class="panel"><h2>4. Live measurements</h2><dl id="readings"></dl><h3>Quick review</h3>
+<ul class="quick"><li>0 ≤ θ ≤ 180° (the angle between the two vectors).</li><li>F<sub>B</sub> = 0: θ = 0° or 180° when v and B are nonzero.</li><li>0 &lt; F<sub>B</sub> &lt; F<sub>max</sub>: two supplementary angles.</li><li>F<sub>B</sub> = F<sub>max</sub>: one angle, 90°.</li><li>F<sub>B</sub> &gt; F<sub>max</sub>: no physical solution.</li></ul></section>
+<section class="panel"><h2>5. Calculate step by step</h2><p class="note">Using your current values.</p><details open><summary>Show calculation steps</summary><ol id="steps" class="steps"></ol></details>
+<details><summary>Lecture problem 6 — find both angles</summary><p>A proton moves at 4.00 × 10⁶ m/s in a 1.70 T field and experiences a magnetic force of 8.20 × 10⁻¹³ N.</p><ol class="steps"><li>F<sub>B</sub> = |q|vB sin θ</li><li>sin θ = (8.20 × 10⁻¹³) / [(1.60 × 10⁻¹⁹)(4.00 × 10⁶)(1.70)]</li><li>sin θ ≈ 0.7537</li><li>θ₁ = sin⁻¹(0.7537) ≈ 48.9°</li><li>θ₂ = 180° − θ₁ ≈ 131°</li><li><strong>θ ≈ 48.9° or 131°</strong></li></ol><button class="secondary" data-preset="lecture">Load lecture values</button><p class="note">Make sure your calculator is in degree mode.</p></details></section></div>
+<section class="panel practice"><h2>6. Practice problems</h2><p id="progress" role="status"></p><p id="practice-question"></p><div class="actions" id="practiceChoices"></div><form id="numeric"><label for="answer" id="answerLabel"></label><div class="actions"><input id="answer" required type="number" inputmode="decimal" step="any"><button>Check answer</button></div></form><p id="feedback" class="feedback" role="status"></p><details id="solution"><summary>Show worked solution</summary><ol id="worked" class="steps"></ol></details><button id="next" class="secondary">Next question →</button></section>
+</main><nav class="lab-nav" aria-label="Lab navigation"><a href="lab_06.html">← Previous lab</a><a href="practice_quiz.html">Practice center →</a></nav></div>
+<footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),q=1.60e-19,initial={speed:4,B:1.7,F:8.2};
+const fmt=n=>Number(n.toPrecision(5)).toString(),dec=n=>Number(n.toFixed(2)).toString(),rad=Math.PI/180;
+const angleText=a=>{let t=a.toFixed(1);if(a!==0&&a!==90&&a!==180&&[0,90,180].some(b=>Math.abs(a-b)<.05))t=a.toFixed(3);return Number(t).toString()+'°'};
+function readState(){return {speed:+$('speed').value,B:+$('B').value,F:+$('F').value}}
+function calculate(s){
+ const max=q*(s.speed*1e6)*s.B*1e13,ratio=s.F/max,valid=ratio<=1+1e-12,peak=valid&&Math.abs(ratio-1)<1e-12;
+ const lo=valid?Math.asin(Math.min(1,ratio))/rad:null;
+ const angles=!valid?[]:peak?[90]:[lo,180-lo];
+ return {max,ratio,valid,peak,angles,perp:valid?s.speed*Math.min(1,ratio)*1e6:null}
+}
+const maxFor=s=>calculate(s).max;
+function setState(s){$('speed').value=s.speed;$('B').value=s.B;$('F').value=s.F;$('forceNumber').value=dec(+$('F').value);$('forceNumber').removeAttribute('aria-invalid');$('forceHint').textContent='Enter a value from 0 to 32 (up to two decimals).';render()}
+function preset(key){
+ if(key==='lecture'){setState(initial);return}
+ const s=readState(),max=maxFor(s),f=key==='zero'?0:key==='half'?max/2:key==='max'?max:max+Math.max(.2,.2*max);setState({...s,F:Math.min(32,Math.round(f*100)/100)})
+}
+function angleScene(a,i,one){
+ const c=Math.cos(a*rad),s=Math.sin(a*rad),ox=150,oy=144,L=100,x=ox+L*c,y=oy-L*s,arcR=31,ax=ox+arcR*c,ay=oy-arcR*s,precise=angleText(a);
+ const isZero=a===0||a===180,vy=oy-10, labelX=isZero?x+(a===0?-9:9):x+(c<-.15?-9:c>.15?9:10),labelY=isZero?y-12:y-9;
+ const arc=a>0?'<path d="M'+(ox+arcR)+' '+oy+' A '+arcR+' '+arcR+' 0 0 0 '+ax+' '+ay+'" fill="none" stroke="#74529f" stroke-width="2"/>':'';
+ const thetaX=ox+50*Math.cos(a*rad/2),thetaY=oy-50*Math.sin(a*rad/2)-(a===0?9:0);
+ const proj=!isZero?'<path d="M'+x+' '+y+' L'+x+' '+oy+' M'+ox+' '+y+' L'+x+' '+y+'" stroke="#b34b35" stroke-width="1.7" stroke-dasharray="4 4" fill="none"/>':'';
+ const title=one?'Only angle':i===0?'Angle 1':'Angle 2';
+ return '<article class="angle-card"><h3>'+title+': '+precise+'</h3><svg viewBox="0 0 300 174" role="img" aria-label="'+title+': '+precise+' between velocity and field"><defs><marker id="b'+i+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#287a77"/></marker><marker id="v'+i+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#3466a0"/></marker></defs><line x1="20" y1="'+oy+'" x2="281" y2="'+oy+'" stroke="#dce5ec" stroke-width="1.2" stroke-dasharray="4 4"/>'+proj+'<line x1="'+ox+'" y1="'+oy+'" x2="281" y2="'+oy+'" stroke="#287a77" stroke-width="3.5" marker-end="url(#b'+i+')"/><text x="280" y="'+vy+'" fill="#287a77" text-anchor="end" font-weight="800">B</text>'+arc+'<line x1="'+ox+'" y1="'+oy+'" x2="'+x+'" y2="'+y+'" stroke="#3466a0" stroke-width="3.5" marker-end="url(#v'+i+')"/><circle cx="'+ox+'" cy="'+oy+'" r="3" fill="#26354a"/><text x="'+labelX+'" y="'+labelY+'" fill="#3466a0" font-weight="800">v</text><text x="'+thetaX+'" y="'+thetaY+'" fill="#74529f" text-anchor="middle" font-weight="750" font-size="12">'+precise+'</text></svg></article>'
+}
+const plot={left:48,right:400,top:22,bottom:205,maxY:1.18};
+const X=a=>plot.left+a/180*(plot.right-plot.left),Y=r=>plot.bottom-r/plot.maxY*(plot.bottom-plot.top);
+function drawGraph(r){
+ let html='<rect width="420" height="248" fill="#f8fbfe"/>';
+ for(const y of [0,.5,1])html+='<line x1="'+plot.left+'" y1="'+Y(y)+'" x2="'+plot.right+'" y2="'+Y(y)+'" stroke="#dce5ec"/><text x="'+(plot.left-9)+'" y="'+(Y(y)+4)+'" text-anchor="end" font-size="12" fill="#53647a">'+y+'</text>';
+ for(const a of [0,30,60,90,120,150,180])html+='<line x1="'+X(a)+'" y1="'+plot.top+'" x2="'+X(a)+'" y2="'+plot.bottom+'" stroke="#e8edf3"/><text x="'+X(a)+'" y="'+(plot.bottom+17)+'" text-anchor="middle" font-size="11" fill="#53647a">'+a+'°</text>';
+ html+='<path d="M'+plot.left+' '+plot.top+'V'+plot.bottom+'H'+plot.right+'" stroke="#657b9a" stroke-width="1.5" fill="none"/><text x="'+((plot.left+plot.right)/2)+'" y="243" text-anchor="middle" font-weight="700" font-size="12" fill="#53647a">Angle θ</text><text x="12" y="12" font-size="12" font-weight="700" fill="#53647a">F<tspan font-size="9" baseline-shift="sub">B</tspan> / F<tspan font-size="9" baseline-shift="sub">max</tspan></text>';
+ let d='';for(let a=0;a<=180;a++){d+=(a===0?'M':'L')+X(a).toFixed(2)+' '+Y(Math.sin(a*rad)).toFixed(2)}
+ html+='<path d="'+d+'" stroke="#3466a0" stroke-width="3" fill="none"/>';
+ if(r.ratio<=plot.maxY){html+='<line x1="'+plot.left+'" y1="'+Y(r.ratio)+'" x2="'+plot.right+'" y2="'+Y(r.ratio)+'" stroke="#b34b35" stroke-width="2" stroke-dasharray="6 4"/>'}
+ for(const a of r.angles){const y=Y(Math.min(1,r.ratio));html+='<line x1="'+X(a)+'" y1="'+y+'" x2="'+X(a)+'" y2="'+plot.bottom+'" stroke="#b34b35" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="'+X(a)+'" cy="'+y+'" r="4" fill="#b34b35" stroke="#fff" stroke-width="1.2"/>'}
+ $('forceGraph').innerHTML=html;
+ $('forceGraph').setAttribute('aria-label','Force divided by maximum force versus angle. Measured ratio '+fmt(r.ratio)+'. '+(r.valid?'Intersections at '+r.angles.map(angleText).join(' and '):'No intersections.'));
+ $('graphNote').textContent=r.valid?'The red line crosses the sine curve '+(r.peak?'once at the peak.':'at both possible angles.')+' The intersections are the solutions.':r.ratio<=plot.maxY?'The measured force is above the peak of the sine curve, so there is no intersection.':'The measured force is above the plot range and the curve’s maximum; no angle is possible.';
+}
+function render(){
+ const s=readState(),r=calculate(s),angles=r.angles.map(angleText);
+ $('vOut').textContent=fmt(s.speed)+' × 10⁶ m/s';$('bOut').textContent=fmt(s.B)+' T';$('fOut').textContent=dec(s.F)+' × 10⁻¹³ N';
+ $('maxForce').textContent=dec(r.max)+' × 10⁻¹³ N';$('ratio').textContent=fmt(r.ratio);$('graphRatio').textContent='Ratio = '+fmt(r.ratio);
+ $('solutionCount').textContent=r.valid?(r.peak?'One possible angle':'Two possible angles'):'No physical solution';$('angleSummary').textContent=r.valid?angles.join(' or '):'Fᴮ > Fmax';
+ $('scenes').hidden=!r.valid;$('noSolution').hidden=r.valid;$('diagramLegend').hidden=!r.valid;
+ $('scenes').classList.toggle('single',r.peak);$('scenes').innerHTML=r.angles.map((a,i)=>angleScene(a,i,r.peak)).join('');
+ $('angleNote').textContent=!r.valid?'Check the measured force, speed and field. The force magnitude cannot exceed |q|vB.':r.peak?'At 90°, all of the velocity is perpendicular to the field. The magnetic force is maximum.':s.F===0?'Parallel and antiparallel velocities have no perpendicular component. The field exerts no magnetic force.':'The two velocities have the same perpendicular component (red dashed projection). The parallel components point in opposite directions. Only the angle is determined, not the full three-dimensional direction.';
+ $('statusBox').classList.toggle('invalid',!r.valid);
+ $('statusTitle').textContent=!r.valid?'Impossible measurement':r.peak?'Maximum force — one angle':s.F===0?'Zero force — two angles':'Two valid solutions';
+ $('statusText').textContent=!r.valid?'Fᴮ / Fmax > 1. The sine of a real angle cannot exceed 1.':r.peak?'sin θ = 1, so θ = 90°.':s.F===0?'sin θ = 0, so θ = 0° or 180°.':'sin θ has the same value at θ and 180° − θ.';
+ const rows=[['Charge magnitude','1.60 × 10⁻¹⁹ C'],['Speed',fmt(s.speed)+' × 10⁶ m/s'],['Magnetic field',fmt(s.B)+' T'],['Measured force',dec(s.F)+' × 10⁻¹³ N'],['Maximum force',dec(r.max)+' × 10⁻¹³ N'],['sin θ',r.valid?fmt(Math.min(1,r.ratio)):'Undefined (ratio > 1)'],['Possible angles',r.valid?angles.join(' or '):'None'],['Perpendicular speed',r.valid?fmt(r.perp/1e6)+' × 10⁶ m/s':'Not physical']];
+ $('readings').innerHTML=rows.map(([a,b])=>'<div class="metric"><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('');
+ const steps=[
+  'Maximum magnetic force:<span class="calc">F<sub>max</sub> = |q|vB</span><span class="calc">= (1.60 × 10⁻¹⁹)('+fmt(s.speed)+' × 10⁶)('+fmt(s.B)+')</span><span class="calc">= '+dec(r.max)+' × 10⁻¹³ N</span>',
+  'Divide by the maximum:<span class="calc">sin θ = F<sub>B</sub>/F<sub>max</sub></span><span class="calc">= ('+dec(s.F)+' × 10⁻¹³) / ('+dec(r.max)+' × 10⁻¹³)</span><span class="calc">≈ '+fmt(r.ratio)+'</span>',
+  !r.valid?'Check the result:<span class="calc">F<sub>B</sub>/F<sub>max</sub> &gt; 1</span><strong>No real angle satisfies this measurement.</strong>':
+  'Find the first angle (degree mode):<span class="calc">θ₁ = sin⁻¹('+fmt(Math.min(1,r.ratio))+')</span><span class="calc"><strong>θ₁ ≈ '+angles[0]+'</strong></span>'
+ ];
+ if(r.valid)steps.push(r.peak?'Check the supplementary angle:<span class="calc">180° − 90° = 90°</span><strong>Only one distinct angle: 90°.</strong>':'Find the supplementary angle:<span class="calc">θ₂ = 180° − θ₁</span><span class="calc">θ₂ ≈ '+angles[1]+'</span><strong>θ ≈ '+angles.join(' or ')+'</strong>');
+ $('steps').innerHTML=steps.map(t=>'<li>'+t+'</li>').join('');drawGraph(r)
+}
+for(const id of ['speed','B','F'])$(id).addEventListener('input',()=>{if(id==='F'){$('forceNumber').value=dec(+$('F').value);$('forceNumber').removeAttribute('aria-invalid');$('forceHint').textContent='Enter a value from 0 to 32 (up to two decimals).'}render()});
+$('forceNumber').oninput=()=>{const n=$('forceNumber').valueAsNumber;if(Number.isFinite(n)&&n>=0&&n<=32&&Math.abs(n*100-Math.round(n*100))<1e-7){$('F').value=n;$('forceNumber').removeAttribute('aria-invalid');$('forceHint').textContent='Enter a value from 0 to 32 (up to two decimals).';render()}else{$('forceNumber').setAttribute('aria-invalid','true');$('forceHint').textContent='Invalid entry. Use 0 to 32 (up to two decimals).'}};
+$('forceNumber').onchange=()=>{if($('forceNumber').getAttribute('aria-invalid')==='true'){$('forceNumber').value=dec(+$('F').value);$('forceNumber').removeAttribute('aria-invalid');$('forceHint').textContent='Invalid entry restored to the last valid value.'}};
+for(const b of document.querySelectorAll('[data-preset]'))b.onclick=()=>preset(b.dataset.preset);
+$('reset').onclick=()=>setState(initial);
+const tests=[
+ {q:'If the measured force is half its maximum, how many angles satisfy the equation?',opts:['One: 30°','Two: 30° and 150°','Two: 60° and 120°'],answer:1,why:'sin θ = 0.5. The supplementary angles 30° and 150° have the same sine.',preset:'half'},
+ {q:'If the measured force equals the maximum force, which angle is possible?',opts:['0°','90°','180°'],answer:1,why:'sin θ = 1 only at 90° between 0° and 180°.',preset:'max'},
+ {q:'A moving proton in a nonzero field experiences zero magnetic force. Which angles are possible?',opts:['0° or 180°','90° only','30° or 150°'],answer:0,why:'sin θ = 0 at both 0° and 180°.',preset:'zero'},
+ {q:'The measured force exceeds |q|vB. What does this tell you?',opts:['The angle must be obtuse','The angle is 90°','No real angle fits the measurements'],answer:2,why:'The calculated ratio is greater than 1, which is impossible for the sine of a real angle.',preset:'above'}
+];
+for(const item of tests){const art=document.createElement('article'),h=document.createElement('h3'),opts=document.createElement('div'),fb=document.createElement('p'),link=document.createElement('a');h.textContent=item.q;opts.className='actions';fb.className='feedback';fb.setAttribute('role','status');link.className='jump';link.href='#experiment';link.textContent='View result in the experiment ↑';link.hidden=true;link.onclick=()=>preset(item.preset);
+ item.opts.forEach((opt,j)=>{const b=document.createElement('button');b.textContent=opt;b.className='answer-btn';b.setAttribute('aria-pressed','false');b.onclick=()=>{preset(item.preset);for(const x of opts.children)x.setAttribute('aria-pressed',String(x===b));fb.textContent=(j===item.answer?'Correct! ':'Not quite. ')+item.why;fb.classList.toggle('retry',j!==item.answer);link.hidden=false;$('returnPrediction').hidden=false};opts.append(b)});art.append(h,opts,fb,link);$('tests').append(art)}
+const questions=[
+ {q:'Lecture problem 6: A proton moves at 4.00 × 10⁶ m/s in a 1.70 T field and experiences a magnetic force of 8.20 × 10⁻¹³ N. Find the smaller angle.',value:Math.asin(8.2/10.88)/rad,unit:'degrees',steps:['F<sub>B</sub> = |q|vB sin θ','sin θ = (8.20 × 10⁻¹³) / [(1.60 × 10⁻¹⁹)(4.00 × 10⁶)(1.70)]','sin θ ≈ 0.7537','θ₁ ≈ 48.9° (the second angle is about 131°)']},
+ {q:'The magnetic force equals one-half of the maximum possible force. Find the larger angle.',value:150,unit:'degrees',steps:['sin θ = F<sub>B</sub>/F<sub>max</sub> = 0.5','θ₁ = sin⁻¹(0.5) = 30°','θ₂ = 180° − 30° = 150°']},
+ {q:'A proton moves at 2.00 × 10⁶ m/s in a 0.50 T field. What is the largest possible magnetic force?',value:1.6,unit:'× 10⁻¹³ N',steps:['F<sub>max</sub> = |q|vB','F<sub>max</sub> = (1.60 × 10⁻¹⁹)(2.00 × 10⁶)(0.50)','F<sub>max</sub> = 1.60 × 10⁻¹³ N']},
+ {q:'A moving proton experiences zero magnetic force in a nonzero magnetic field. Which statement is correct?',opts:['Its velocity must be parallel or antiparallel to B.','Its velocity must be perpendicular to B.','The angle can only be 90°.'],answer:0,steps:['F<sub>B</sub> = |q|vB sin θ = 0','v and B are nonzero, so sin θ = 0.','θ = 0° or 180°.']},
+ {q:'A proton is moving at 3.00 × 10⁶ m/s in a 0.50 T field. The reported force is 3.00 × 10⁻¹³ N. Which conclusion is correct?',opts:['The measurement is physically possible at 90°.','The angle can be found using sin⁻¹(1.25).','The reported force is too large.'],answer:2,steps:['F<sub>max</sub> = (1.60 × 10⁻¹⁹)(3.00 × 10⁶)(0.50) = 2.40 × 10⁻¹³ N','F<sub>B</sub>/F<sub>max</sub> = 3.00/2.40 = 1.25','No physical angle has sin θ = 1.25.']},
+ {q:'The magnetic force gives two possible angles, 40° and 140°. An independent measurement shows that the velocity has a negative component along B. Which angle is correct?',opts:['40°','140°','Both angles still fit'],answer:1,steps:['v∥ = v cos θ','cos 140° is negative; cos 40° is positive.','The angle must be 140°.']},
+ {q:'A proton moves at 5.00 × 10⁶ m/s at 30° to a 0.80 T field. Find the magnetic force magnitude.',value:3.2,unit:'× 10⁻¹³ N',steps:['F<sub>B</sub> = |q|vB sin θ','F<sub>B</sub> = (1.60 × 10⁻¹⁹)(5.00 × 10⁶)(0.80) sin 30°','F<sub>B</sub> = 3.20 × 10⁻¹³ N']}
+];
+let qi=0,solved=new Set(),checked=new Set(),finished=false;
+function mark(ok){checked.add(qi);if(ok)solved.add(qi);$('feedback').textContent=ok?'Correct! Well done.':'Not quite. Review the formula, units or angle condition, then try again or open the solution.';$('feedback').classList.toggle('retry',!ok);$('progress').textContent='Question '+(qi+1)+' of '+questions.length+' · '+solved.size+' correct';$('next').disabled=false}
+function quiz(){const q=questions[qi];$('progress').textContent='Question '+(qi+1)+' of '+questions.length+' · '+solved.size+' correct';$('practice-question').textContent=q.q;$('practiceChoices').replaceChildren();$('feedback').textContent='';$('feedback').classList.remove('retry');$('solution').hidden=false;$('solution').open=false;$('worked').innerHTML=q.steps.map(s=>'<li>'+s+'</li>').join('');$('numeric').hidden=!!q.opts;
+ if(q.opts)q.opts.forEach((opt,j)=>{const b=document.createElement('button');b.className='answer-btn';b.textContent=opt;b.setAttribute('aria-pressed','false');b.onclick=()=>{for(const x of $('practiceChoices').children)x.setAttribute('aria-pressed',String(x===b));mark(j===q.answer)};$('practiceChoices').append(b)});
+ else{$('answer').value='';$('answerLabel').textContent='Enter the value in '+q.unit+'.'}
+ $('next').textContent=qi===questions.length-1?'Finish practice':'Next question →';$('next').disabled=!checked.has(qi)}
+$('numeric').onsubmit=ev=>{ev.preventDefault();const q=questions[qi],n=$('answer').valueAsNumber;mark(Number.isFinite(n)&&Math.abs(n-q.value)<=Math.abs(q.value)*.02)};
+$('next').onclick=()=>{if(finished){finished=false;qi=0;solved=new Set();checked=new Set();quiz();return}if(qi<questions.length-1){qi++;quiz();return}finished=true;$('progress').textContent='Practice complete · '+solved.size+' of '+questions.length+' answered correctly';$('practice-question').textContent=solved.size===questions.length?'Excellent work. Continue to the Chapter 29 practice center.':'Review the solutions and try again to strengthen your understanding.';$('practiceChoices').replaceChildren();$('numeric').hidden=true;$('feedback').textContent='';$('solution').hidden=true;$('next').textContent='Start again'};
+setState(initial);quiz();
+</script></body></html>
