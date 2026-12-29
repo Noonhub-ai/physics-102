@@ -1,1 +1,237 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Magnetic Poles and Compass | Physics 102</title><link rel="stylesheet" href="chapter.css"><style>[hidden]{display:none!important}.eq{margin:0 4px 5px 0}.layout .panel{min-width:0}canvas{max-width:600px;margin:auto}.panel article+article{border-top:1px solid #eee1d2;padding-top:12px}.control span{flex-wrap:wrap}.metric{flex-wrap:wrap}.practice input{max-width:100%}#tests .feedback:empty{display:none}#tests button{min-height:44px}</style></head><body data-lab="1"><div class="wrap"><nav><strong>PHYSICS 102 / CHAPTER 29</strong><div><a href="index.html">← All Chapter 29 labs</a> · <a href="../index.html">Course home</a></div></nav><header class="hero"><div class="eyebrow">Interactive Laboratory 01 · Magnetic Fields</div><h1 id="title">Magnetic Poles and Compass</h1><p class="subtitle" id="intro"></p><div id="equations"></div></header><main><div class="layout"><section class="panel"><h2>1. Explore the experiment</h2><div class="visual"><canvas id="diagram" width="720" height="456" role="img"></canvas></div><p class="note">The diagram is schematic. Use the controls and read the measurements below.</p><button id="play" hidden>Play slow motion</button></section><section class="panel"><h2>2. Experiment controls</h2><div id="controls"></div><button class="secondary" id="reset">Reset experiment</button></section></div><section class="panel" id="prediction"><h2>3. Make a prediction</h2><div id="tests"></div></section><div class="layout"><section class="panel"><h2>4. Live measurements</h2><dl id="readings"></dl></section><section class="panel"><h2>5. Calculate step by step</h2><details><summary>Show calculation steps</summary><ol id="steps" class="steps"></ol></details></section></div><section class="panel practice"><h2>6. Practice problems</h2><p id="progress" role="status"></p><p id="problem"></p><div class="actions" id="practiceChoices"></div><form id="numeric"><label for="answer" id="unit"></label><div class="actions"><input id="answer" required type="number" inputmode="decimal" step="any"><button>Check answer</button></div></form><p id="feedback" role="status" class="feedback"></p><details id="solution"><summary>Show worked solution</summary><ol id="worked" class="steps"></ol></details><button id="next" class="secondary">Next question →</button></section></main><nav class="lab-nav"><a href="index.html">← Chapter 29 labs</a><a href="lab_02.html">Next lab →</a></nav></div><footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer><script src="labs.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf9ff">
+<title>Lab 01 — Magnetic Poles and Compass | Physics 102</title>
+<link rel="stylesheet" href="chapter.css">
+<style>
+[hidden]{display:none!important}.hero .eq{margin:0 5px 5px 0}.layout .panel{min-width:0}
+svg{display:block;width:100%;height:auto;font:13px system-ui,sans-serif}#fieldMap{max-width:620px;margin:auto;touch-action:pan-y;cursor:crosshair}
+.readout{display:flex;gap:5px 10px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:10px 14px;background:#ebf1fb;color:#514488;font-weight:700;font-size:.9rem}
+.readout strong{color:#12655f}.legend{display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 12px;font-size:.85rem;color:#53647a;justify-content:center}.legend span{display:inline-flex;align-items:center;gap:5px}
+.swatch{width:12px;height:12px;border-radius:50%;display:inline-block}.north{background:#b34b35}.south{background:#3466a0}.field{background:#287a77}
+#controls .control{margin:11px 0}#controls .control span{font-size:1rem}#controls output{white-space:nowrap}#controls input{display:block}
+#positions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#positions button{font-size:.85rem;padding:7px 3px;line-height:1.25}
+#positions button[aria-pressed="true"],.answer-btn[aria-pressed="true"]{background:#226a67;color:white;border-color:#226a67}
+#pairBox{border:1px solid #e0e9f0;border-radius:12px;background:#f7fafc;padding:12px;margin-top:16px}#pairBox h3{margin:0 0 4px}#pairBox .control{margin:8px 0}
+#pairResult{text-align:center;font-weight:800;margin:5px 0 0;color:#1d635d}#pairResult.repel{color:#963d22}
+#prediction{margin:18px 0}#prediction article+article{border-top:1px solid #ead2bb;margin-top:17px;padding-top:14px}#prediction h3{margin:0 0 9px}
+.feedback:empty{display:none}.feedback.retry{color:#963d22}.feedback{min-height:0}.metric{flex-wrap:wrap}.metric dd{max-width:100%;overflow-wrap:anywhere}
+#practice-question{font-weight:650;color:var(--ink)}#next{margin-top:12px}#next:disabled{opacity:.58;cursor:not-allowed}.jump{display:inline-block;margin-top:8px;font-weight:700;font-size:.9rem}.jump[hidden]{display:none}.explain{background:#f2edff;border:1px solid #e4d8f2;border-radius:10px;color:#514488;padding:10px 12px;font-size:.91rem}
+#steps{margin-bottom:4px}.task{margin:12px 0;padding:12px;background:#edf7f3;border:1px solid #d3e8df;border-radius:10px;font-size:.91rem;color:#265950}
+@media(max-width:740px){header.hero{padding:4px 0 0}.layout{gap:10px;margin:12px 0}.panel{padding:16px}#prediction{margin:12px 0}.legend{font-size:.8rem;padding:8px 6px}.readout{padding:8px 10px}}
+@media(max-width:360px){#positions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body data-lab="1">
+<div class="wrap">
+<nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 29</strong><div><a href="index.html">← All Chapter 29 labs</a> · <a href="../index.html">Course home</a></div></nav>
+<header class="hero"><div class="eyebrow">Interactive Laboratory 01 · Magnetic Fields</div>
+<h1>Magnetic Poles and Compass</h1>
+<p class="subtitle">Move a compass around a bar magnet and discover the direction of the magnetic field. Then investigate which magnetic poles attract or repel.</p>
+<div class="eq">Outside a magnet: N → S</div><div class="eq">Like poles repel</div><div class="eq">Unlike poles attract</div>
+</header>
+<main>
+<noscript>Enable JavaScript to move the compass and check your answers.</noscript>
+<div class="layout" id="experiment">
+<section class="panel">
+<h2>1. Explore the magnetic field</h2>
+<div class="visual">
+<div class="readout"><span id="point">Compass position: 45°</span><strong id="heading">North tip: —</strong></div>
+<svg id="fieldMap" viewBox="0 0 400 300" role="img" aria-describedby="fieldNote">
+<defs><marker id="fieldArrow" markerWidth="7" markerHeight="7" refX="5.8" refY="3.5" orient="auto-start-reverse"><path d="M0 0 L7 3.5 L0 7Z" fill="#287a77"/></marker></defs>
+<rect width="400" height="300" fill="#f7fafc"/>
+<g id="fieldPaths" fill="none" stroke="#74a9a4" stroke-width="1.5" stroke-linecap="round"></g>
+<g id="fieldArrows" fill="none" stroke="#287a77" stroke-width="2.1" stroke-linecap="round" marker-end="url(#fieldArrow)"></g>
+<circle id="guide" cx="200" cy="150" r="94.5" fill="none" stroke="#9585bb" stroke-width="1.3" stroke-dasharray="4 5"/>
+<g id="magnet"><rect id="leftPole" x="146" y="136" width="54" height="28" rx="3" fill="#3466a0"/><rect id="rightPole" x="200" y="136" width="54" height="28" rx="3" fill="#b34b35"/><text id="leftText" x="173" y="154.5" text-anchor="middle" font-size="15" font-weight="800" fill="white">S</text><text id="rightText" x="227" y="154.5" text-anchor="middle" font-size="15" font-weight="800" fill="white">N</text><line id="insideArrow" x1="183" y1="159" x2="217" y2="159" stroke="white" stroke-width="1.6"/><path id="insideHead" d="M217 159l-5 -3v6z" fill="white"/></g>
+<g id="compass" transform="translate(267 83)"><circle r="18" fill="white" fill-opacity=".95" stroke="#695b93" stroke-width="2"/><g id="needle"><path d="M0 -5 L16 0 L0 5Z" fill="#b34b35"/><path d="M0 -5 L-16 0 L0 5Z" fill="#3466a0"/><circle r="2" fill="#26354a"/></g></g>
+</svg>
+<div class="legend"><span><i class="swatch north"></i>North tip (N)</span><span><i class="swatch south"></i>South tip (S)</span><span><i class="swatch field"></i>Magnetic field lines</span></div>
+</div>
+<p id="fieldNote" class="note">Tap a position on the diagram or move the slider. The compass stays on the dotted circular guide; angles increase counterclockwise from the right. Its red north tip follows the local direction of B. Green arrows show the field direction, not the direction of motion.</p>
+<p class="task"><strong>Try this:</strong> Place the compass above the magnet, then reverse the magnet. Watch the compass needle turn by 180°.</p>
+<a class="jump" id="returnPrediction" href="#prediction" hidden>← Back to predictions</a>
+<details><summary>How should I read the diagram?</summary><p>The red tip points along the local magnetic field, tangent to a field line at the compass. The field goes from N to S outside the magnet and returns through the magnet. The diagram models only the bar magnet; Earth's magnetic field is ignored here.</p></details>
+</section>
+<section class="panel" id="controls">
+<h2>2. Change one variable</h2>
+<label class="control" for="angle"><span>Compass position <output id="angleOut" for="angle"></output></span><input id="angle" type="range" min="0" max="359" step="1" value="45"></label>
+<div class="note">Quick positions</div><div id="positions">
+<button data-angle="0" aria-pressed="false">Right<br>0°</button><button data-angle="90" aria-pressed="false">Above<br>90°</button><button data-angle="180" aria-pressed="false">Left<br>180°</button><button data-angle="270" aria-pressed="false">Below<br>270°</button>
+</div>
+<label class="control" for="radius"><span>Distance from center <output id="radiusOut" for="radius"></output></span><input id="radius" type="range" min="135" max="225" step="5" value="175"></label>
+<label class="control" for="orientation"><span>Bar magnet orientation</span><select id="orientation"><option value="1">North on right (S — N)</option><option value="-1">North on left (N — S)</option></select></label>
+<button class="secondary" id="reset">Reset experiment</button>
+<div id="pairBox">
+<h3>Test two magnetic poles</h3>
+<label class="control" for="pair"><span>Facing poles</span><select id="pair"><option value="NS">N facing S (unlike)</option><option value="NN">N facing N (like)</option><option value="SS">S facing S (like)</option><option value="SN">S facing N (unlike)</option></select></label>
+<svg id="poleMap" viewBox="0 0 300 116" role="img">
+<defs><marker id="pullArrow" markerWidth="7" markerHeight="7" refX="5.8" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#287a77"/></marker><marker id="pushArrow" markerWidth="7" markerHeight="7" refX="5.8" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#b34b35"/></marker></defs>
+<g id="pairs"></g>
+</svg>
+<p id="pairResult">Attraction — unlike poles</p>
+<p class="note">Arrows represent the forces on each magnet. The drawing is a direction-only model.</p>
+</div>
+</section>
+</div>
+<section class="panel" id="prediction">
+<h2>3. Predict, then test</h2>
+<p>Choose what you expect, then the simulation will move to the matching setup. Check the diagram and read the feedback.</p>
+<div id="tests"></div>
+</section>
+<div class="layout">
+<section class="panel"><h2>4. Read your observations</h2>
+<dl id="readings"></dl>
+<p class="note">The position angle locates the compass around the magnet. The field direction is the direction its north tip points; the two angles are not generally equal.</p>
+</section>
+<section class="panel"><h2>5. Quick review</h2>
+<p>Remember these rules before moving to magnetic force in Lab 2.</p>
+<ol class="steps" id="steps">
+<li><strong>Magnetic poles:</strong> north and south always occur together in an ordinary magnet. Like poles repel; unlike poles attract.</li>
+<li><strong>Field direction:</strong> magnetic field lines go from N to S outside a magnet and from S to N inside it, forming closed loops.</li>
+<li><strong>Compass:</strong> the north tip aligns with the local magnetic field B. A freely suspended compass away from other magnets aligns with Earth's field.</li>
+<li><strong>Earth:</strong> a compass north tip points approximately toward geographic north, so the region near geographic north behaves like a magnetic south pole.</li>
+<li><strong>Iron filings:</strong> reveal the pattern of magnetic field lines; they do not show which way the field points. A compass shows the direction.</li>
+</ol>
+</section>
+</div>
+<section class="panel practice">
+<h2>6. Practice problems</h2>
+<p id="progress" role="status"></p>
+<p id="practice-question"></p>
+<div id="practiceChoices" class="actions"></div>
+<p id="feedback" class="feedback" role="status"></p>
+<details id="solution"><summary>Show explanation</summary><p id="worked"></p></details>
+<button id="next" class="secondary">Next question →</button>
+</section>
+</main>
+<nav class="lab-nav" aria-label="Lab navigation"><a href="index.html">← All Chapter 29 labs</a><a href="lab_02.html">Next lab →</a></nav>
+</div>
+<footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),rad=Math.PI/180, cx=200,cy=150,scale=54;
+const angle=$('angle'), radius=$('radius'), orientation=$('orientation'), pair=$('pair'), fieldMap=$('fieldMap');
+const N='#b34b35',S='#3466a0';
+// Two effective poles inside an idealized bar reproduce the qualitative exterior dipole field.
+// They are a mathematical model of the magnet, not isolated magnetic monopoles.
+function field(x,y,sign=1){
+ let bx=0,by=0;
+ for(const [px,q] of [[.8,sign],[-.8,-sign]]){
+  const dx=x-px,dy=y,d=Math.max(.015,Math.hypot(dx,dy));bx+=q*dx/d**3;by+=q*dy/d**3;
+ }
+ return [bx,by];
+}
+function unit(x,y){const [a,b]=field(x,y);const m=Math.hypot(a,b);return [a/m,b/m];}
+function inside(x,y){return Math.abs(x)<=1&&Math.abs(y)<=.26;}
+function branch(y0,direction){
+ let x=0,y=y0;const points=[[x,y]],h=.025;
+ for(let k=0;k<1000;k++){
+  const [a,b]=unit(x,y),[u,v]=unit(x+direction*h*a/2,y+direction*h*b/2);
+  x+=direction*h*u;y+=direction*h*v;points.push([x,y]);
+  if(inside(x,y)||Math.abs(x)>4||Math.abs(y)>3)break;
+ }
+ return points;
+}
+function screen([x,y]){return [cx+scale*x,cy-scale*y];}
+const curves=[];
+for(const y of [.48,.84,1.25,1.8,2.35,-.48,-.84,-1.25,-1.8,-2.35]){
+ const left=branch(y,1),right=branch(y,-1);
+ curves.push(right.reverse().concat(left.slice(1)).map(screen));
+}
+$('fieldPaths').innerHTML=curves.map(points=>'<path d="M'+points.map(p=>p.map(x=>x.toFixed(2)).join(' ')).join('L')+'"/>').join('')+'<path d="M18 150H146M254 150H382"/>';
+function wrapDeg(a){return (a%360+360)%360;}
+function compassHeading(a,r,sign){
+ const B=field(r*Math.cos(a*rad),r*Math.sin(a*rad),sign);
+ return wrapDeg(Math.atan2(B[1],B[0])/rad);
+}
+function directionText(deg){
+ return ['right','up-right','up','up-left','left','down-left','down','down-right'][Math.round(deg/45)%8];
+}
+function setState(a,r,sign,p){
+ angle.value=a;radius.value=r;orientation.value=sign;pair.value=p;render();
+}
+function render(){
+ const a=+angle.value,r=+radius.value/100,sgn=+orientation.value,p=pair.value;
+ const h=compassHeading(a,r,sgn),rounded=Math.round(h)%360,dir=directionText(h);
+ const x=cx+scale*r*Math.cos(a*rad),y=cy-scale*r*Math.sin(a*rad);
+ $('angleOut').value=a+'°';$('radiusOut').value=r.toFixed(2)+' model units';
+ $('point').textContent='Compass position: '+a+'°';$('heading').textContent='North tip: '+dir+' ('+rounded+'°)';
+ $('guide').setAttribute('r',r*scale);$('compass').setAttribute('transform','translate('+x+' '+y+')');$('needle').setAttribute('transform','rotate('+(-h)+')');
+ $('leftPole').setAttribute('fill',sgn===1?S:N);$('rightPole').setAttribute('fill',sgn===1?N:S);
+ $('leftText').textContent=sgn===1?'S':'N';$('rightText').textContent=sgn===1?'N':'S';
+ $('insideArrow').setAttribute('x1',sgn===1?183:217);$('insideArrow').setAttribute('x2',sgn===1?217:183);
+ $('insideHead').setAttribute('d',sgn===1?'M217 159l-5 -3v6z':'M183 159l5 -3v6z');
+ $('fieldArrows').innerHTML=curves.map(points=>{
+  const k=Math.floor(points.length/2),from=points[k-sgn*5],to=points[k+sgn*5];
+  return '<path d="M'+from.join(' ')+'L'+to.join(' ')+'"/>';
+ }).join('')+ (sgn===1?'<path d="M76 150H111M289 150H324"/>':'<path d="M111 150H76M324 150H289"/>');
+ fieldMap.setAttribute('aria-label','Magnetic field around a bar magnet. North pole on '+(sgn===1?'right':'left')+'. Compass at '+a+' degrees, its north tip points '+dir+', '+rounded+' degrees.');
+ for(const b of document.querySelectorAll('#positions button'))b.setAttribute('aria-pressed',String(+b.dataset.angle===a));
+ const repel=p[0]===p[1], color=repel?N:'#287a77', marker=repel?'pushArrow':'pullArrow';
+ const faces=[p[0]==='N'?'S':'N',p[0],p[1],p[1]==='N'?'S':'N'];
+ const xs=[15,67,181,233];
+ const shapes=faces.map((pole,i)=>'<rect x="'+xs[i]+'" y="52" width="52" height="30" rx="3" fill="'+(pole==='N'?N:S)+'"/><text x="'+(xs[i]+26)+'" y="72" text-anchor="middle" font-size="15" fill="white" font-weight="800">'+pole+'</text>').join('');
+ const leftArrow=repel?'M100 33H34':'M34 33H100',rightArrow=repel?'M200 33H266':'M266 33H200';
+ $('pairs').innerHTML='<text x="67" y="17" text-anchor="middle" fill="#53647a">Force on magnet 1</text><text x="233" y="17" text-anchor="middle" fill="#53647a">Force on magnet 2</text><path d="'+leftArrow+'" stroke="'+color+'" stroke-width="3" marker-end="url(#'+marker+')" fill="none"/><path d="'+rightArrow+'" stroke="'+color+'" stroke-width="3" marker-end="url(#'+marker+')" fill="none"/>'+shapes+'<text x="150" y="104" text-anchor="middle" fill="'+color+'" font-weight="750">'+p[0]+' facing '+p[1]+'</text>';
+ $('pairResult').textContent=repel?'Repulsion — like poles':'Attraction — unlike poles';
+ $('pairResult').classList.toggle('repel',repel);
+ $('poleMap').setAttribute('aria-label',p[0]+' facing '+p[1]+': magnets '+(repel?'repel, forces point apart':'attract, forces point together'));
+ const readings=[['Compass position',a+'°'],['Distance from center',(r.toFixed(2))+' model units'],['Bar magnet',sgn===1?'S on left · N on right':'N on left · S on right'],['Direction of B at compass',dir+' ('+rounded+'°)'],['Facing poles',p[0]+'–'+p[1]],['Pole interaction',repel?'Repulsion':'Attraction']];
+ $('readings').innerHTML=readings.map(([k,v])=>'<div class="metric"><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('');
+}
+for(const input of [angle,radius,orientation,pair])input.addEventListener('input',render);
+for(const b of document.querySelectorAll('#positions button'))b.onclick=()=>{angle.value=b.dataset.angle;render()};
+$('reset').onclick=()=>setState(45,175,1,'NS');
+fieldMap.addEventListener('click',e=>{
+ const p=fieldMap.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+ const local=p.matrixTransform(fieldMap.getScreenCTM().inverse());
+ if(Math.hypot(local.x-cx,local.y-cy)<8)return;
+ angle.value=Math.round(wrapDeg(Math.atan2(cy-local.y,local.x-cx)/rad))%360;render();
+});
+const predictions=[
+ {q:'A compass is directly above a magnet with north on the right. Which way does the north tip point?',opts:['Right','Left','Up'],answer:1,why:'Outside the magnet, the field goes from the north pole toward the south pole. Directly above the midpoint, B points left.',setup:[90,175,1,'NS']},
+ {q:'Keep the compass above the midpoint, but reverse the magnet so north is on the left. What happens to its north tip?',opts:['It points right','It still points left','It points down'],answer:0,why:'Reversing the poles reverses B everywhere in this model. At this point, the north tip now points right.',setup:[90,175,-1,'NS']},
+ {q:'Two south poles face each other. What happens?',opts:['They attract','They repel','No interaction'],answer:1,why:'Like poles repel. Both N–N and S–S repel, while N–S and S–N attract.',setup:[45,175,1,'SS']}
+];
+for(const item of predictions){
+ const art=document.createElement('article'),h=document.createElement('h3'),options=document.createElement('div'),fb=document.createElement('p');
+ h.textContent=item.q;options.className='actions';fb.className='feedback';fb.setAttribute('role','status');const link=document.createElement('a');link.href='#experiment';link.className='jump';link.textContent='View result in the experiment ↑';link.hidden=true;
+ item.opts.forEach((label,j)=>{
+  const b=document.createElement('button');b.className='answer-btn';b.textContent=label;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{setState(...item.setup);for(const x of options.children)x.setAttribute('aria-pressed',String(x===b));fb.textContent=(j===item.answer?'Correct! ':'Not quite. ')+item.why;fb.classList.toggle('retry',j!==item.answer);link.hidden=false;$('returnPrediction').hidden=false;};options.append(b);
+ });
+ art.append(h,options,fb,link);$('tests').append(art);
+}
+const questions=[
+ {q:'A bar magnet is cut into two pieces. What does each piece become?',opts:['A magnet with both N and S poles','A single magnetic pole','A nonmagnetic object'],answer:0,why:'Each piece remains a magnet with a north pole and a south pole. Ordinary magnets do not yield isolated magnetic poles when cut.'},
+ {q:'Which direction do magnetic field lines follow inside a bar magnet?',opts:['N to S','S to N','They stop inside'],answer:1,why:'Field lines form closed loops. They travel N to S outside the magnet and S to N inside it.'},
+ {q:'What do iron filings placed around a bar magnet show?',opts:['Electric field lines','The magnetic field pattern','The exact direction of each field arrow'],answer:1,why:'Iron filings line up with the magnetic field and show its pattern. Use a compass to determine the field direction.'},
+ {q:'Far from other magnets, a compass north tip points approximately toward Earth’s geographic north. What type of magnetic pole does this region behave like?',opts:['Magnetic north','Magnetic south','Neither'],answer:1,why:'Unlike poles attract, so the region near geographic north behaves like a magnetic south pole in the bar-magnet analogy.'},
+ {q:'A compass is at a point where the magnetic field points down. Which way does the compass north tip point?',opts:['Up','Right','Down'],answer:2,why:'The north end of the compass aligns with the local field B, so it points down.'}
+];
+let qIndex=0,solved=new Set(),checked=new Set();
+function quiz(){
+ const q=questions[qIndex];$('progress').textContent='Question '+(qIndex+1)+' of '+questions.length+' · '+solved.size+' correct';
+ $('practice-question').textContent=q.q;$('practiceChoices').replaceChildren();$('feedback').textContent='';$('feedback').classList.remove('retry');$('solution').open=false;$('worked').textContent=q.why;
+ q.opts.forEach((opt,i)=>{
+  const b=document.createElement('button');b.className='answer-btn';b.textContent=opt;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{for(const x of $('practiceChoices').children)x.setAttribute('aria-pressed',String(x===b));checked.add(qIndex);const ok=i===q.answer;if(ok)solved.add(qIndex);
+   $('feedback').textContent=ok?'Correct! '+q.why:'Not quite. Try again or open the explanation.';$('feedback').classList.toggle('retry',!ok);
+   $('progress').textContent='Question '+(qIndex+1)+' of '+questions.length+' · '+solved.size+' correct';$('next').disabled=false;};$('practiceChoices').append(b);
+ });
+ $('next').textContent=qIndex===questions.length-1?'Finish practice':'Next question →';$('next').disabled=!checked.has(qIndex);
+}
+$('next').onclick=()=>{
+ if(qIndex<questions.length-1){qIndex++;quiz();return;}
+ $('progress').textContent='Practice complete · '+solved.size+' of '+questions.length+' answered correctly';$('practice-question').textContent=solved.size===questions.length?'Excellent! You are ready for Lab 2.':'Review the explanations and try again to strengthen your understanding.';
+ $('practiceChoices').replaceChildren();$('feedback').textContent='';$('solution').hidden=true;$('next').textContent='Start again';$('next').onclick=()=>{qIndex=0;solved=new Set();checked=new Set();$('solution').hidden=false;$('next').onclick=advance;quiz()};
+};
+const advance=$('next').onclick;
+render();quiz();
+</script>
+</body>
+</html>
