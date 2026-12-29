@@ -1496,8 +1496,184 @@ function twoLoopLab(){
  $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);loadCase(0);window.scrollTo({top:0,behavior:'instant'});
 }
 
+function chargingLab(){
+ $('app').innerHTML=`
+ <style>
+ #charge .actions{margin:10px 0}
+ #charge button:disabled{opacity:.55;cursor:not-allowed}
+ #charge .presets{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0 12px}
+ #charge .presets button{font-size:.89rem;line-height:1.3;padding:8px}
+ #charge .presets small{display:block;font-weight:500;font-size:.77rem}
+ #charge .times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+ #charge .times button{padding:7px 3px;line-height:1.25;font-size:.87rem}
+ #charge .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+ #charge .stats div{background:#f0f5fa;border-radius:11px;padding:10px 9px;min-width:0}
+ #charge .stats div:nth-child(1){background:#e7f6ef;color:#19645c}
+ #charge .stats div:nth-child(2){background:#eee9fa;color:#5d468c}
+ #charge .stats small{display:block;font-size:.81rem;font-weight:650}
+ #charge .stats strong{display:block;font-size:1.1rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+ #charge .status{background:#f0f5fa;padding:11px 12px;border-radius:10px;color:#354764}
+ #charge .formula{background:#e6f6ee;color:#1d635d;font-weight:750;padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}
+ #charge .track{height:18px;display:flex;border-radius:5px;overflow:hidden;background:#e3e8ee}
+ #charge .track span{display:block;transition:width .12s}
+ #charge .legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;margin:6px 0;font-size:.86rem;font-weight:700}
+ #charge .legend span{display:flex;align-items:center;gap:6px}
+ #charge .legend i{display:inline-block;width:18px;border-top:3px solid}
+ #charge svg text{font-family:system-ui,sans-serif;font-size:12px}
+ #charge .readings{width:100%;border-collapse:collapse;font-size:.9rem}
+ #charge .readings th,#charge .readings td{padding:7px 3px;text-align:left;border-bottom:1px solid #e4e9ef}
+ #charge .readings th{font-size:.82rem;color:#53647a}
+ #charge .readings tr.active{background:#f1ecfa;color:#5d468c;font-weight:700}
+ #charge .trial output{display:block;color:#1d635d;font-weight:650;font-size:.92rem;margin:6px 0}
+ #charge .trial output:empty{display:none}
+ #charge .problemButtons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}
+ #charge .problemButtons button{padding:7px 2px;font-size:.84rem}
+ #charge .unitentry{display:flex;align-items:center;gap:8px;flex:1 1 145px}
+ #charge .unitentry input{width:100%;min-width:0}
+ #charge #graphPanel{margin:18px 0}
+ #charge #graphPanel .layout{margin:0}
+ #charge #controls .control{margin:9px 0}
+ #charge .res-number{display:flex;align-items:center;gap:7px;margin-top:0;font-size:.85rem}
+ #charge .res-number input{width:100px;max-width:60%}
+ @media(max-width:740px){#charge .presets button{font-size:.82rem}#charge .times button{font-size:.81rem}#charge .readings{font-size:.83rem}#charge #controls .control{margin:6px 0}}
+ @media(prefers-reduced-motion:reduce){#charge .track span{transition:none}}
+ </style>
+ <div id="charge"><header class="hero">
+ <div class="eyebrow">Interactive laboratory 09 · Slides 38–47, 51–52, 55</div><h1>Charging a Capacitor</h1>
+ <p>Close the switch and watch charge accumulate while the current decreases. What happens after one time constant?</p>
+ <span class="eq">τ = RC</span> <span class="eq">q = Cε(1 − exp(−t/τ))</span> <span class="eq">i = (ε/R)exp(−t/τ)</span></header>
+ <div class="layout" id="experiment">
+ <section class="panel"><h2>1. Watch the circuit</h2>
+ <div class="visual"><div class="readout"><span id="switchState"></span><strong id="timeRead"></strong></div><div id="draw"></div></div>
+ <div class="legend"><span style="color:#b84e21"><i></i>Conventional current</span><span style="color:#17796f">+ Positive plate</span><span style="color:#705399">− Negative plate</span></div>
+ <div class="actions"><button id="closeSwitch">Close switch</button><button class="secondary" id="play" disabled>Play</button><button class="secondary" id="reset">Reset</button></div><p class="status" id="stateNote" role="status"></p>
+ <div class="stats"><div><small>Charge magnitude q</small><strong id="chargeRead"></strong><small id="chargePct"></small></div><div><small>Current i</small><strong id="currentRead"></strong><small id="currentPct"></small></div><div><small>Capacitor voltage V꜀</small><strong id="capRead"></strong></div><div><small>Resistor voltage Vᵣ</small><strong id="resRead"></strong></div></div>
+ <h3>How the battery voltage is shared</h3><div class="track" id="voltageTrack" aria-hidden="true"><span id="capBar" style="background:#17796f"></span><span id="resBar" style="background:#705399"></span></div><div class="legend"><span style="color:#17796f" id="capLegend"></span><span style="color:#705399" id="resLegend"></span></div><p id="loopCheck" class="formula"></p>
+ </section>
+ <section class="panel" id="controls"><h2>2. Set up the experiment</h2>
+ <div class="presets"><button class="secondary" id="ex0">Example 28.9<small>Slide 51–52</small></button><button class="secondary" id="ex1">Problem 28-37<small>Slide 55</small></button></div>
+ <label class="control"><span>Battery emf ε <output id="eo"></output></span><input id="e" type="range" min="1" max="24" step="1" value="12"></label>
+ <label class="control"><span>Resistance R <output id="ro"></output></span><input id="r" type="range" min="0.1" max="1000" step="0.1" value="800"></label>
+ <label class="res-number">Set exact R (kΩ) <input id="rExact" type="number" min="0.1" max="1000" step="0.1" value="800"></label>
+ <label class="control"><span>Capacitance C <output id="co"></output></span><input id="c" type="range" min="1" max="50" step="1" value="5"></label>
+ <p class="formula" id="tauRead"></p>
+ <h3>Time controls</h3>
+ <label class="control"><span>Time / τ <output id="ko"></output></span><input id="k" type="range" min="0" max="5" step=".01" value="0"></label>
+ <div class="times"><button class="secondary" data-k="0">0⁺</button><button class="secondary" data-k="1">1τ</button><button class="secondary" data-k="3">3τ</button><button class="secondary" data-k="5">5τ</button></div>
+ <p class="note">Jumping to a time closes the switch and pauses the model. Playback is illustrative: 1τ takes 2 seconds on screen. The readout gives the physical time. Changing R, C or ε prepares a new uncharged circuit.</p>
+ </section></div>
+ <section class="panel" id="graphPanel"><h2>3. Read the charging curves</h2>
+ <p>Charge approaches its maximum and current approaches zero. The two curves use percentages of their own maximum values.</p>
+ <div class="layout"><div><div class="visual"><div id="graph"></div></div><div class="legend"><span style="color:#17796f"><i></i>q / Qmax</span><span style="color:#705399"><i></i>i / Imax</span><span style="color:#b84e21"><i></i>Selected time</span></div></div>
+ <div><h3>Key moments</h3><table class="readings"><thead><tr><th>Time</th><th>q / Qmax</th><th>i / Imax</th></tr></thead><tbody id="milestones"></tbody></table>
+ <p class="formula">At t = τ: q = 63.2% Qmax, i = 36.8% Imax.</p><p class="note">At 5τ, charging is nearly complete (99.3% of Qmax). Exactly full charge and zero current are approached only as t → ∞ in this ideal model.</p></div></div></section>
+ <section class="panel" id="prediction"><h2>4. Predict, then test</h2><p>Choose an answer to load the circuit and check your prediction.</p><div id="trials"></div></section>
+ <div class="layout"><section class="panel"><h2>5. Follow the calculations</h2><h3>Find the time constant</h3><ol class="steps" id="tauSteps"></ol>
+ <h3>Find the maximum charge and initial current</h3><ol class="steps" id="maxSteps"></ol>
+ <h3>Calculate charge and current at the selected time</h3><ol class="steps" id="timeSteps"></ol>
+ <h3>Check Kirchhoff’s loop rule</h3><ol class="steps" id="kvlSteps"></ol><p class="note">All calculations retain unrounded values. Values shown are rounded to four significant figures.</p></section>
+ <section class="panel"><h2>6. Try it yourself</h2><div class="problemButtons" id="tabs"></div><p id="progressText" class="note"></p><p id="question"></p>
+ <form class="actions" id="numeric"><label class="unitentry"><input id="checkNum" type="number" step="any" aria-label="Your numerical answer" required><span id="unit"></span></label><button>Check</button></form>
+ <p class="feedback" id="feedback" role="status"></p><details id="solution"><summary>Worked solution</summary><ol class="steps" id="worked"></ol></details><div class="actions"><button id="nextProblem" class="secondary">Next question →</button></div></section></div>
+ <nav class="lab-nav"><a href="#lab-08">← Lab 8</a><a href="practice_quiz.html">Practice quiz</a><a href="#lab-10">Lab 10 →</a></nav></div>`;
+ const put=(id,text)=>$(id).textContent=text,steps=(id,arr)=>$(id).innerHTML=arr.map(t=>'<li>'+t+'</li>').join('');
+ const fmt=x=>F(x),teal='#17796f',purp='#705399',orr='#b84e21',wire=(d,c=ink,w=2.7)=>path(d,c,w);
+ const graph=(g,alt,h)=>'<svg viewBox="0 0 360 '+h+'" role="img" aria-label="'+alt+'">'+g+'</svg>';
+ const presets=[[12,800,5],[9,.1,20]];
+ let example=0,closed=false,k=0,playing=false,started=0,initialK=0;
+ const seconds=x=>x===0?'0 s':x<1?fmt(x*1000)+' ms':fmt(x)+' s';
+ const currentUnit=imax=>imax>=1?'mA':'µA';
+ const current=(x,imax)=>fmt(currentUnit(imax)==='mA'?x:x*1000)+' '+currentUnit(imax);
+ const get=()=>{const e=+$('e').value,r=+$('r').value,c=+$('c').value,tau=r*c/1000,imax=e/r,qmax=c*e,decay=Math.exp(-k),q=closed?qmax*(1-decay):0,i=closed?imax*decay:0,vc=q/c,vr=closed?i*r:0;return {e,r,c,tau,imax,qmax,decay,q,i,vc,vr}};
+ const resistor=(x,y)=>'<g transform="translate('+x+' '+y+') rotate(90)">'+wire('M-24 0l6 -7 6 14 6 -14 6 14 6 -14 6 14 6 -14 6 7',purp,3)+'</g>';
+ const arr=(x,y,dy,c,l=22)=>wire('M'+x+' '+y+'v'+(dy*l)+'M'+(x-5)+' '+(y+dy*(l-7))+'L'+x+' '+(y+dy*l)+'l5 '+(-7*dy),c,2.8);
+ function circuit(m){
+  const {e,r,c,qmax,q,i,imax}=m,frac=q/qmax;
+  let g=wire('M40 67H107M152 67H226M240 67H311V123M311 171V239H94M80 239H40V67M107 113V239');
+  // Position a connects the source, position b is present only as the discharge contact from the lecture.
+  g+=dot(107,67,closed?teal:ink,4)+dot(107,113,ink,4)+dot(152,67,teal,4)+wire(closed?'M152 67H107':'M152 67L118 87',teal,3.5)+txt(107,51,'a',ink)+txt(93,118,'b',ink)+txt(147,44,closed?'Closed':'Open',teal);
+  g+=wire('M80 223V255M94 231V247',purp,3)+txt(75,216,'+',purp)+txt(96,223,'−',purp)+txt(87,277,e+' V',purp);
+  g+=wire('M226 48V86',teal,4)+wire('M240 48V86',purp,4)+txt(233,29,'C = '+c+' µF',teal);
+  g+=resistor(311,147)+txt(274,143,'R',purp)+txt(274,161,fmt(r)+' kΩ',purp);
+  // Relative plate-charge symbols appear outside the gap; no particle crosses the capacitor.
+  if(frac>0){
+   const count=Math.max(1,Math.ceil(frac*4));
+   for(let j=0;j<count;j++){let y=[49,59,83,93][j];g+=(txt(214,y,'+',teal)+txt(252,y,'−',purp)).replace(/style="fill:/g,'style="font-size:9px;fill:')}
+  }else g+=txt(233,106,'q = 0',ink);
+  if(closed){g+=arr(326,184,1,orr,26)+txt(282,204,'i',orr)}
+  else g+=txt(218,204,'No current',orr);
+  g+=txt(177,263,'Ideal RC circuit',ink);
+  return graph(g,'RC circuit with switch '+(closed?'closed at a':'open')+', '+e+' volt battery, '+r+' kilo-ohm resistor, '+c+' microfarad capacitor, charge '+fmt(q)+' microcoulombs and current '+current(i,imax)+'.',291)
+ }
+ function curve(m){
+  const X=v=>39+58*v,Y=v=>163-125*v;
+  let z=wire('M39 26V163H329','#66788c',1.4)+txt(22,15,'%');
+  for(let j=0;j<=5;j++)z+=wire('M'+X(j)+' 28V163','#dce5ee',1)+txt(X(j),181,j);
+  for(let j=0;j<=4;j++)z+=wire('M39 '+Y(j/4)+'H329','#dce5ee',1)+txt(21,Y(j/4)+4,j*25);
+  const curve=(fn,c)=>wire(Array.from({length:126},(_,j)=>(j?'L':'M')+X(j/25)+' '+Y(fn(j/25))).join(''),c,2.8);
+  z+=curve(t=>1-Math.exp(-t),teal)+curve(t=>Math.exp(-t),purp);
+  z+='<path d="M'+X(1)+' 28V163" stroke="#698495" stroke-width="1.1" stroke-dasharray="4 3"/>';
+  const yq=Y(1-Math.exp(-1)),yi=Y(Math.exp(-1));z+=wire('M'+X(1)+' '+yq+'H'+(X(1)+15),teal,1.3)+wire('M'+X(1)+' '+yi+'H'+(X(1)+15),purp,1.3)+txt(X(1)+42,yq+4,'63.2%',teal)+txt(X(1)+42,yi+4,'36.8%',purp);
+  if(closed)z+=wire('M'+X(k)+' 28V163',orr,1.7)+dot(X(k),Y(1-m.decay),teal,4.6)+dot(X(k),Y(m.decay),purp,4.6);
+  z+=txt(184,201,'Time / τ',ink);
+  return graph(z,'Charging curves: charge rises from zero toward 100 percent while current falls from 100 percent toward zero. At one time constant the values are 63.2 and 36.8 percent.'+(closed?' Selected time '+fmt(k)+' tau.':' Switch open; curves describe future charging.'),213)
+ }
+ function draw(){
+  const m=get(),{e,r,c,tau,qmax,imax,decay,q,i,vc,vr}=m,t=k*tau;
+  put('eo',e+' V');put('ro',fmt(r)+' kΩ');put('co',c+' µF');$('rExact').value=r;
+  put('tauRead','τ = '+seconds(tau));$('k').value=k;put('ko',fmt(k)+'τ · '+seconds(t));
+  put('switchState',closed?'Switch closed at a':'Switch open');put('timeRead',closed?'t = '+seconds(t):'Before charging');
+  $('draw').innerHTML=circuit(m);$('graph').innerHTML=curve(m);
+  put('chargeRead',fmt(q)+' µC');put('chargePct',fmt(q/qmax*100)+'% of Qmax');
+  put('currentRead',current(i,imax));put('currentPct',fmt(i/imax*100)+'% of Imax');
+  put('capRead',fmt(vc)+' V');put('resRead',fmt(vr)+' V');
+  $('capBar').style.width=(closed?100*vc/e:0)+'%';$('resBar').style.width=(closed?100*vr/e:0)+'%';
+  put('capLegend','V꜀ = '+fmt(vc)+' V');put('resLegend','Vᵣ = '+fmt(vr)+' V');
+  put('loopCheck',closed?'V꜀ + Vᵣ = '+fmt(vc+vr)+' V = ε':'Open switch: no closed charging loop.');
+  put('stateNote',!closed?'The capacitor is initially uncharged. The open switch breaks the circuit, so q = 0 and i = 0. Close it to start.':k===0?'Immediately after closing, the capacitor is still uncharged. All the source voltage is across R and the current is at its maximum.':k===1?'After one time constant, charge is 63.2% of Qmax and current is 36.8% of Imax. No charge crosses the insulating gap.':k>=5?'The capacitor is almost fully charged. Its voltage is almost ε, but a small charging current still flows.':'Charge accumulates on the two plates with opposite signs. The capacitor voltage increases while the voltage across R and current decrease.');
+  $('closeSwitch').disabled=closed;put('closeSwitch',closed?'Switch closed':'Close switch');$('play').disabled=!closed;put('play',playing?'Pause':k>=5?'Replay':'Play');
+  for(let j=0;j<2;j++)$('ex'+j).setAttribute('aria-pressed',String(example===j));[...$('charge').querySelectorAll('[data-k]')].forEach(b=>b.setAttribute('aria-pressed',String(closed&&+b.dataset.k===k)));
+  $('milestones').innerHTML=[0,1,2,3,5].map(n=>'<tr class="'+(closed&&k===n?'active':'')+'"><td>'+n+'τ</td><td>'+fmt(100*(1-Math.exp(-n)))+'%</td><td>'+fmt(100*Math.exp(-n))+'%</td></tr>').join('');
+  steps('tauSteps',['τ = RC','R = '+fmt(r*1000)+' Ω','C = '+c+' × 10⁻⁶ F','τ = '+fmt(r*1000)+' × '+c+' × 10⁻⁶','τ = '+fmt(tau)+' s = '+seconds(tau)]);
+  steps('maxSteps',['Qmax = Cε','Qmax = '+c+' × '+e+' = '+fmt(qmax)+' µC','Imax = ε / R','Imax = '+e+' / '+fmt(r*1000)+' A','Imax = '+current(imax,imax)]);
+  steps('timeSteps',closed?['t = '+fmt(k)+'τ = '+seconds(t),'t / RC = '+fmt(k),'exp(−t/τ) ≈ '+fmt(decay),'q(t) = Qmax(1 − exp(−t/τ))','q = '+fmt(qmax)+'(1 − '+fmt(decay)+')','q ≈ '+fmt(q)+' µC','i(t) = Imax exp(−t/τ)','i ≈ '+current(i,imax)]:['Before the switch closes, q = 0 µC and i = 0.','At t = 0⁺, immediately after closing, q = 0 and i = Imax.','Close the switch or select a time to calculate q(t) and i(t).']);
+  steps('kvlSteps',closed?['ε − q/C − iR = 0','V꜀ = q / C ≈ '+fmt(vc)+' V','Vᵣ = iR ≈ '+fmt(vr)+' V','V꜀ + Vᵣ ≈ '+fmt(vc+vr)+' V = ε']:['Before charging, V꜀ = 0 V and Vᵣ = 0 V.','The open switch interrupts the loop. The source voltage appears across the open switch.']);
+ }
+ function stop(){clearInterval(timer);timer=null;playing=false}
+ function jump(n){stop();closed=true;k=n;draw()}
+ function start(){stop();if(k>=5)k=0;closed=true;playing=true;initialK=k;started=performance.now();draw();timer=setInterval(()=>{k=Math.min(5,Math.round((initialK+(performance.now()-started)/2000)*100)/100);if(k>=5)stop();draw()},45)}
+ function newCircuit(){stop();closed=false;k=0;draw()}
+ function loadExample(j){example=j;const [e,r,c]=presets[j];$('e').value=e;$('r').value=r;$('c').value=c;newCircuit()}
+ $('closeSwitch').onclick=()=>jump(0);$('play').onclick=()=>{if(playing){stop();draw()}else start()};
+ $('reset').onclick=()=>loadExample(example);$('ex0').onclick=()=>loadExample(0);$('ex1').onclick=()=>loadExample(1);
+ for(let id of ['e','r','c'])$(id).oninput=newCircuit;
+ $('rExact').onchange=()=>{let val=+$('rExact').value;if(!Number.isFinite(val)||val<.1||val>1000){$('rExact').value=$('r').value;return} $('r').value=Math.round(val*10)/10;newCircuit()};
+ $('k').oninput=()=>jump(+$('k').value);
+ $('charge').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>jump(+b.dataset.k));
+ const trials=[
+ ['Immediately after closing the switch (t = 0⁺), how much charge is on the capacitor?',['Zero','63.2% of Qmax','Qmax'],0,0,0,null,'The capacitor voltage cannot change instantaneously. q = 0; current is ε/R.'],
+ ['At t = τ, how much of the maximum charge has accumulated?',['36.8%','63.2%','100%'],1,0,1,null,'q = Qmax(1 − e⁻¹) = 0.632 Qmax. The current is 36.8% of Imax.'],
+ ['Double R from 400 kΩ to 800 kΩ with the same battery and capacitance. What happens?',['Both τ and Qmax double','τ doubles, Qmax stays the same','τ stays the same, Qmax doubles'],1,0,1,[12,800,5],'τ increases from 2 s to 4 s. Qmax = Cε = 60 µC is unchanged; Imax becomes half as large.'],
+ ['In Problem 28-37, at t = 1τ, what charge is closest to the result?',['60 µC','180 µC','114 µC'],2,1,1,null,'Qmax = 20 × 9 = 180 µC. q = 180(1 − e⁻¹) ≈ 113.8 µC.']
+ ];
+ trials.forEach(([q,opts,correct,ex,n,vals,why])=>{let el=document.createElement('article');el.className='trial';el.innerHTML='<h3>'+q+'</h3><div class="actions"></div><output role="status"></output>';opts.forEach((o,j)=>{let b=document.createElement('button');b.className='secondary';b.textContent=o;b.onclick=()=>{loadExample(ex);if(vals){$('e').value=vals[0];$('r').value=vals[1];$('c').value=vals[2]}jump(n);el.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));el.lastElementChild.textContent=(j===correct?'Correct. ':'Look again. ')+why};el.children[1].append(b)});$('trials').append(el)});
+ const qs=[
+ ['A 5 µF capacitor charges through 800 kΩ. Find its time constant.','s',4,['τ = RC','τ = 800 × 10³ × 5 × 10⁻⁶','τ = 4 s']],
+ ['A 20 µF capacitor is connected to an ideal 9 V source. What is its maximum charge?','µC',180,['Qmax = Cε','Qmax = 20 × 9','Qmax = 180 µC']],
+ ['A 6 V ideal source charges an initially uncharged capacitor through 2 kΩ. Find the initial current immediately after closing the switch.','mA',3,['At t = 0⁺, q = 0.','Imax = ε / R','Imax = 6 / 2 = 3 mA']],
+ ['Problem 28-37: a 20 µF capacitor charges through 100 Ω from a 9 V source. Find its charge after one time constant.','µC',180*(1-Math.exp(-1)),['τ = 100 × 20 × 10⁻⁶ = 0.002 s','Qmax = 20 × 9 = 180 µC','q(τ) = Qmax(1 − e⁻¹)','q ≈ 113.8 µC']]
+ ];
+ let questionIndex=0;const solved=new Set(),answers=[];
+ function progress(){put('progressText',solved.size+' of 4 solved');[...$('tabs').children].forEach((b,j)=>{b.textContent='Q'+(j+1)+(solved.has(j)?' ✓':'');b.setAttribute('aria-pressed',String(j===questionIndex))})}
+ function problem(j){questionIndex=j;const [q,u,val,work]=qs[j];put('question',q);put('unit',u);$('checkNum').value=answers[j]??'';put('feedback','');$('solution').open=false;steps('worked',work);put('nextProblem',j===3?'Back to question 1':'Next question →');progress()}
+ qs.forEach((_,j)=>{const b=document.createElement('button');b.className='secondary';b.onclick=()=>problem(j);$('tabs').append(b)});
+ $('checkNum').oninput=()=>{answers[questionIndex]=$('checkNum').value;put('feedback','')};
+ $('numeric').onsubmit=e=>{e.preventDefault();const val=$('checkNum').value.trim(),n=Number(val),target=qs[questionIndex][2],ok=val!==''&&Number.isFinite(n)&&Math.abs(n-target)<=.005*Math.abs(target);if(ok)solved.add(questionIndex);put('feedback',ok?'Correct. '+fmt(target)+' '+qs[questionIndex][1]+'.':'Try again. Check the units and the equation.');$('feedback').classList.toggle('retry',!ok);progress()};
+ $('nextProblem').onclick=()=>problem((questionIndex+1)%4);problem(0);loadExample(0);window.scrollTo({top:0,behavior:'instant'});
+}
+
 function route(){
- clearInterval(timer);
+ clearInterval(timer);timer=null;
  const i=labs.findIndex((_,j)=>location.hash===link(j));
  document.title=(i<0?'Direct-Current Circuits':labs[i][0])+' | Physics 102 · Chapter 28';
  const home=i<0;
@@ -1514,6 +1690,7 @@ function route(){
  if(i===5){junctionLab();return}
  if(i===6){loopLab();return}
  if(i===7){twoLoopLab();return}
+ if(i===8){chargingLab();return}
  const [title,q,p,eq,controls,base,calc]=labs[i],test=tests[i],ex=practice[i];
  let values=base.slice();
  $('app').innerHTML='<header class="hero"><div class="eyebrow">Interactive laboratory '+num(i)+' · Slides '+p+'</div><h1>'+title+'</h1><p>'+q+'</p><span class="eq">'+eq+'</span></header><div class="layout"><section class="panel"><h2>1. Explore the model</h2><div class="visual"><div class="readout"><span id="first"></span><strong id="second"></strong></div><div id="draw"></div></div><p id="note"></p></section><section id="controls" class="panel"><h2>2. Change one quantity</h2>'+controls.map(([n,u,a,b,s],j)=>'<label class="control"><span>'+n+'<output id="o'+j+'"></output></span>'+(Array.isArray(u)?'<select>'+u.map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input type="range" min="'+a+'" max="'+b+'" step="'+s+'">')+'</label>').join('')+'<div class="actions"><button id="reset">Reset</button><span id="extra"></span></div></section></div><section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Start from the original settings. '+test[0]+'</p><div class="actions" id="opts"></div><p id="why" role="status"></p></section><div class="layout"><section class="panel"><h2>4. Follow the calculations</h2><p class="note">These steps follow your settings. Displayed results are rounded.</p><ol class="steps" id="steps"></ol></section><section class="panel" id="challenge"><h2>5. Try it yourself</h2><p>'+ex[0]+'</p><form class="actions"><label><input id="ans" type="text" aria-label="Your numerical answer" required> '+ex[1]+'</label><button>Check</button></form><p id="feedback" role="status"></p><details><summary>Worked solution</summary><ol class="steps">'+ex[3].split('|').map(s=>'<li>'+s+'</li>').join('')+'</ol></details></section></div><nav class="lab-nav"><a href="'+(i?link(i-1):'index.html')+'">← '+(i?'Lab '+i:'Chapter 28')+'</a><a href="'+(i===9?'practice_quiz.html':link(i+1))+'">'+(i===9?'Practice quiz':'Lab '+(i+2))+' →</a></nav>';
