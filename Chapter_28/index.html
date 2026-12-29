@@ -769,6 +769,172 @@ function parallelLab(){
  $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);draw();window.scrollTo({top:0,behavior:'instant'})
 }
 
+function mixedLab(){
+ $('app').innerHTML=`
+ <style>
+ #mixed .actions{margin:12px 0}
+ #mixed .stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+ #mixed .stages button{padding:7px 3px;line-height:1.3;font-size:.9rem}
+ #mixed .stages button small{display:block}
+ #mixed .presets button{flex:1 1 120px;text-align:left;line-height:1.4}
+ #mixed .presets small{display:block;font-weight:500}
+ #mixed .measurements{width:100%;border-collapse:collapse;font-size:.91rem;text-align:center}
+ #mixed .measurements th,#mixed .measurements td{padding:6px 2px;border-bottom:1px solid #e1e7ee}
+ #mixed .measurements th:first-child,#mixed .measurements td:first-child{text-align:left}
+ #mixed .measurements th{font-weight:600;color:#53647a}
+ #mixed .dropbar{display:flex;height:18px;border-radius:5px;overflow:hidden;background:#e5ebf1}
+ #mixed .dropbar span{transition:width .2s}
+ #mixed .legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;font-size:.88rem;font-weight:bold;margin:7px 0 10px}
+ #mixed #stepNote{margin:10px 0;color:#354764}
+ #mixed #draw svg text{font-family:system-ui,sans-serif;font-size:13.5px}
+ #mixed #draw svg{display:block}
+ #mixed #controls .control{margin:11px 0}
+ @media(prefers-reduced-motion:reduce){#mixed .dropbar span{transition:none}}
+ #mixed .control output{white-space:nowrap}
+ #mixed .note{font-size:.93rem}
+ #mixed .trial{margin-top:12px;border-top:1px solid #e6dacc;padding-top:12px}
+ #mixed .trial h3{margin-top:0}
+ #mixed .trial output{display:block}
+ #mixed .feedback{margin:8px 0}
+ #mixed #checkNum{font:inherit;max-width:100%;width:9rem;padding:10px;border:1px solid #96bcb6;border-radius:10px}
+ #mixed #progressText{color:#286963;font-weight:bold}
+ #mixed .compare button{flex:1 1 90px;padding:8px}
+ #mixed .compare small{display:block}
+ #mixed .readout{font-variant-numeric:tabular-nums}
+ #mixed #meterNote{margin-bottom:0}
+ #mixed .control{margin:12px 0}
+ @media(max-width:740px){#mixed .panel{padding:14px}#mixed .layout{gap:12px}#mixed .actions{gap:6px}}
+
+
+
+
+ </style>
+ <div id="mixed"><header class="hero">
+ <div class="eyebrow">Interactive laboratory 05 · Slides 21–22, 60–61</div>
+ <h1>Mixed Resistor Circuits</h1>
+ <p>Which resistors can be combined first? Reduce the circuit, find the total current, then work backward to find the individual branch currents.</p>
+ <span class="eq">R₃₄ = R₃R₄ / (R₃ + R₄)</span> <span class="eq">Rₑq = R₁ + R₂ + R₃₄</span></header>
+ <div class="layout" id="experiment"><section class="panel"><h2>1. Simplify the network</h2>
+ <div class="stages" id="stageButtons">
+ <button class="secondary" id="stage0">1. Original<small>4 resistors</small></button>
+ <button class="secondary" id="stage1">2. Reduce<small>Parallel pair</small></button>
+ <button class="secondary" id="stage2">3. Equivalent<small>One resistor</small></button></div>
+ <div class="visual"><div class="readout"><span id="req"></span><strong id="cur"></strong></div><div id="draw"></div></div>
+ <p id="stepNote" role="status"></p>
+ <div class="actions"><button id="advance"></button><button class="secondary" id="originalView">Show original currents</button></div>
+ <h3>How the applied voltage divides</h3>
+ <div class="dropbar" id="bar" aria-hidden="true"></div><div class="legend" id="legend"></div>
+ <table class="measurements"><thead><tr><th>Resistor</th><th>Voltage</th><th>Current</th></tr></thead><tbody id="readings"></tbody></table>
+ <p class="note">These readings always refer to the original four resistors. Equivalent circuits preserve the total current at the same applied voltage.</p></section>
+ <section class="panel" id="controls"><h2>2. Choose an example</h2>
+ <div class="actions presets"><button id="ex1" class="secondary">Example 28.4<small>42 V · Slides 21–22</small></button><button id="ex2" class="secondary">Problem 28-13<small>34 V · Slides 60–61</small></button></div>
+ <label class="control"><span>Applied voltage ΔV <output id="vo"></output></span><input id="v" type="range" min="1" max="48" step="1" value="42"></label>
+ <label class="control"><span>Series R₁ <output id="ao"></output></span><input id="a" type="range" min="1" max="20" step="1" value="8"></label>
+ <label class="control"><span>Series R₂ <output id="bo"></output></span><input id="b" type="range" min="1" max="20" step="1" value="4"></label>
+ <label class="control"><span>Upper branch R₃ <output id="co"></output></span><input id="c" type="range" min="1" max="20" step="1" value="6"></label>
+ <label class="control"><span>Lower branch R₄ <output id="do"></output></span><input id="d" type="range" min="1" max="20" step="1" value="3"></label>
+ <button id="reset" class="secondary">Reset selected example</button>
+ <p id="shapeNote" class="note"></p></section></div>
+ <section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Each test begins with Example 28.4. Choose an answer to see the circuit and readings update.</p><div id="trials"></div></section>
+ <div class="layout"><section class="panel"><h2>4. Solve in order</h2>
+ <h3>Reduce the parallel pair</h3><ol class="steps" id="parSteps"></ol>
+ <h3>Add the series resistances</h3><ol class="steps" id="seriesSteps"></ol>
+ <h3>Find the total current</h3><ol class="steps" id="currentSteps"></ol>
+ <h3>Work backward to each branch</h3><ol class="steps" id="branchSteps"></ol>
+ <p class="note">All calculations retain unrounded values. Values displayed to four significant figures may give slight differences if substituted back into the equations.</p></section>
+ <section class="panel"><h2>5. Try it yourself</h2><div id="tabs" class="actions"></div><p id="progressText" role="status"></p>
+ <p id="question"></p><form id="numeric" class="actions"><label><input type="text" id="checkNum" inputmode="decimal" required aria-label="Numerical answer"> <span id="unit"></span></label><button>Check</button></form>
+ <p class="feedback" id="feedback" role="status"></p>
+ <details id="solution"><summary>Worked solution</summary><ol class="steps" id="worked"></ol></details>
+ <div class="actions"><button id="nextProblem" class="secondary"></button></div></section></div>
+ <nav class="lab-nav"><a href="#lab-04">← Lab 4</a><a href="#lab-06">Lab 6 →</a></nav></div>`;
+ const put=(id,x)=>$(id).textContent=x,steps=(id,rows)=>$(id).innerHTML=rows.map(x=>'<li>'+x+'</li>').join('');
+
+
+
+
+ const ids=['v','a','b','c','d'],examples=[[42,8,4,6,3],[34,4,9,7,10]],sub=['₁','₂','₃','₄'],colors=['#14796f','#ac4b27','#705399','#705399'];
+ let example=0,stage=0;
+ function draw(){
+ const [v,a,b,c,d]=ids.map(id=>+$(id).value),rp=c*d/(c+d),R=a+b+rp,I=v/R,u=I*rp,ii=[I,I,u/c,u/d],rs=[a,b,c,d],vv=[I*a,I*b,u,u],end=example?'b':'c';
+ ids.forEach((id,j)=>put(id+'o',$(id).value+(j?' Ω':' V')));
+ put('req','Rₑq = '+F(R)+' Ω');put('cur','I = '+F(I)+' A');
+ for(let j=0;j<3;j++)$('stage'+j).setAttribute('aria-pressed',String(j===stage));
+ $('ex1').setAttribute('aria-pressed',String(example===0));$('ex2').setAttribute('aria-pressed',String(example===1));
+ put('advance',stage===0?'Reduce R₃ and R₄ →':stage===1?'Combine series resistors →':'Return to original →');
+ put('shapeNote',example===0?'Both series resistors are to the left of the parallel pair, as on slide 21.':'The 4 Ω and 9 Ω series resistors flank the parallel pair, as on slide 60. The sliders let you vary those values.');
+ let g='',left=25,right=335,y=120;
+ const z=(x,yy,r,label,col)=>{const w=42;return path('M'+(x-w/2)+' '+yy+'l5 -7 6 14 6 -14 6 14 6 -14 6 14 5 -7',col,3.3)+txt(x,yy-18,label,col)+txt(x,yy+22,F(r)+' Ω',col)};
+ const amp=(x,y,num)=>txt(x,y,F(num)+' A',orange);
+ const arrow=(x,y)=>path('M'+(x-9)+' '+(y-5)+'l9 5 -9 5',orange,2.6);
+ // Nodes a and c (or b) are kept fixed through all reduction stages.
+ g+=path('M25 120V218M335 120V218')+dot(25,218)+dot(335,218)+txt(25,239,'a')+txt(335,239,end)+txt(180,242,'Applied ΔV = '+v+' V')+txt(180,263,'Total current = '+F(I)+' A',orange);
+ if(stage===2){
+ g+=path('M25 120H159M201 120H335')+z(180,120,R,'Rₑq',teal)+arrow(270,120)+amp(270,101,I);
+ }else if(stage===1){
+ const components=example?[[a,'R₁',colors[0]],[rp,'R₃₄',colors[2]],[b,'R₂',colors[1]]]:[[a,'R₁',colors[0]],[b,'R₂',colors[1]],[rp,'R₃₄',colors[2]]];
+ const centers=[75,180,285];let x=25;
+ components.forEach(([r,label,color],j)=>{g+=path('M'+x+' 120H'+(centers[j]-21))+z(centers[j],120,r,label,color);x=centers[j]+21});
+ g+=path('M'+x+' 120H335')+amp(180,74,I)+arrow(127,120);
+ }else{
+ const pl=example?127:205,pr=example?233:335,px=(pl+pr)/2;
+ g+='<rect x="'+(pl-7)+'" y="28" width="'+(pr-pl+14)+'" height="178" rx="11" fill="#eee9fa" fill-opacity=".65" stroke="#a394cf" stroke-dasharray="5 4"/>';
+ if(example){
+ g+=path('M25 120H54M96 120H'+pl+'M'+pr+' 120H264M306 120H335')+z(75,120,a,'R₁',colors[0])+z(285,120,b,'R₂',colors[1]);
+ }else{
+ g+=path('M25 120H43M85 120H132M174 120H'+pl)+z(64,120,a,'R₁',colors[0])+z(153,120,b,'R₂',colors[1]);
+ }
+ g+=path('M'+pl+' 63V174M'+pr+' 63V174M'+pl+' 63H'+(px-21)+'M'+(px+21)+' 63H'+pr+'M'+pl+' 174H'+(px-21)+'M'+(px+21)+' 174H'+pr)+z(px,63,c,'R₃',colors[2])+z(px,174,d,'R₄',colors[3])+dot(pl,120)+dot(pr,120);
+ g+=amp(px,100,ii[2])+amp(px,211,ii[3])+arrow(pl+22,63)+arrow(pl+22,174)+amp(example?75:101,91,I);
+ g+=txt(px,139,F(u)+' V',purple);
+ }
+ $('draw').innerHTML='<svg viewBox="0 0 360 278" role="img" aria-label="'+(stage===0?'Original mixed circuit with two series resistors and two parallel branches.':stage===1?'The parallel pair is replaced by its equivalent.':'The entire network is replaced by a single resistor.')+' Total current '+F(I)+' amperes.">'+g+'</svg>';
+ put('stepNote',stage===0?'R₃ and R₄ share the same two nodes (purple). Combine those first. '+(example?'R₁ and R₂ sit on opposite sides of the pair.':'R₁ and R₂ carry the total current before the split.'):stage===1?'The parallel pair becomes R₃₄ = '+F(rp)+' Ω. Now all three displayed resistors are in series.':'The complete network becomes '+F(R)+' Ω. At the same applied voltage, it still draws '+F(I)+' A. Select the original circuit to recover the branch readings.');
+ const parts=[[vv[0],'R₁',colors[0]],[vv[1],'R₂',colors[1]],[u,'R₃₄',colors[2]]];
+ if(example)parts.splice(1,0,parts.pop());
+ $('bar').innerHTML=parts.map(([n,l,c])=>'<span style="width:'+100*n/v+'%;background:'+c+'"></span>').join('');
+ $('legend').innerHTML=parts.map(([n,l,c])=>'<span style="color:'+c+'">'+l+' · '+F(n)+' V</span>').join('');
+ $('readings').innerHTML=rs.map((r,j)=>'<tr><td style="color:'+colors[j]+'"><b>R'+sub[j]+'</b> · '+r+' Ω</td><td>'+F(vv[j])+' V</td><td>'+F(ii[j])+' A</td></tr>').join('');
+ steps('parSteps',['R₃ and R₄ are in parallel.','R₃₄ = R₃R₄ / (R₃ + R₄)','R₃₄ = ('+c+' × '+d+') / ('+c+' + '+d+')','R₃₄ ≈ '+F(rp)+' Ω']);
+ steps('seriesSteps',['Rₑq = R₁ + R₂ + R₃₄','Rₑq ≈ '+a+' + '+b+' + '+F(rp),'Rₑq ≈ '+F(R)+' Ω']);
+ steps('currentSteps',['I = ΔV / Rₑq','I ≈ '+v+' / '+F(R),'I ≈ '+F(I)+' A','I₁ = I₂ = I']);
+ steps('branchSteps',['ΔV₁ = IR₁ ≈ '+F(vv[0])+' V','ΔV₂ = IR₂ ≈ '+F(vv[1])+' V','ΔV₃₄ = IR₃₄ ≈ '+F(u)+' V','ΔV₃ = ΔV₄ = ΔV₃₄','I₃ = ΔV₃₄ / R₃ ≈ '+F(ii[2])+' A','I₄ = ΔV₃₄ / R₄ ≈ '+F(ii[3])+' A','Check: I₃ + I₄ ≈ '+F(ii[2])+' + '+F(ii[3])+' ≈ '+F(I)+' A','Check: ΔV₁ + ΔV₂ + ΔV₃₄ ≈ '+F(vv[0])+' + '+F(vv[1])+' + '+F(u)+' = '+v+' V']);
+ }
+ ids.forEach(id=>$(id).oninput=draw);
+ for(let j=0;j<3;j++)$('stage'+j).onclick=()=>{stage=j;draw()};
+ $('advance').onclick=()=>{stage=(stage+1)%3;draw()};
+ $('originalView').onclick=()=>{stage=0;draw()};
+ function setExample(n){example=n;stage=0;examples[n].forEach((x,j)=>$(ids[j]).value=x);draw()}
+ $('ex1').onclick=()=>setExample(0);$('ex2').onclick=()=>setExample(1);
+ $('reset').onclick=()=>{setExample(example);document.querySelectorAll('#trials button').forEach(b=>b.setAttribute('aria-pressed','false'));document.querySelectorAll('#trials output').forEach(o=>o.textContent='')};
+ function preset(n){setExample(0);if(n===0)stage=1;else if(n===1)stage=2;else $('d').value=6;draw()}
+ [
+ ['Which combination should become a single resistor first?',['6 Ω and 3 Ω in parallel','8 Ω and 6 Ω in series','4 Ω and 3 Ω in parallel'],0,0,'The 6 Ω and 3 Ω resistors share both endpoints. Their equivalent is 2 Ω. Combining the 8 Ω and 4 Ω series pair first is also valid.'],
+ ['Replace the whole circuit with one resistor. What total current will it draw?',['1 A','3 A','6 A'],1,1,'Rₑq = 8 + 4 + 2 = 14 Ω. The ideal 42 V supply still delivers 42/14 = 3 A.'],
+ ['Change the lower branch from 3 Ω to 6 Ω. How do the branch currents compare?',['The upper is larger','The lower is larger','They are equal'],2,2,'Equal branch resistances share the same voltage and carry equal current. The new total resistance is 15 Ω and each branch carries 1.4 A.']
+ ].forEach(([q,opts,key,r,why])=>{
+ const item=document.createElement('article');item.className='trial';item.innerHTML='<h3>'+q+'</h3><div class="actions"></div><output></output>';
+ opts.forEach((a,k)=>{let b=document.createElement('button');b.className='secondary';b.textContent=a;b.onclick=()=>{preset(r);item.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));item.lastChild.textContent=(k===key?'Correct. ':'Look again. ')+why};item.children[1].append(b)});$('trials').append(item)
+ });
+
+
+
+
+ const qs=[
+ ['A 5 Ω resistor is in series with two 10 Ω resistors in parallel. Find the total resistance.','Ω',10,['Rparallel = (10 × 10) / (10 + 10) = 5 Ω','Rₑq = 5 + 5 = 10 Ω']],
+ ['A 4 Ω resistor in series with a parallel pair of 6 Ω and 3 Ω is connected across 12 V. Find the total current.','A',2,['Rparallel = (6 × 3) / (6 + 3) = 2 Ω','Rₑq = 4 + 2 = 6 Ω','I = 12 / 6 = 2 A']],
+ ['In that same network with a 4 Ω series resistor and 6 Ω and 3 Ω parallel branches across 12 V, find the voltage across the parallel pair.','V',4,['Rparallel = 2 Ω','Rₑq = 6 Ω','I = 12 / 6 = 2 A','ΔVparallel = 2 × 2 = 4 V']],
+ ['A 6 Ω upper branch and a 3 Ω lower branch share a total current of 3 A. Find the current through the lower branch.','A',2,['Rparallel = (6 × 3) / (6 + 3) = 2 Ω','ΔVparallel = 3 × 2 = 6 V','Ilower = 6 / 3 = 2 A']]
+ ];
+ let k=0;const solved=new Set(),answers=[];
+ function progress(){put('progressText',solved.size+' of 4 solved');[...$('tabs').children].forEach((b,j)=>{b.textContent='Q'+(j+1)+(solved.has(j)?' ✓':'');b.setAttribute('aria-pressed',String(j===k))})}
+ function problem(j){k=j;const [q,u,val,work]=qs[j];put('question',q);put('unit',u);$('checkNum').value=answers[j]||'';put('feedback','');$('solution').open=false;steps('worked',work);put('nextProblem',j===3?'Back to question 1':'Next question →');progress()}
+ qs.forEach((_,j)=>{const b=document.createElement('button');b.className='secondary';b.onclick=()=>problem(j);$('tabs').append(b)});
+ $('checkNum').oninput=()=>{answers[k]=$('checkNum').value;put('feedback','')};
+ $('numeric').onsubmit=e=>{e.preventDefault();const ok=Number($('checkNum').value.trim())===qs[k][2];if(ok)solved.add(k);put('feedback',ok?'Correct. '+qs[k][2]+' '+qs[k][1]+'.':'Try again. Check the circuit and the requested unit.');$('feedback').classList.toggle('retry',!ok);progress()};
+ $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);draw();window.scrollTo({top:0,behavior:'instant'})
+}
+
 function route(){
  clearInterval(timer);
  const i=labs.findIndex((_,j)=>location.hash===link(j));
@@ -783,6 +949,7 @@ function route(){
  if(i===1){powerLab();return}
  if(i===2){seriesLab();return}
  if(i===3){parallelLab();return}
+ if(i===4){mixedLab();return}
  const [title,q,p,eq,controls,base,calc]=labs[i],test=tests[i],ex=practice[i];
  let values=base.slice();
  $('app').innerHTML='<header class="hero"><div class="eyebrow">Interactive laboratory '+num(i)+' · Slides '+p+'</div><h1>'+title+'</h1><p>'+q+'</p><span class="eq">'+eq+'</span></header><div class="layout"><section class="panel"><h2>1. Explore the model</h2><div class="visual"><div class="readout"><span id="first"></span><strong id="second"></strong></div><div id="draw"></div></div><p id="note"></p></section><section id="controls" class="panel"><h2>2. Change one quantity</h2>'+controls.map(([n,u,a,b,s],j)=>'<label class="control"><span>'+n+'<output id="o'+j+'"></output></span>'+(Array.isArray(u)?'<select>'+u.map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input type="range" min="'+a+'" max="'+b+'" step="'+s+'">')+'</label>').join('')+'<div class="actions"><button id="reset">Reset</button><span id="extra"></span></div></section></div><section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Start from the original settings. '+test[0]+'</p><div class="actions" id="opts"></div><p id="why" role="status"></p></section><div class="layout"><section class="panel"><h2>4. Follow the calculations</h2><p class="note">These steps follow your settings. Displayed results are rounded.</p><ol class="steps" id="steps"></ol></section><section class="panel" id="challenge"><h2>5. Try it yourself</h2><p>'+ex[0]+'</p><form class="actions"><label><input id="ans" type="text" aria-label="Your numerical answer" required> '+ex[1]+'</label><button>Check</button></form><p id="feedback" role="status"></p><details><summary>Worked solution</summary><ol class="steps">'+ex[3].split('|').map(s=>'<li>'+s+'</li>').join('')+'</ol></details></section></div><nav class="lab-nav"><a href="'+(i?link(i-1):'index.html')+'">← '+(i?'Lab '+i:'Chapter 28')+'</a><a href="'+(i===9?'practice_quiz.html':link(i+1))+'">'+(i===9?'Practice quiz':'Lab '+(i+2))+' →</a></nav>';
@@ -818,6 +985,7 @@ function route(){
 }
 window.onhashchange=route;route()
 </script></body></html>
+
 
 
 
