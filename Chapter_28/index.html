@@ -487,6 +487,145 @@ function powerLab(){
  $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);draw();window.scrollTo({top:0,behavior:'instant'})
 }
 
+function seriesLab(){
+ $('app').innerHTML=`
+ <style>
+ #series .moving{stroke-dasharray:1 17;stroke-linecap:round;animation:seriesFlow 1s linear infinite}
+ @keyframes seriesFlow{to{stroke-dashoffset:-18}}
+ #series .actions{margin:12px 0}
+ #series .parts{display:flex;height:17px;border-radius:6px;overflow:hidden;background:#e5ebf1}
+ #series #legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:.94rem;font-weight:700;margin-top:6px}
+ #series #row3[hidden]{display:none}
+ #series .readout{font-variant-numeric:tabular-nums}
+ #series #controls label{margin:10px 0}
+ #series #draw text{font-size:14px}
+ #series .moving[style]{pointer-events:none}
+ #series .control output{white-space:nowrap}
+ #series .note{font-size:.93rem}
+ #series .trial{margin-top:12px;border-top:1px solid #e6dacc;padding-top:12px}
+ #series .trial h3{margin-top:0}
+ #series .trial output{display:block}
+ #series .feedback{margin:8px 0}
+ #series #checkNum{font:inherit;max-width:100%;width:9rem;padding:10px;border:1px solid #96bcb6;border-radius:10px}
+ #series #progressText{color:#286963;font-weight:bold}
+ #series .compare button{flex:1 1 90px;padding:8px}
+ #series .compare small{display:block}
+ #series .readout{font-variant-numeric:tabular-nums}
+ #series #meterNote{margin-bottom:0}
+ #series .control{margin:12px 0}
+ @media(max-width:740px){#series .panel{padding:14px}#series .layout{gap:12px}#series .actions{gap:6px}}
+
+
+ </style>
+ <div id="series"><header class="hero">
+ <div class="eyebrow">Interactive laboratory 03 · Slides 13–16</div>
+ <h1>Resistors in Series</h1>
+ <p>Does the first resistor use up some of the current? Follow the orange dots around the loop and compare the readings on both sides.</p>
+ <span class="eq" id="same">I = I₁ = I₂</span> <span class="eq" id="rule">ΔV = ΔV₁ + ΔV₂</span></header>
+ <div class="layout" id="experiment"><section class="panel"><h2>1. Follow the current</h2>
+ <div class="visual"><div class="readout"><span id="req"></span><strong id="cur"></strong></div><div id="draw"></div></div>
+ <div class="actions"><button id="toggle"></button><button id="pause" class="secondary"></button></div>
+ <p class="note">Orange dots show conventional current from + to − through the resistors. The ideal battery keeps its voltage constant.</p>
+ <h3 id="barTitle">How the voltage divides</h3>
+ <div class="parts" id="bar" aria-hidden="true"></div><div id="legend"></div>
+ <p id="comparison" role="status"></p></section>
+ <section class="panel" id="controls"><h2>2. Change the circuit</h2>
+ <label class="control"><span>Battery voltage <output id="vo"></output></span><input id="v" type="range" min="1" max="48" value="12"></label>
+ <label class="control"><span>Resistance R₁ <output id="ao"></output></span><input id="a" type="range" min="1" max="20" value="2"></label>
+ <label class="control"><span>Resistance R₂ <output id="bo"></output></span><input id="b" type="range" min="1" max="20" value="4"></label>
+ <label class="control" id="row3" hidden><span>Resistance R₃ <output id="co"></output></span><input id="c" type="range" min="1" max="20" value="6"></label>
+ <div class="actions"><button id="add"></button><button class="secondary" id="swap">Swap R₁ and R₂</button></div>
+ <button id="combine" class="secondary"></button>
+ <p class="note">Compare the current before and after replacing the chain with its equivalent resistance.</p>
+ <button id="reset" class="secondary">Reset circuit</button>
+ </section></div>
+ <section class="panel" id="prediction"><h2>3. Predict, then test</h2>
+ <p>Each test starts with a closed 12 V circuit, R₁ = 2 Ω and R₂ = 4 Ω. Choose an answer to run the test.</p><div id="trials"></div></section>
+ <div class="layout"><section class="panel"><h2>4. Follow the calculations</h2>
+ <h3>Equivalent resistance</h3><ol class="steps" id="sumSteps"></ol>
+ <h3>Current in the loop</h3><ol class="steps" id="currentSteps"></ol>
+ <h3>Voltage drops in the original circuit</h3><ol class="steps" id="dropSteps"></ol>
+ <p class="note">Values are rounded for display. Calculations use the full current.</p></section>
+ <section class="panel"><h2>5. Try it yourself</h2><div id="tabs" class="actions"></div><p id="progressText" role="status"></p>
+ <p id="question"></p><form id="numeric" class="actions"><label><input type="text" id="checkNum" inputmode="decimal" required aria-label="Numerical answer"> <span id="unit"></span></label><button>Check</button></form>
+ <p class="feedback" id="feedback" role="status"></p>
+ <details id="solution"><summary>Worked solution</summary><ol class="steps" id="worked"></ol></details>
+ <div class="actions"><button id="nextProblem" class="secondary"></button></div></section></div>
+ <nav class="lab-nav"><a href="#lab-02">← Lab 2</a><a href="#lab-04">Lab 4 →</a></nav></div>`;
+ const put=(id,x)=>$(id).textContent=x,steps=(id,rows)=>$(id).innerHTML=rows.map(x=>'<li>'+x+'</li>').join('');
+
+
+ let closed=true,third=false,combined=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const identifiers=['v','a','b','c'],sub=['₁','₂','₃'],colors=[teal,purple,'#a84427'];
+ function draw(){
+ const [v,a,b,c]=identifiers.map(id=>+$(id).value),rs=third?[a,b,c]:[a,b],R=a+b+(third?c:0),i=closed?v/R:0,drops=rs.map(x=>i*x);
+ const labels=rs.map((_,j)=>'R'+sub[j]),dnames=rs.map((_,j)=>'ΔV'+sub[j]);
+ identifiers.forEach((id,j)=>put(id+'o',$(id).value+(j?' Ω':' V')));
+ $('row3').hidden=!third;
+ put('rule','ΔV = '+dnames.join(' + ')+(closed?'':' + ΔVswitch'));
+ put('same',rs.map((_,j)=>'I'+sub[j]).join(' = ')+' = I');
+ put('req','Rₑq = '+R+' Ω');put('cur','I = '+F(i)+' A');
+ put('toggle',closed?'Open switch':'Close switch');put('pause',paused?'Play dots':'Pause dots');$('pause').disabled=!closed;
+ put('add',third?'Remove R₃':'Add R₃');put('combine',combined?'Show separate resistors':'Show equivalent resistor');
+ $('combine').setAttribute('aria-pressed',String(combined));
+ const shown=combined?[R]:rs,dx=320/shown.length;
+ let top='M20 78',decor='';
+ shown.forEach((x,j)=>{
+ const cx=20+(j+.5)*dx,cl=colors[j];
+ const shape='M'+(cx-25)+' 78l5 -7 8 14 8 -14 8 14 8 -14 8 14 5 -7';
+ top+='H'+(cx-25)+shape.slice(shape.indexOf('l'));
+ decor+=path(shape,cl,4)+txt(cx,30,(combined?'Rₑq':labels[j])+' = '+x+' Ω',cl)+txt(cx,55,F(x*i)+' V',cl)
+ });
+ top+='H340V180H220';
+ const bottom='M209 180H20V78';
+ const wire=top+bottom;
+ let g=path(wire)+decor+path('M209 163V197M220 171V189',purple,3)+txt(195,170,'+',purple)+txt(234,170,'−',purple)+txt(215,213,v+' V',purple);
+ const cover='<rect x="66" y="174" width="50" height="12" fill="#f8fbfe"/>';
+ g+=cover+path(closed?'M65 180H118':'M65 180L111 157',teal,3)+dot(65,180)+dot(118,180)+txt(91,208,closed?'Closed':'Open');
+ if(closed)g+='<path class="moving" d="'+wire+'" fill="none" stroke="#e56717" stroke-width="4.5" style="animation-duration:'+(1.7/(1+Math.sqrt(i)))+'s;animation-play-state:'+(paused?'paused':'running')+'"/>'+path('M12 122L20 111L28 122M332 111L340 122L348 111',orange,3);
+ g+=txt(81,123,F(i)+' A',orange)+txt(279,123,F(i)+' A',orange)+txt(81,141,'Before')+txt(279,141,'After');
+ $('draw').innerHTML=svg(g,(closed?'Closed':'Open')+' series circuit with '+shown.join(' and ')+' ohms. Current '+F(i)+' amperes before and after.');
+ put('barTitle',closed?(combined?'Voltage across the equivalent resistor':'How the voltage divides'):'Voltage across the open switch');
+ const parts=closed?shown:[1],total=closed?R:1;
+ $('bar').innerHTML=parts.map((x,j)=>'<span style="width:'+100*x/total+'%;background:'+(closed?colors[j]:ink)+'"></span>').join('');
+ $('legend').innerHTML=parts.map((x,j)=>'<span style="color:'+(closed?colors[j]:ink)+'">'+(closed?(combined?'ΔVₑq':dnames[j]):'Switch')+' = '+F(v*x/total)+' V</span>').join('');
+ put('comparison',!closed?'The open switch breaks the only path. Current is zero everywhere, so the full battery voltage appears across the gap.':combined?'The battery supplies the same current because the total resistance is unchanged.':Math.max(...rs)===Math.min(...rs)?'Equal resistors share the voltage equally. The same current passes through each one.':'The same current passes through every resistor. A larger resistance gives a larger voltage drop.');
+ steps('sumSteps',['Rₑq = '+labels.join(' + '),'Rₑq = '+rs.join(' + ')+' = '+R+' Ω']);
+ steps('currentSteps',closed?['I = ΔV / Rₑq','I = '+v+' / '+R+' ≈ '+F(i)+' A',rs.map((_,j)=>'I'+sub[j]).join(' = ')+' ≈ '+F(i)+' A']:['The switch is open.','I = 0 A throughout the circuit.']);
+ steps('dropSteps',[...rs.map((x,j)=>dnames[j]+' = I'+labels[j]+' = ('+(closed?v+' / '+R:'0')+') × '+x+' ≈ '+F(drops[j])+' V'),closed?'Check ΔV = '+dnames.join(' + '):'ΔVswitch = '+v+' V',closed?drops.map(F).join(' + ')+' ≈ '+v+' V':'0 V across the resistors + '+v+' V across the gap = '+v+' V']);
+ }
+ identifiers.forEach(id=>$(id).oninput=draw);
+ $('toggle').onclick=()=>{closed=!closed;draw()};$('pause').onclick=()=>{paused=!paused;draw()};
+ $('add').onclick=()=>{third=!third;combined=false;draw()};
+ $('combine').onclick=()=>{combined=!combined;draw()};
+ $('swap').onclick=()=>{const old=$('a').value;$('a').value=$('b').value;$('b').value=old;combined=false;draw()};
+ function preset(r){[12,r===1?4:2,r===1?2:4,6].forEach((n,j)=>$(identifiers[j]).value=n);closed=r!==3;third=r===2;combined=false;draw()}
+ $('reset').onclick=()=>{preset(0);document.querySelectorAll('#trials button').forEach(b=>b.setAttribute('aria-pressed','false'));document.querySelectorAll('#trials output').forEach(o=>o.textContent='')};
+ [
+ ['Swap the 2 Ω and 4 Ω resistors. What happens to the current?',['It falls','It stays at 2 A','It rises'],1,1,'The sum is still 6 Ω. The 8 V drop moves with the 4 Ω resistor.'],
+ ['Add a 6 Ω resistor in series. What is the current after the last resistor?',['1 A','2 A','0 A'],0,2,'The total is 12 Ω. The same 1 A flows before, between and after the resistors.'],
+ ['Open the switch. What is the drop across the 4 Ω resistor?',['8 V','12 V','0 V'],2,3,'There is no current, so IR₂ = 0. The full 12 V appears across the switch.']
+ ].forEach(([q,opts,key,r,why])=>{
+ const item=document.createElement('article');item.className='trial';item.innerHTML='<h3>'+q+'</h3><div class="actions"></div><output></output>';
+ opts.forEach((a,k)=>{let b=document.createElement('button');b.className='secondary';b.textContent=a;b.onclick=()=>{preset(r);item.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));item.lastChild.textContent=(k===key?'Correct. ':'Look again. ')+why};item.children[1].append(b)});$('trials').append(item)
+ });
+
+
+ const qs=[
+ ['Resistors of 3 Ω, 5 Ω and 7 Ω are connected in series. Find the equivalent resistance.','Ω',15,['Rₑq = R₁ + R₂ + R₃','Rₑq = 3 + 5 + 7 = 15 Ω']],
+ ['A 12 V battery powers 2 Ω and 6 Ω resistors in series. Find the current through the 6 Ω resistor.','A',1.5,['Rₑq = 2 + 6 = 8 Ω','I = 12 / 8 = 1.5 A','I₂ = I = 1.5 A']],
+ ['Three resistors of 2 Ω, 3 Ω and 5 Ω are in series across 20 V. Find the voltage drop across the 3 Ω resistor.','V',6,['Rₑq = 2 + 3 + 5 = 10 Ω','I = 20 / 10 = 2 A','ΔV₂ = 2 × 3 = 6 V']],
+ ['A 4 Ω resistor and an unknown resistor in series draw 2 A from an ideal 18 V battery. Find the unknown resistance.','Ω',5,['Rₑq = 18 / 2 = 9 Ω','Rₑq = 4 Ω + R₂','R₂ = 9 − 4 = 5 Ω']]
+ ];
+ let k=0;const solved=new Set(),answers=[];
+ function progress(){put('progressText',solved.size+' of 4 solved');[...$('tabs').children].forEach((b,j)=>{b.textContent='Q'+(j+1)+(solved.has(j)?' ✓':'');b.setAttribute('aria-pressed',String(j===k))})}
+ function problem(j){k=j;const [q,u,val,work]=qs[j];put('question',q);put('unit',u);$('checkNum').value=answers[j]||'';put('feedback','');$('solution').open=false;steps('worked',work);put('nextProblem',j===3?'Back to question 1':'Next question →');progress()}
+ qs.forEach((_,j)=>{const b=document.createElement('button');b.className='secondary';b.onclick=()=>problem(j);$('tabs').append(b)});
+ $('checkNum').oninput=()=>{answers[k]=$('checkNum').value;put('feedback','')};
+ $('numeric').onsubmit=e=>{e.preventDefault();const ok=Number($('checkNum').value.trim())===qs[k][2];if(ok)solved.add(k);put('feedback',ok?'Correct. '+qs[k][2]+' '+qs[k][1]+'.':'Try again. Check the circuit and the requested unit.');$('feedback').classList.toggle('retry',!ok);progress()};
+ $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);draw();window.scrollTo({top:0,behavior:'instant'})
+}
+
 function route(){
  clearInterval(timer);
  const i=labs.findIndex((_,j)=>location.hash===link(j));
@@ -499,6 +638,7 @@ function route(){
  if(home){$('app').replaceChildren();window.scrollTo(0,0);return}
  if(i===0){batteryLab();return}
  if(i===1){powerLab();return}
+ if(i===2){seriesLab();return}
  const [title,q,p,eq,controls,base,calc]=labs[i],test=tests[i],ex=practice[i];
  let values=base.slice();
  $('app').innerHTML='<header class="hero"><div class="eyebrow">Interactive laboratory '+num(i)+' · Slides '+p+'</div><h1>'+title+'</h1><p>'+q+'</p><span class="eq">'+eq+'</span></header><div class="layout"><section class="panel"><h2>1. Explore the model</h2><div class="visual"><div class="readout"><span id="first"></span><strong id="second"></strong></div><div id="draw"></div></div><p id="note"></p></section><section id="controls" class="panel"><h2>2. Change one quantity</h2>'+controls.map(([n,u,a,b,s],j)=>'<label class="control"><span>'+n+'<output id="o'+j+'"></output></span>'+(Array.isArray(u)?'<select>'+u.map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input type="range" min="'+a+'" max="'+b+'" step="'+s+'">')+'</label>').join('')+'<div class="actions"><button id="reset">Reset</button><span id="extra"></span></div></section></div><section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Start from the original settings. '+test[0]+'</p><div class="actions" id="opts"></div><p id="why" role="status"></p></section><div class="layout"><section class="panel"><h2>4. Follow the calculations</h2><p class="note">These steps follow your settings. Displayed results are rounded.</p><ol class="steps" id="steps"></ol></section><section class="panel" id="challenge"><h2>5. Try it yourself</h2><p>'+ex[0]+'</p><form class="actions"><label><input id="ans" type="text" aria-label="Your numerical answer" required> '+ex[1]+'</label><button>Check</button></form><p id="feedback" role="status"></p><details><summary>Worked solution</summary><ol class="steps">'+ex[3].split('|').map(s=>'<li>'+s+'</li>').join('')+'</ol></details></section></div><nav class="lab-nav"><a href="'+(i?link(i-1):'index.html')+'">← '+(i?'Lab '+i:'Chapter 28')+'</a><a href="'+(i===9?'practice_quiz.html':link(i+1))+'">'+(i===9?'Practice quiz':'Lab '+(i+2))+' →</a></nav>';
@@ -534,5 +674,6 @@ function route(){
 }
 window.onhashchange=route;route()
 </script></body></html>
+
 
 
