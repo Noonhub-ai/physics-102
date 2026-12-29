@@ -1,1 +1,249 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cross Product in Components | Physics 102</title><link rel="stylesheet" href="chapter.css"><style>[hidden]{display:none!important}.eq{margin:0 4px 5px 0}.layout .panel{min-width:0}canvas{max-width:600px;margin:auto}.panel article+article{border-top:1px solid #eee1d2;padding-top:12px}.control span{flex-wrap:wrap}.metric{flex-wrap:wrap}.practice input{max-width:100%}#tests .feedback:empty{display:none}#tests button{min-height:44px}</style></head><body data-lab="4"><div class="wrap"><nav><strong>PHYSICS 102 / CHAPTER 29</strong><div><a href="index.html">← All Chapter 29 labs</a> · <a href="../index.html">Course home</a></div></nav><header class="hero"><div class="eyebrow">Interactive Laboratory 04 · Magnetic Fields</div><h1 id="title">Cross Product in Components</h1><p class="subtitle" id="intro"></p><div id="equations"></div></header><main><div class="layout"><section class="panel"><h2>1. Explore the experiment</h2><div class="visual"><canvas id="diagram" width="720" height="456" role="img"></canvas></div><p class="note">The diagram is schematic. Use the controls and read the measurements below.</p><button id="play" hidden>Play slow motion</button></section><section class="panel"><h2>2. Experiment controls</h2><div id="controls"></div><button class="secondary" id="reset">Reset experiment</button></section></div><section class="panel" id="prediction"><h2>3. Make a prediction</h2><div id="tests"></div></section><div class="layout"><section class="panel"><h2>4. Live measurements</h2><dl id="readings"></dl></section><section class="panel"><h2>5. Calculate step by step</h2><details><summary>Show calculation steps</summary><ol id="steps" class="steps"></ol></details></section></div><section class="panel practice"><h2>6. Practice problems</h2><p id="progress" role="status"></p><p id="problem"></p><div class="actions" id="practiceChoices"></div><form id="numeric"><label for="answer" id="unit"></label><div class="actions"><input id="answer" required type="number" inputmode="decimal" step="any"><button>Check answer</button></div></form><p id="feedback" role="status" class="feedback"></p><details id="solution"><summary>Show worked solution</summary><ol id="worked" class="steps"></ol></details><button id="next" class="secondary">Next question →</button></section></main><nav class="lab-nav"><a href="lab_03.html">← Previous lab</a><a href="lab_05.html">Next lab →</a></nav></div><footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer><script src="labs.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf9ff">
+<title>Lab 04 — Cross Product in Components | Physics 102</title>
+<link rel="stylesheet" href="chapter.css">
+<style>
+[hidden]{display:none!important}.hero .eq{margin:0 5px 5px 0}.layout .panel{min-width:0}
+svg{display:block;width:100%;height:auto;font:13px system-ui,sans-serif}
+.readout{display:flex;flex-wrap:wrap;gap:5px 10px;justify-content:space-between;align-items:center;padding:10px 14px;background:#ebf1fb;color:#514488;font-weight:700;font-size:.9rem}.readout strong{color:#12655f}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;padding:8px 10px;font-size:.86rem;color:#53647a}.legend span{display:inline-flex;align-items:center;gap:6px}.swatch{width:15px;height:4px;border-radius:3px;display:inline-block}
+.view-control{padding:8px 13px;background:#f7fafc;border-top:1px solid #e0e9f0}.view-control .control{margin:0}.view-control input{margin-bottom:0}
+#controls .control{margin:8px 0}#controls .control span{font-size:.95rem;flex-wrap:wrap}#controls output{white-space:nowrap}#controls fieldset{border:1px solid #e1e8ee;border-radius:11px;margin:11px 0;padding:6px 11px 9px;min-width:0}#controls legend{font-size:.91rem;font-weight:750;padding:0 5px;color:#3466a0}#controls #bGroup legend{color:#287a77}.slider-row{display:grid;grid-template-columns:22px minmax(0,1fr) 27px;align-items:center;gap:8px;font-size:.91rem;font-weight:650;margin:4px 0;min-height:44px}.slider-row input{width:100%;min-width:0;margin:0}.slider-row output{text-align:right;color:#26354a}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.presets button{font-size:.85rem;padding:7px 5px;line-height:1.25}
+.det-area{margin-top:16px;background:#f7fafc;border:1px solid #dce6eb;border-radius:13px;padding:12px}.det-area h3{margin:0 0 8px}
+.det-row{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}.det-label{font-weight:750;color:#26354a;font-size:1rem}.det{border-left:2px solid #53647a;border-right:2px solid #53647a;border-collapse:separate;border-spacing:6px 4px;font-variant-numeric:tabular-nums}.det td,.det th{width:45px;height:32px;text-align:center;border-radius:6px;font-weight:700}.det .minor{background:#e3f4ee;color:#135c54}.det .chosen{background:#e8dff8;color:#614590}.det .omit{color:#758297}
+.component-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:11px 0}.component-tabs button{padding:8px 5px;font-size:.9rem}.component-tabs button[aria-pressed="true"],.answer-btn[aria-pressed="true"]{background:#226a67;color:white;border-color:#226a67}
+#minorFormula{font-variant-numeric:tabular-nums;padding:11px 12px;border:1px solid #c9e2d9;border-radius:10px;background:#eaf7f0;color:#1d635d;font-weight:700;overflow-wrap:anywhere}
+#forceCard{background:#fff0e6;border:1px solid #efdbcf;border-radius:11px;color:#773f36;padding:12px;margin:12px 0;text-align:center}#forceCard span{display:block;font-size:.88rem}#forceCard strong{display:block;margin:5px 0;font-size:1.05rem;overflow-wrap:anywhere}
+#prediction{margin:18px 0}#prediction article+article{border-top:1px solid #ead2bb;margin-top:17px;padding-top:14px}#prediction h3{margin:0 0 9px}.feedback:empty{display:none}.feedback{min-height:0}.feedback.retry{color:#963d22}
+.metric{flex-wrap:wrap}.metric dd{max-width:100%;overflow-wrap:anywhere}.task{padding:12px;border:1px solid #d3e8df;border-radius:10px;background:#edf7f3;color:#265950;font-size:.91rem}
+#steps .calc{display:block;font-weight:700;margin:3px 0;overflow-wrap:anywhere}.steps strong{color:#1d635d}#resultNote{padding:10px 12px;background:#edf7f3;border-radius:10px;border:1px solid #d3e8df;color:#265950}
+#practice-question{font-weight:650;color:var(--ink);white-space:pre-line}#answerFields{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}#answerFields label{min-width:90px;flex:1 1 110px;max-width:185px;color:#26354a;font-weight:650}#answerFields input{display:block;width:100%;margin-top:5px}#next{margin-top:12px}#next:disabled{opacity:.6;cursor:not-allowed}.jump{display:inline-block;margin-top:7px;font-weight:700;font-size:.9rem}
+@media(max-width:740px){header.hero{padding:4px 0 0}.layout{gap:10px;margin:12px 0}.panel{padding:16px}#prediction{margin:12px 0}.readout{padding:8px 10px}.legend{font-size:.8rem}.det-area{padding:10px}.det td,.det th{width:32px}.component-tabs button{font-size:.85rem}}
+</style>
+</head>
+<body data-lab="4"><div class="wrap">
+<nav aria-label="Course navigation"><strong>PHYSICS 102 / CHAPTER 29</strong><div><a href="index.html">← All Chapter 29 labs</a> · <a href="../index.html">Course home</a></div></nav>
+<header class="hero"><div class="eyebrow">Interactive Laboratory 04 · Magnetic Fields</div><h1>Cross Product in Components</h1>
+<p class="subtitle">Build the cross product one component at a time. Then use the charge to calculate the magnetic force vector and its magnitude.</p>
+<div class="eq">F⃗<sub>B</sub> = q(v⃗ × B⃗)</div><div class="eq">|F⃗<sub>B</sub>| = √(Fₓ² + Fᵧ² + F<sub>z</sub>²)</div></header>
+<main><noscript>Enable JavaScript to use the experiment and check your answers.</noscript>
+<div class="layout" id="experiment">
+<section class="panel">
+<h2>1. Explore the cross product</h2>
+<div class="visual">
+<div class="readout"><span id="visualTitle"></span><strong id="visualResult"></strong></div>
+<svg id="vectors" viewBox="0 0 360 255" role="img"></svg>
+<div class="legend"><span><i class="swatch" style="background:#3466a0"></i><span id="legendA">Velocity v</span></span><span><i class="swatch" style="background:#287a77"></i><span id="legendB">Magnetic field B</span></span><span><i class="swatch" style="background:#b34b35"></i><span id="legendC">Force F</span></span></div>
+<div class="view-control"><label class="control" for="view"><span>Rotate 3D view <output id="viewOut"></output></span><input id="view" type="range" min="0" max="360" step="5" value="45"></label></div>
+</div>
+<p class="note">All nonzero vectors are drawn with the same 3D length to compare their directions. The view projects them onto the screen; apparent angles and lengths are not physical measurements. Rotate if two projected arrows overlap. Parallel vectors may share the same direction.</p>
+<div class="det-area">
+<h3>Build the determinant</h3>
+<div class="det-row"><span class="det-label" id="detLabel">v × B =</span><table class="det" aria-label="Cross product determinant"><thead><tr><th scope="col" id="basis0">î</th><th scope="col" id="basis1">ĵ</th><th scope="col" id="basis2">k̂</th></tr></thead><tbody><tr><td id="a0"></td><td id="a1"></td><td id="a2"></td></tr><tr><td id="b0"></td><td id="b1"></td><td id="b2"></td></tr></tbody></table></div>
+<p class="note">Select a component to see its two products.</p>
+<div class="component-tabs"><button data-component="0" aria-pressed="true">x (î)</button><button data-component="1" aria-pressed="false">y (ĵ)</button><button data-component="2" aria-pressed="false">z (k̂)</button></div>
+<div id="minorFormula"></div>
+</div>
+<p class="task"><strong>Try this:</strong> load Problem 8, select the y-component, then switch the particle to an electron. The cross product stays the same; each force component reverses sign.</p>
+<a class="jump" id="returnPrediction" href="#prediction" hidden>← Back to predictions</a>
+</section>
+<section class="panel" id="controls">
+<h2>2. Change the components</h2>
+<label class="control" for="mode"><span>Experiment</span><select id="mode"><option value="force">Magnetic force (v × B)</option><option value="cross">Cross product only (a × b)</option></select></label>
+<label class="control" id="particleControl" for="charge"><span>Charged particle</span><select id="charge"><option value="1">Proton (+1.60 × 10⁻¹⁹ C)</option><option value="-1">Electron (−1.60 × 10⁻¹⁹ C)</option></select></label>
+<fieldset id="aGroup"><legend id="aLegend">Velocity v (m/s)</legend><div id="aControls"></div></fieldset>
+<fieldset id="bGroup"><legend id="bLegend">Magnetic field B (T)</legend><div id="bControls"></div></fieldset>
+<div id="forceCard"><span id="resultLabel">Magnetic force</span><strong id="resultVector"></strong><span id="resultMagnitude"></span></div>
+<h3>Quick setups</h3><div class="presets"><button data-preset="problem">Lecture Problem 8</button><button data-preset="example">Lecture vector example</button><button data-preset="parallel">Parallel vectors</button><button data-preset="perpendicular">Perpendicular vectors</button></div>
+<button class="secondary" id="reset" style="margin-top:12px">Reset to Problem 8</button>
+</section>
+</div>
+<section class="panel" id="prediction">
+<h2>3. Predict, then test</h2>
+<p>Choose an answer. The experiment loads the corresponding example so you can compare its components and result.</p>
+<div id="tests"></div>
+</section>
+<div class="layout">
+<section class="panel"><h2>4. Read your measurements</h2><dl id="readings"></dl>
+<p id="resultNote"></p><p class="note">A cross product is perpendicular to both input vectors when it is nonzero. Its magnitude is the area of the parallelogram formed by them (in their combined units). A zero cross product has no direction.</p></section>
+<section class="panel"><h2>5. Solve step by step</h2>
+<p id="exampleText"></p>
+<details id="live" open><summary>Show calculation steps</summary><ol id="steps" class="steps"></ol></details>
+<p class="note">A negative number must keep its sign inside parentheses. For the y-component, remember the minus sign in determinant expansion.</p></section>
+</div>
+<section class="panel practice">
+<h2>6. Practice problems</h2><p id="progress" role="status"></p><p id="practice-question"></p>
+<div class="actions" id="practiceChoices"></div><form id="numeric" hidden><p id="answerHelp" class="note"></p><div id="answerFields"></div><button>Check answer</button></form>
+<p class="feedback" id="feedback" role="status"></p>
+<details id="solution"><summary>Show worked solution</summary><ol id="worked" class="steps"></ol></details>
+<button class="secondary" id="next">Next question →</button>
+</section>
+</main>
+<nav class="lab-nav" aria-label="Lab navigation"><a href="lab_03.html">← Previous lab</a><a href="practice_quiz.html">Practice center</a><a href="lab_05.html">Next lab →</a></nav>
+</div><footer><div class="wrap">Developed by Dr. Najwa Al Bouzieh · Applied Science University · Physics 102</div></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),e=1.60e-19,coef=1.6,rad=Math.PI/180,tol=1e-10,sub=['x','y','z'],basis=['î','ĵ','k̂'];
+const BLUE='#3466a0',GREEN='#287a77',RED='#b34b35',INK='#26354a';
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], dot=(a,b)=>a.reduce((sum,n,i)=>sum+n*b[i],0), norm=a=>Math.hypot(...a), tidy=n=>Math.abs(n)<tol?0:n, fmt=(n,d=7)=>Number(tidy(n).toPrecision(d)).toString().replace(/-/g,'−');
+const tuple=a=>'('+a.map(n=>fmt(n)).join(', ')+')';
+const approx=n=>Number(tidy(n).toPrecision(3)).toString().replace(/-/g,'−');
+const supers='⁰¹²³⁴⁵⁶⁷⁸⁹',expText=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>supers[+d]);
+function sciFromCoefficient(c){if(c===0)return '0 N';const [m,ex]= (c*1e-19).toExponential(2).split('e');return m+' × 10'+expText(+ex)+' N'}
+const signed=n=>n<0?'('+fmt(n)+')':fmt(n);
+const presets={
+ problem:{mode:'force',a:[2,-4,1],b:[1,2,-1],q:1},example:{mode:'cross',a:[1,4,-1],b:[2,-4,6],q:1},
+ parallel:{mode:'force',a:[1,2,-1],b:[2,4,-2],q:1},perpendicular:{mode:'force',a:[3,0,0],b:[0,2,0],q:1}
+};
+for(const group of ['a','b'])for(let i=0;i<3;i++){
+ const label=document.createElement('label');label.className='slider-row';label.htmlFor=group+'Input'+i;
+ const span=document.createElement('span');span.textContent=sub[i];const input=document.createElement('input');input.type='range';input.min=-6;input.max=6;input.step=1;input.id=group+'Input'+i;
+ const out=document.createElement('output');out.id=group+'Out'+i;out.htmlFor=input.id;label.append(span,input,out);$(group+'Controls').append(label);input.addEventListener('input',render);
+}
+const get=()=>({mode:$('mode').value,q:+$('charge').value,a:sub.map((_,i)=>+$('aInput'+i).value),b:sub.map((_,i)=>+$('bInput'+i).value)});
+let activeComponent=0;
+function calc(s){
+ const p=cross(s.a,s.b),force=p.map(n=>tidy(s.q*coef*n)),mag=norm(s.mode==='force'?force:p);
+ const na=norm(s.a),nb=norm(s.b),theta=na&&nb?Math.acos(Math.max(-1,Math.min(1,dot(s.a,s.b)/(na*nb))))/rad:null;
+ return {p,force,mag,theta,result:s.mode==='force'?force:p,zero:norm(p)<tol};
+}
+const names=s=>s.mode==='force'?['v','B']:['a','b'];
+function setState(s,resetView=false){
+ $('mode').value=s.mode;$('charge').value=s.q;
+ for(let i=0;i<3;i++){$('aInput'+i).value=s.a[i];$('bInput'+i).value=s.b[i]}
+ if(resetView){$('view').value=45;activeComponent=0}render();
+}
+function projection(a,az){
+ const t=az*rad,el=30*rad;
+ return [a[0]*Math.cos(t)-a[1]*Math.sin(t), (a[0]*Math.sin(t)+a[1]*Math.cos(t))*Math.sin(el)-a[2]*Math.cos(el)];
+}
+function diagram(s,r){
+ const az=+$('view').value,cx=180,cy=127,svg=$('vectors'),N=names(s);
+ const arrow=(x,y,X,Y,color,key,width=3)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" marker-end="url(#'+key+')"/>';
+ const pt=(v,len)=>{const [x,y]=projection(v,az);return [cx+len*x,cy+len*y]};
+ const text=(x,y,t,color=INK,size=13)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-weight="750" font-size="'+size+'" fill="'+color+'" paint-order="stroke" stroke="#f7fafc" stroke-width="3" stroke-linejoin="round">'+t+'</text>';
+ let draw='<defs>'+[[BLUE,'vArr'],[GREEN,'bArr'],[RED,'rArr'],['#92a4b5','axisArr']].map(([color,id])=>'<marker id="'+id+'" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="'+color+'"/></marker>').join('')+'</defs><rect width="360" height="255" fill="#f7fafc"/>';
+ const occupied=[];
+ for(let i=0;i<3;i++){const axis=[0,0,0];axis[i]=1;const P=pt(axis,103),M=pt(axis,-103),L=pt(axis,118);draw+='<path d="M'+M[0]+' '+M[1]+'L'+cx+' '+cy+'" stroke="#bcc8d2" stroke-dasharray="4 4" fill="none"/>'+arrow(cx,cy,...P,'#92a4b5','axisArr',1.6)+text(L[0],L[1]+4,sub[i],'#53647a',12);occupied.push(L)}
+ let nearly=[];
+ const vectors=[{v:s.a,label:N[0],color:BLUE,id:'vArr'},{v:s.b,label:N[1],color:GREEN,id:'bArr'},{v:r.result,label:s.mode==='force'?'F':'a × b',color:RED,id:'rArr'}];
+ for(const item of vectors){const magnitude=norm(item.v);if(magnitude<tol)continue;const u=item.v.map(n=>n/magnitude),P=pt(u,88),dx=P[0]-cx,dy=P[1]-cy,plen=Math.hypot(dx,dy);
+  if(plen<8){nearly.push(item.label);continue;}
+  const aligned=item.id==='bArr'&&r.theta!==null&&r.theta<1e-8;
+  if(aligned)draw+='<path d="M'+cx+' '+cy+'L'+P[0]+' '+P[1]+'" fill="none" stroke="'+item.color+'" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#'+item.id+')"/>';
+  else draw+=arrow(cx,cy,...P,item.color,item.id,3.6);
+  const ox=14*dx/plen,oy=14*dy/plen,candidates=[[P[0]+ox,P[1]+oy+4],[P[0]+18,P[1]-12],[P[0]-18,P[1]+14],[P[0]+10,P[1]+20]];
+  const position=candidates.find(([x,y])=>x>=28&&x<=332&&y>=15&&y<=240&&occupied.every(([a,b])=>Math.hypot(x-a,y-b)>23))||candidates[0];
+  const lx=Math.max(23,Math.min(337,position[0])),ly=Math.max(14,Math.min(242,position[1]));occupied.push([lx,ly]);draw+=text(lx,ly,item.label,item.color,14);
+ }
+ draw+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#26354a" stroke="white" stroke-width="1"/>';
+ if(r.zero)draw+=text(180,245,'Cross product = 0 (no direction)',RED,12);
+ else if(nearly.length)draw+=text(180,245,'Rotate to see: '+nearly.join(', '),INK,12);
+ svg.innerHTML=draw;svg.setAttribute('aria-label','Projected directions. '+N[0]+' = '+tuple(s.a)+', '+N[1]+' = '+tuple(s.b)+', '+(s.mode==='force'?'force coefficients':'cross product')+' = '+tuple(r.result)+'.');
+ $('viewOut').value=az+'°';
+}
+const pairs=[[1,2],[2,0],[0,1]];
+function component(s,i){
+ const N=names(s),[j,k]=pairs[i];
+ const formula=N[0]+'<sub>'+sub[j]+'</sub>'+N[1]+'<sub>'+sub[k]+'</sub> − '+N[0]+'<sub>'+sub[k]+'</sub>'+N[1]+'<sub>'+sub[j]+'</sub>';
+ const substitution=signed(s.a[j])+' × '+signed(s.b[k])+' − '+signed(s.a[k])+' × '+signed(s.b[j]);
+ const intermediate=signed(s.a[j]*s.b[k])+' − '+signed(s.a[k]*s.b[j]);
+ return {formula,substitution,intermediate,value:cross(s.a,s.b)[i]};
+}
+function determinant(s){
+ const N=names(s),i=activeComponent;$('detLabel').textContent='P = '+N[0]+' × '+N[1]+' =';
+ for(let j=0;j<3;j++){for(const k of ['a','b']){$(k+j).textContent=fmt(s[k][j]);$(k+j).className=j===i?'omit':'minor'}$('basis'+j).className=j===i?'chosen':''}
+ for(const b of document.querySelectorAll('[data-component]'))b.setAttribute('aria-pressed',String(+b.dataset.component===i));
+ const c=component(s,i);
+ $('minorFormula').innerHTML=(i===1?'<span style="font-size:.85rem">Use the reversed order for the y-component.</span><br>':'')+'P<sub>'+sub[i]+'</sub> = '+c.formula+'<br>= '+c.substitution+'<br>= '+c.intermediate+'<br>= '+fmt(c.value);
+}
+function stepsFor(s){
+ const r=calc(s),N=names(s),steps=[
+  'P⃗ = '+N[0]+'⃗ × '+N[1]+'⃗',
+  ...sub.map((axis,i)=>{const c=component(s,i);return 'P<sub>'+axis+'</sub> = '+c.formula+'<span class="calc">= '+c.substitution+'</span><span class="calc">= '+c.intermediate+'</span><span class="calc">= '+fmt(c.value)+'</span>'}),
+  'P⃗ = '+tuple(r.p)+(s.mode==='force'?' m·T/s':'')
+ ];
+ if(s.mode==='force'){
+  steps.push('F⃗ = qP⃗<span class="calc">= ('+(s.q===1?'1.60':'−1.60')+' × 10⁻¹⁹) '+tuple(r.p)+'</span><span class="calc">= '+tuple(r.force)+' × 10⁻¹⁹ N</span>');
+  steps.push('|F⃗| = √(Fₓ² + Fᵧ² + F<sub>z</sub>²)<span class="calc">= √('+r.force.map(n=>signed(n)+'²').join(' + ')+') × 10⁻¹⁹ N</span><span class="calc"><strong>'+(r.mag?'≈ '+r.mag.toPrecision(3)+' × 10⁻¹⁹ N = '+sciFromCoefficient(r.mag):'= 0 N')+'</strong></span>');
+ }else{
+  steps.push('|P⃗| = √('+r.p.map(n=>signed(n)+'²').join(' + ')+')<span class="calc"><strong>≈ '+approx(r.mag)+'</strong></span>');
+ }
+ return steps;
+}
+function render(){
+ const s=get(),r=calc(s),N=names(s),physical=s.mode==='force';
+ $('particleControl').hidden=!physical;$('aLegend').textContent=physical?'Velocity v (m/s)':'Vector a';$('bLegend').textContent=physical?'Magnetic field B (T)':'Vector b';
+ for(let i=0;i<3;i++){for(const k of ['a','b']){$(k+'Out'+i).value=fmt(s[k][i]);$(k+'Input'+i).setAttribute('aria-label',N[k==='a'?0:1]+' '+sub[i]+' component'+(physical?(k==='a'?' in m/s':' in tesla'):''))}}
+ $('legendA').textContent=physical?'Velocity v':'Vector a';$('legendB').textContent=physical?'Magnetic field B':'Vector b';$('legendC').textContent=physical?'Force F':'Cross product a × b';
+ $('visualTitle').textContent=physical?'Magnetic force direction':'Cross product direction';$('visualResult').textContent=(physical?'F ': 'a × b ')+(r.zero?'= 0':'⟂ both inputs');
+ $('resultLabel').textContent=physical?'Force components':'Cross product components';$('resultVector').textContent=tuple(r.result)+(physical?' × 10⁻¹⁹ N':'');$('resultMagnitude').textContent=(physical?'|F| = ':'|a × b| = ')+(physical?sciFromCoefficient(r.mag):approx(r.mag));
+ const rows=[[N[0]+' components',tuple(s.a)+(physical?' m/s':'')],[N[1]+' components',tuple(s.b)+(physical?' T':'')],['Angle between vectors',r.theta===null?'Undefined (zero vector)':approx(r.theta)+'°'],['Cross product '+N[0]+' × '+N[1],tuple(r.p)+(physical?' m·T/s':'')],['Magnitude of cross product',approx(norm(r.p))+(physical?' m·T/s':'')]];
+ if(physical)rows.push(['Charge q',(s.q===1?'+':'−')+'1.60 × 10⁻¹⁹ C'],['Force components',tuple(r.force)+' × 10⁻¹⁹ N'],['Force magnitude',sciFromCoefficient(r.mag)]);
+ rows.push(['P · '+N[0],fmt(dot(r.p,s.a))],['P · '+N[1],fmt(dot(r.p,s.b))]);
+ $('readings').innerHTML=rows.map(([k,v])=>'<div class="metric"><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('');
+ $('resultNote').textContent=r.zero?'The cross product is zero: the vectors are parallel, antiparallel, or one is zero.':physical?'The force is perpendicular to both vectors. Reversing q reverses F but leaves |F| unchanged.':'Both dot products are zero, confirming that the cross product is perpendicular to the inputs.';
+ $('exampleText').textContent=physical?'Lecture Problem 8 starts with v = (2, −4, 1) m/s, B = (1, 2, −1) T and a proton. The steps below follow your current values.':'Lecture vector example starts with a = (1, 4, −1) and b = (2, −4, 6). The steps below follow your current values.';
+ $('steps').innerHTML=stepsFor(s).map(t=>'<li>'+t+'</li>').join('');
+ determinant(s);diagram(s,r);
+}
+for(const id of ['mode','charge','view'])$(id).addEventListener('input',render);
+for(const b of document.querySelectorAll('[data-component]'))b.onclick=()=>{activeComponent=+b.dataset.component;determinant(get())};
+for(const b of document.querySelectorAll('[data-preset]'))b.onclick=()=>setState(presets[b.dataset.preset],false);
+$('reset').onclick=()=>setState(presets.problem,true);
+const predictions=[
+ {q:'In Problem 8, which expression gives the y-component of v × B?',opts:['vₓB<sub>z</sub> − v<sub>z</sub>Bₓ','v<sub>z</sub>Bₓ − vₓB<sub>z</sub>','vₓBᵧ − vᵧBₓ'],answer:1,why:'Use the minus sign in the middle cofactor. Pᵧ = (1)(1) − (2)(−1) = 3.',state:presets.problem,component:1},
+ {q:'If a and b are swapped, what happens to a × b?',opts:['Same vector','Opposite vector','Always zero'],answer:1,why:'b × a = −(a × b). The lecture example changes from (20, −8, −12) to (−20, 8, 12).',state:{...presets.example,a:presets.example.b,b:presets.example.a}},
+ {q:'Keep v and B from Problem 8, but replace the proton with an electron. What changes?',opts:['Force reverses; magnitude unchanged','Magnitude doubles','Cross product becomes zero'],answer:0,why:'The cross product stays (2, 3, 8). The electron has negative charge, so every force component changes sign.',state:{...presets.problem,q:-1}},
+ {q:'When v and B point in the same direction, what is the cross product?',opts:['Twice v','Zero','Perpendicular and nonzero'],answer:1,why:'Parallel vectors have sin 0° = 0, so their cross product and the magnetic force are zero.',state:presets.parallel}
+];
+for(const item of predictions){
+ const art=document.createElement('article'),h=document.createElement('h3'),opts=document.createElement('div'),fb=document.createElement('p'),link=document.createElement('a');
+ h.textContent=item.q;opts.className='actions';fb.className='feedback';fb.setAttribute('role','status');link.className='jump';link.href='#experiment';link.textContent='View the result in the experiment ↑';link.hidden=true;
+ item.opts.forEach((opt,j)=>{const b=document.createElement('button');b.className='answer-btn';b.innerHTML=opt;b.setAttribute('aria-pressed','false');b.onclick=()=>{activeComponent=item.component??0;setState(item.state);for(const x of opts.children)x.setAttribute('aria-pressed',String(x===b));fb.textContent=(j===item.answer?'Correct! ':'Not quite. ')+item.why;fb.classList.toggle('retry',j!==item.answer);link.hidden=false;$('returnPrediction').hidden=false};opts.append(b)});
+ art.append(h,opts,fb,link);$('tests').append(art);
+}
+const examples=[
+ {q:'Calculate a × b for a = (2, 1, 0) and b = (0, 3, 1). Enter all three components.',state:{mode:'cross',a:[2,1,0],b:[0,3,1],q:1},kind:'vector'},
+ {q:'A proton has v = (3, 0, 0) m/s and B = (0, 2, 0) T. Find Fz in units of 10⁻¹⁹ N.',state:presets.perpendicular,kind:'component',component:2},
+ {q:'An electron moves with v = (1, 2, −1) m/s in B = (2, 0, 1) T. Find all three force components in units of 10⁻¹⁹ N.',state:{mode:'force',a:[1,2,-1],b:[2,0,1],q:-1},kind:'vector'},
+ {q:'Find the magnitude of a × b for a = (1, 2, 0) and b = (0, 1, 2).',state:{mode:'cross',a:[1,2,0],b:[0,1,2],q:1},kind:'magnitude'},
+ {q:'A proton has v = (1, −2, 3) m/s and B = (2, 1, 0) T. Find the magnetic force magnitude in units of 10⁻¹⁹ N.',state:{mode:'force',a:[1,-2,3],b:[2,1,0],q:1},kind:'magnitude'},
+ {q:'If the two nonzero vectors are antiparallel, their cross product is…',opts:['A vector along a','Zero','A nonzero perpendicular vector'],answer:1,explanation:['θ = 180°','|a × b| = ab sin 180° = 0','The cross product is the zero vector.']}
+];
+let qi=0,solved=new Set(),checked=new Set(),finished=false;
+function expected(q){const r=calc(q.state);return q.kind==='vector'?r.result:q.kind==='component'?[r.result[q.component]]:[r.mag]}
+function practiceSteps(q){
+ if(q.explanation)return q.explanation;
+ if(q.kind==='component'){
+  const s=q.state,i=q.component,c=component(s,i),r=calc(s),axis=sub[i];
+  return ['F<sub>'+axis+'</sub> = q('+c.formula+')','F<sub>'+axis+'</sub> = ('+(s.q===1?'1.60':'−1.60')+' × 10⁻¹⁹)('+c.substitution+')','F<sub>'+axis+'</sub> = ('+(s.q===1?'1.60':'−1.60')+' × 10⁻¹⁹)('+fmt(c.value)+')','<strong>F<sub>'+axis+'</sub> = '+fmt(r.force[i])+' × 10⁻¹⁹ N</strong>'];
+ }
+ const steps=stepsFor(q.state);
+ return q.kind==='vector'?steps.slice(0,-1):steps;
+}
+function quiz(){
+ const q=examples[qi];$('progress').textContent='Question '+(qi+1)+' of '+examples.length+' · '+solved.size+' correct';$('practice-question').textContent=q.q;$('practiceChoices').replaceChildren();$('answerFields').replaceChildren();$('feedback').textContent='';$('feedback').classList.remove('retry');$('solution').hidden=false;$('solution').open=false;$('numeric').hidden=!!q.opts;
+ $('worked').innerHTML=practiceSteps(q).map(t=>'<li>'+t+'</li>').join('');
+ if(q.opts){q.opts.forEach((opt,j)=>{const b=document.createElement('button');b.className='answer-btn';b.textContent=opt;b.setAttribute('aria-pressed','false');b.onclick=()=>{for(const x of $('practiceChoices').children)x.setAttribute('aria-pressed',String(x===b));mark(j===q.answer)};$('practiceChoices').append(b)})}
+ else {
+  const labels=q.kind==='vector'?['x component','y component','z component']:q.kind==='component'?[sub[q.component]+' component']:['Magnitude'];
+  $('answerHelp').textContent=q.state.mode==='force'?'Enter the coefficient(s) of 10⁻¹⁹ N. For example, enter −3.2 for −3.2 × 10⁻¹⁹ N.':'Enter the signed numerical value(s); round magnitudes to three significant figures.';
+  for(const [i,l] of labels.entries()){const label=document.createElement('label');label.textContent=l;const input=document.createElement('input');input.id='answer'+i;input.type='number';input.step='any';input.required=true;label.htmlFor=input.id;label.append(input);$('answerFields').append(label)}
+ }
+ $('next').textContent=qi===examples.length-1?'Finish practice':'Next question →';$('next').disabled=!checked.has(qi);
+}
+function mark(ok){checked.add(qi);if(ok)solved.add(qi);$('feedback').textContent=ok?'Correct! Well done.':'Not quite. Check the component signs and units, then retry or open the solution.';$('feedback').classList.toggle('retry',!ok);$('progress').textContent='Question '+(qi+1)+' of '+examples.length+' · '+solved.size+' correct';$('next').disabled=false}
+$('numeric').onsubmit=ev=>{ev.preventDefault();const q=examples[qi],target=expected(q);const values=target.map((_,i)=>$('answer'+i).valueAsNumber);mark(values.every((n,i)=>Number.isFinite(n)&&Math.abs(n-target[i])<=Math.max(.005,Math.abs(target[i])*.015)))};
+$('next').onclick=()=>{
+ if(finished){finished=false;qi=0;solved=new Set();checked=new Set();quiz();return}
+ if(qi<examples.length-1){qi++;quiz();return}
+ finished=true;$('progress').textContent='Practice complete · '+solved.size+' of '+examples.length+' answered correctly';$('practice-question').textContent=solved.size===examples.length?'Excellent work. Continue to Lab 5.':'Review the explanations and retry to strengthen your understanding.';$('practiceChoices').replaceChildren();$('numeric').hidden=true;$('feedback').textContent='';$('solution').hidden=true;$('next').textContent='Start again';
+};
+setState(presets.problem,true);quiz();
+</script></body></html>
