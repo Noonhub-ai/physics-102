@@ -1288,6 +1288,214 @@ function loopLab(){
  $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);draw();window.scrollTo({top:0,behavior:'instant'});
 }
 
+function twoLoopLab(){
+ $('app').innerHTML=`
+ <style>
+ #multi .actions{margin:10px 0}
+ #multi .presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+ #multi .presets button,#multi .stages button{padding:7px 3px;line-height:1.3;font-size:.86rem}
+ #multi .presets small,#multi .stages small{display:block;font-weight:500;font-size:.72rem}
+ #multi .stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}
+ #multi .formula{background:#e7f6ef;color:#1e655d;font-weight:750;padding:10px;border-radius:10px;overflow-wrap:anywhere}
+ #multi .status{background:#f0edf9;color:#544486;padding:10px 12px;border-radius:10px}
+ #multi svg text{font-family:system-ui,sans-serif;font-size:12px}
+ #multi .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.83rem;font-weight:700;margin:8px 0}
+ #multi .legend span{display:flex;align-items:center;gap:5px}
+ #multi .legend i{width:20px;border-top:3px solid;display:inline-block}
+ #multi .legend .dash{border-top-style:dashed}
+ #multi .readings{width:100%;border-collapse:collapse;font-size:.9rem}
+ #multi .readings th,#multi .readings td{text-align:left;padding:7px 3px;border-bottom:1px solid #e4e9ef}
+ #multi .readings th{font-size:.83rem;color:#53647a}
+ #multi .readings td:last-child{font-size:.85rem}
+ #multi .readings tr.reverse td:first-child{color:#a24125;font-weight:750}
+ #multi .trial output{display:block;color:#1d635d;font-weight:650;font-size:.92rem;margin:6px 0}
+ #multi .trial output:empty{display:none}
+ #multi .problemButtons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}
+ #multi .problemButtons button{padding:7px 2px;font-size:.85rem}
+ #multi .unitentry{display:flex;align-items:center;gap:8px;flex:1 1 145px}
+ #multi .unitentry input{width:100%;min-width:0}
+ #multi .equationCards{display:grid;gap:8px}
+ #multi .equationCards div{background:#f1f5fa;border:1px solid #e0e9f0;border-radius:10px;padding:9px 12px}
+ #multi .equationCards small{display:block;font-size:.8rem;font-weight:650;color:#53647a}
+ #multi .equationCards strong{font-size:1rem;color:#26354a;overflow-wrap:anywhere}
+ #multi #controls .control{margin:7px 0}
+ @media(max-width:740px){#multi .presets button{font-size:.8rem}#multi .stages button{font-size:.77rem}#multi .readings{font-size:.82rem}#multi .readings td:last-child{font-size:.79rem}}
+ </style>
+ <div id="multi"><header class="hero"><div class="eyebrow">Interactive laboratory 08 · Slides 32–37, 63</div><h1>Two Loops, Three Currents</h1>
+ <p>Use Kirchhoff’s junction and loop rules to solve a circuit with three unknown branch currents. A negative current means the actual direction is opposite the assumed arrow.</p>
+ <span class="eq">ΣI = 0</span> <span class="eq">ΣΔV = 0</span></header>
+ <div class="layout" id="experiment">
+ <section class="panel"><h2>1. Solve the circuit in stages</h2>
+ <div class="stages" id="stages"><button class="secondary" id="stage0">1. Junction<small>ΣI = 0</small></button><button class="secondary" id="stage1">2. Loop 1<small>ΣΔV = 0</small></button><button class="secondary" id="stage2">3. Loop 2<small>ΣΔV = 0</small></button><button class="secondary" id="stage3">4. Solve<small>3 currents</small></button></div>
+ <div class="visual"><div class="readout"><span id="exampleTitle"></span><strong id="stageTitle"></strong></div><div id="draw"></div></div>
+ <div class="legend"><span style="color:#17796f"><i class="dash"></i>Assumed I</span><span style="color:#b84e21"><i></i>Actual I</span><span style="color:#705399"><i></i>Selected junction / loop</span></div>
+ <div class="formula" id="stageEquation"></div><ol class="steps" id="traceTerms"></ol><p id="stageNote" class="status" role="status"></p><div class="actions"><button class="secondary" id="prevStage">← Previous</button><button id="nextStage">Next step →</button></div>
+ <h3>Signed currents and physical directions</h3>
+ <table class="readings"><thead><tr><th>Current</th><th>Signed value</th><th>Actual direction</th></tr></thead><tbody id="readings"></tbody></table>
+ <p class="note">A negative sign reverses the assumed arrow. Values are calculated simultaneously for the whole circuit, not independently for each loop.</p></section>
+ <section class="panel" id="controls"><h2>2. Choose a lecture example</h2>
+ <div class="presets"><button class="secondary" id="ex0">Example 28.7<small>Slides 32–33</small></button><button class="secondary" id="ex1">Problem 28-22<small>Slides 34–35</small></button><button class="secondary" id="ex2">Problem 28-24<small>Slides 36–37</small></button></div>
+ <div id="sliders"></div><div class="actions"><button class="secondary" id="reset">Reset selected example</button></div><p class="note" id="exampleNote"></p>
+ <p class="note">The circuit uses ideal batteries and resistors. The assumed arrows stay fixed while you vary the components.</p></section></div>
+ <section class="panel"><h2>3. Write the three equations</h2><div class="equationCards"><div><small>Equation 1 · junction</small><strong id="eq1"></strong></div><div><small id="loop1label"></small><strong id="raw2"></strong><div class="note" style="padding:0;border:0;background:none" id="eq2"></div></div><div><small id="loop2label"></small><strong id="raw3"></strong><div class="note" style="padding:0;border:0;background:none" id="eq3"></div></div></div>
+ <p class="note">Both loop traversals are clockwise. A resistor contributes −IR when traversed along its assumed current and +IR when traversed against it. Battery signs depend on terminal polarity.</p>
+ </section>
+ <section class="panel" id="prediction"><h2>4. Predict, then test</h2><p>Choose an answer to load the matching circuit and see the result.</p><div id="trials"></div></section>
+ <div class="layout"><section class="panel"><h2>5. Solve the simultaneous equations</h2>
+ <h3>Use the junction equation to remove I₃</h3><ol class="steps" id="subSteps"></ol><h3>Eliminate I₂ and find I₁</h3><ol class="steps" id="elimSteps"></ol><h3>Substitute to find I₂ and I₃</h3><ol class="steps" id="otherSteps"></ol><h3>Check both rules</h3><ol class="steps" id="checkSteps"></ol><p class="note">The full-precision values satisfy all three equations exactly apart from numerical rounding. The displayed values use four significant figures.</p></section>
+ <section class="panel"><h2>6. Try it yourself</h2><div class="problemButtons" id="tabs"></div><p id="progressText" class="note"></p><p id="question"></p>
+ <form class="actions" id="numeric"><label class="unitentry"><input id="checkNum" type="number" step="any" aria-label="Your numerical answer" required><span id="unit"></span></label><button>Check</button></form><p class="feedback" id="feedback" role="status"></p><details id="solution"><summary>Worked solution</summary><ol class="steps" id="worked"></ol></details><div class="actions"><button class="secondary" id="nextProblem">Next question →</button></div></section></div>
+ <nav class="lab-nav"><a href="#lab-07">← Lab 7</a><a href="#lab-09">Lab 9 →</a></nav></div>`;
+ const put=(id,x)=>$(id).textContent=x,steps=(id,a)=>$(id).innerHTML=a.map(x=>'<li>'+x+'</li>').join('');
+ const clean=x=>Math.abs(x)<1e-10?0:x,fmt=x=>F(clean(x)).replace('-','−'),signed=x=>clean(x)>0?'+'+fmt(x):fmt(x),subs=['₁','₂','₃'],names=subs.map(s=>'I'+s);
+ const col='#705399',assumed='#17796f',actual='#b84e21',wire=(d,c=ink,w=2.7)=>path(d,c,w);
+ const resistor=(x,y,vert=false)=>'<g transform="translate('+x+' '+y+')'+(vert?' rotate(90)':'')+'">'+wire('M-21 0l6 -7 6 14 6 -14 6 14 6 -14 6 14 6 -7',assumed,2.9)+'</g>';
+ const batt=(x,y,pos,vert=false)=>'<g transform="translate('+x+' '+y+')'+(vert?' rotate(90)':'')+'">'+wire('M-5 '+(pos===1?-8:-14)+'v'+(pos===1?16:28)+'M5 '+(pos===1?-14:-8)+'v'+(pos===1?28:16),purple,3)+'</g>';
+ const gsvg=(g,alt,h=310)=>'<svg viewBox="0 0 360 '+h+'" role="img" aria-label="'+alt+'">'+g+'</svg>';
+ const arr=(x,y,dx,dy,c,dash,len=19)=>{
+  const xx=x+dx*len,yy=y+dy*len;
+  return '<path d="M'+x+' '+y+'L'+xx+' '+yy+'" fill="none" stroke="'+c+'" stroke-width="2.5" '+(dash?'stroke-dasharray="4 3"':'')+'/>'+wire('M'+(xx-dx*7-dy*4)+' '+(yy-dy*7+dx*4)+'L'+xx+' '+yy+'L'+(xx-dx*7+dy*4)+' '+(yy-dy*7-dx*4),c,2.5)
+ };
+ // Model each branch between the same two electrical nodes. D is the assumed direction relative to A -> B.
+ const cases=[
+  {title:'Example 28.7',labels:['Middle battery ε₁','Top battery ε₂','Middle resistor','Upper-left resistor','Bottom resistor'],units:['V','V','Ω','Ω','Ω'],base:[10,14,6,4,2],
+   model:([e,f,r,s,t])=>({E:[e,-f,0],R:[r,s,t],D:[1,1,-1],loops:[[1,0],[0,2]],junction:'c',loopLabels:['Upper loop · b → e → f → c → b','Lower loop · b → c → d → a → b'],branch:['Middle branch','Upper branch','Bottom branch'],dir:['b → c','f → c','c → d'],reverse:['c → b','c → f','d → c']}),
+   note:'Same orientation, labels and polarities as Example 28.7. I₁ enters c from the left, I₂ from above, and I₃ leaves downward.'},
+  {title:'Problem 28-22',labels:['Middle battery ε₁','Right battery ε₂','Left resistor','Middle upper resistor','Middle lower resistor','Right top resistor','Right side resistor'],units:['V','V','Ω','Ω','Ω','Ω','Ω'],base:[4,12,8,5,1,3,1],
+   model:([e,f,l,m,n,p,q])=>({E:[0,-e,-f],R:[l,m+n,p+q],D:[1,1,-1],loops:[[1,0],[2,1]],junction:'bottom junction',loopLabels:['Left loop · clockwise','Right loop · clockwise'],branch:['Left branch','Middle branch','Right branch'],dir:['Downward','Downward','Upward'],reverse:['Upward','Upward','Downward']}),
+   note:'Same circuit as Lab 6. Here I₁ and I₂ are assumed down the left and middle branches; I₃ is assumed up the right branch. Components in a branch carry one current.'},
+  {title:'Problem 28-24',labels:['Top battery ε₁','Bottom battery ε₂','Top resistor','Bottom resistor','Middle resistor'],units:['V','V','Ω','Ω','Ω'],base:[12,8,4,6,2],
+   model:([e,f,r,s,t])=>({E:[-e,f,0],R:[r,s,t],D:[-1,1,1],loops:[[0,2],[2,1]],junction:'left junction',loopLabels:['Upper loop · clockwise','Lower loop · clockwise'],branch:['Top branch','Bottom branch','Middle branch'],dir:['Right → left','Left → right','Left → right'],reverse:['Left → right','Right → left','Right → left']}),
+   note:'Retains the lecture’s staggered lower loop and arrow labels. I₁ enters the left junction from the top. I₂ leaves toward the lower branch and I₃ leaves toward the middle resistor.'}
+ ];
+ let ex=0,stage=0,values=cases[0].base.slice();
+ function linear(coeff,vars=names){
+  let str='';
+  coeff.forEach((c,j)=>{c=clean(c);if(c===0)return;const term=(Math.abs(c)===1?'':fmt(Math.abs(c)))+vars[j];str+=(str?(c<0?' − ':' + '):c<0?'−':'')+term});
+  return str||'0'
+ }
+ function equation(c,r,vars=names){return linear(c,vars)+' = '+fmt(r)}
+ function junction(D){return linear(D)+' = 0'}
+ function calculate(){
+  const m=cases[ex].model(values),{E,R,D,loops}=m;
+  const U=E.reduce((v,e,j)=>v+e/R[j],0)/R.reduce((v,r)=>v+1/r,0),I=R.map((r,j)=>clean(D[j]*(E[j]-U)/r));
+  const k=loops.map(([p,q])=>{let coeff=[0,0,0];coeff[p]=-D[p]*R[p];coeff[q]=D[q]*R[q];return {p,q,coeff,rhs:E[q]-E[p],source:E[p]-E[q]}});
+  const L=-D[0]/D[2],M=-D[1]/D[2],reduced=k.map(o=>({a:o.coeff[0]+o.coeff[2]*L,b:o.coeff[1]+o.coeff[2]*M,c:o.rhs}));
+  const [u,v]=reduced,det=u.a*v.b-v.a*u.b,numerator=u.c*v.b-v.c*u.b;
+  return {...m,I,U,k,L,M,reduced,det,numerator}
+ }
+ function circuit(m){
+  const {I}=m;let g='';
+  const label=(x,y,r)=>txt(x,y,r,assumed);
+  const hres=(x,y,r,dy=31)=>resistor(x,y)+label(x,y+dy,r+' Ω');
+  const vres=(x,y,r,dx=30)=>resistor(x,y,true)+label(x+dx,y+4,r+' Ω');
+  const hb=(x,y,e,p,ly=-28)=>batt(x,y,p)+txt(x,y+ly,e+' V',purple)+txt(x-14,y-15,p===1?'−':'+',purple)+txt(x+14,y-15,p===1?'+':'−',purple);
+  const vb=(x,y,e)=>batt(x,y,-1,true)+txt(x+31,y+4,e+' V',purple)+txt(x-22,y-8,'+',purple)+txt(x-22,y+13,'−',purple);
+  // Arrow pair: dashed assumption next to the conductor, orange actual current on the conductor.
+  const pair=(x,y,dx,dy,j,ox,oy,lx,ly)=>{
+   let a=arr(x+ox-dx*9,y+oy-dy*9,dx,dy,assumed,true,18)+txt(lx,ly,names[j],assumed);
+   const sign=Math.sign(I[j]);
+   if(sign)a+=arr(x-dx*9*sign,y-dy*9*sign,dx*sign,dy*sign,actual,false,18);
+   else a+=dot(x,y,actual,3.1);
+   return a
+  };
+  const shade=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="11" fill="#eee9fa" fill-opacity=".84" stroke="#a69aca" stroke-dasharray="5 4"/>';
+  const halo=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="13" fill="#d9cff1" stroke="#705399" stroke-width="1.6"/>';
+  const loopArrow=(x,y)=>wire('M'+(x-15)+' '+(y+6)+'a18 13 0 1 1 31 -1',col,2)+wire('M'+(x+8)+' '+(y-1)+'l8 6 4 -9',col,2)+txt(x,y+28,'CW',col);
+  if(ex===0){
+   const [e,f,r,s,t]=values;
+   if(stage===0)g+=halo(305,155);
+   if(stage===1)g+=shade(58,51,238,100)+loopArrow(188,88);
+   if(stage===2)g+=shade(58,159,238,100)+loopArrow(188,202);
+   g+=wire('M50 50H166M176 50H305V260H201M159 260H50V155M50 50V79M50 121V155H99M109 155H184M226 155H305');
+   g+=hb(171,50,f,-1,-27)+vres(50,100,s,38)+hb(104,155,e,1,31)+hres(205,155,r,29)+hres(180,260,t,28);
+   g+=pair(263,155,1,0,0,0,-22,261,123)+pair(305,101,0,1,1,22,0,341,101)+pair(305,211,0,1,2,22,0,341,211);
+   for(let [x,y,l,tx,ty] of [[50,50,'e',36,43],[305,50,'f',318,43],[50,155,'b',36,149],[305,155,'c',322,149],[50,260,'a',36,279],[305,260,'d',318,279]])g+=dot(x,y)+txt(tx,ty,l);
+  }else if(ex===1){
+   const [e,f,l,m,n,p,q]=values;
+   if(stage===0)g+=halo(177,292);
+   if(stage===1)g+=shade(49,36,122,248)+loopArrow(110,221);
+   if(stage===2)g+=shade(183,36,122,248)+loopArrow(241,205);
+   g+=wire('M43 31H232M274 31H313V76M313 118V237M313 249V292H43V145M43 103V31M177 31V65M177 107V134M177 176V237M177 249V292');
+   g+=vres(43,124,l,31)+vres(177,86,m,32)+vres(177,155,n,32)+hres(253,31,p,-16)+vres(313,97,q,28)+vb(177,243,e)+vb(313,243,f);
+   g+=pair(43,201,0,1,0,-22,0,12,197)+pair(177,205,0,1,1,-22,0,145,201)+pair(313,176,0,-1,2,22,0,347,177);
+   g+=dot(177,31)+dot(177,292)+txt(177,15,'J₁')+txt(177,307,'J₂');
+  }else{
+   const [e,f,r,s,t]=values;
+   if(stage===0)g+=halo(100,110);
+   if(stage===1)g+=shade(106,48,207,98)+loopArrow(217,89);
+   if(stage===2)g+=shade(47,154,218,101)+loopArrow(183,195);
+   g+=wire('M100 45H155M165 45H234M276 45H320V151H221M179 151H100V45M100 110H40V253H112M122 253H191M233 253H273V151');
+   g+=hb(160,45,e,-1,-25)+hres(255,45,r,-25)+hres(200,151,t,-20)+hb(117,253,f,1,31)+hres(212,253,s,30);
+   g+=pair(125,45,-1,0,0,0,18,123,33)+pair(69,110,-1,0,1,0,-20,69,80)+pair(135,151,1,0,2,0,19,137,187);
+   g+=dot(100,110)+dot(40,188)+dot(320,99)+dot(273,151)+txt(24,187,'a')+txt(336,103,'b');
+  }
+  return gsvg(g,'Original schematic for '+cases[ex].title+'. '+I.map((v,j)=>names[j]+' '+signed(v)+' amperes, '+(v<0?m.reverse[j]:v>0?m.dir[j]:'no current')).join('; '),ex===1?319:310)
+ }
+ function trace(){
+  const I=(r,j,dir)=>({term:(dir===-1?'−':'+')+r+names[j],explain:(dir===-1?'Along':'Against')+' assumed '+names[j]+' through '+r+' Ω'});
+  const V=(e,dir)=>({term:(dir===-1?'−':'+')+e,explain:(dir===-1?'Battery + to −: drop of ':'Battery − to +: rise of ')+e+' V'});
+  const [e,f,r,s,t,p,q]=values;
+  if(ex===0)return [[I(s,1,-1),V(f,-1),I(r,0,1),V(e,-1)],[V(e,1),I(r,0,-1),I(t,2,-1)]];
+  if(ex===1)return [[I(s,1,-1),I(t,1,-1),V(e,-1),I(r,0,1)],[I(p,2,1),I(q,2,1),V(f,-1),V(e,1),I(t,1,1),I(s,1,1)]];
+  return [[V(e,-1),I(r,0,1),I(t,2,1)],[I(t,2,-1),I(s,1,1),V(f,-1)]]
+ }
+ function rawEquation(items){return items.map((a,i)=>i===0?a.term.replace(/^\+/,''):a.term[0]+' '+a.term.slice(1)).join(' ')+' = 0'}
+ function draw(){
+  const m=calculate(),{I,k,D,L,M,reduced,det,numerator}=m;const [u,v]=reduced;
+  for(let i=0;i<3;i++)$('ex'+i).setAttribute('aria-pressed',String(ex===i));
+  for(let j=0;j<4;j++)$('stage'+j).setAttribute('aria-pressed',String(j===stage));
+  put('exampleTitle',cases[ex].title);put('stageTitle',['Junction rule','First loop','Second loop','Solved currents'][stage]);
+  $('draw').innerHTML=circuit(m);
+  const je=junction(D),eqs=[je,equation(k[0].coeff,k[0].rhs),equation(k[1].coeff,k[1].rhs)];
+  const traces=trace(),raw=traces.map(rawEquation);
+  put('stageEquation',stage===3?I.map((x,j)=>names[j]+' = '+signed(x)+' A').join(' · '):stage===0?je:raw[stage-1]);
+  $('traceTerms').hidden=stage===0||stage===3;steps('traceTerms',stage===1||stage===2?traces[stage-1].map(t=>t.explain+' → '+t.term):[]);
+  const into=D.map((d,j)=>d===(ex===2?-1:1)?names[j]:'').filter(Boolean).join(' + '),out=D.map((d,j)=>d===(ex===2?1:-1)?names[j]:'').filter(Boolean).join(' + ');
+  put('stageNote',stage===0?'At '+m.junction+', write '+into+' = '+out+' using the assumed directions (entering = leaving). Charge does not accumulate.':stage===1||stage===2?m.loopLabels[stage-1]+'. Add the voltage changes around this closed path. A battery rise is positive; a resistor sign follows the assumed current.': 'The three equations uniquely determine the three currents. '+I.map((x,j)=>names[j]+(x<0?' reverses its assumed arrow':x===0?' is zero':' agrees with its assumed arrow')).join('; ')+'.');
+  $('prevStage').disabled=stage===0;put('nextStage',stage===3?'Start again ↻':'Next step →');
+  $('readings').innerHTML=I.map((x,j)=>'<tr class="'+(x<0?'reverse':'')+'"><td><b>'+names[j]+'</b> · '+m.branch[j]+'</td><td>'+signed(x)+' A</td><td>'+(x===0?'No current':x<0?m.reverse[j]:m.dir[j])+'</td></tr>').join('');
+  put('exampleNote',cases[ex].note);
+  put('eq1',eqs[0]);put('raw2',raw[0]);put('raw3',raw[1]);put('eq2','Simplified: '+eqs[1]);put('eq3','Simplified: '+eqs[2]);
+  put('loop1label','Equation 2 · '+m.loopLabels[0]);put('loop2label','Equation 3 · '+m.loopLabels[1]);
+  const sub='I₃ = '+linear([L,M],names.slice(0,2));
+  steps('subSteps',[eqs[0],sub, 'Substitute this expression into equations 2 and 3.', 'A: '+equation([u.a,u.b],u.c,names.slice(0,2)),'B: '+equation([v.a,v.b],v.c,names.slice(0,2))]);
+  const times=fmt(v.b),times2=fmt(u.b);
+  steps('elimSteps',['Multiply A by ('+times+') and B by ('+times2+').','A × ('+times+'): '+equation([u.a*v.b,u.b*v.b],u.c*v.b,names.slice(0,2)),'B × ('+times2+'): '+equation([v.a*u.b,v.b*u.b],v.c*u.b,names.slice(0,2)),'Subtract the second result from the first.',''+equation([det,0],numerator,names.slice(0,2)),'I₁ = '+fmt(numerator)+' / ('+fmt(det)+')','I₁ ≈ '+signed(I[0])+' A']);
+  const chosen=u.b!==0?u:v;
+  steps('otherSteps',['From '+(chosen===u?'A':'B')+': '+equation([chosen.a,chosen.b],chosen.c,names.slice(0,2)), 'I₂ = ('+fmt(chosen.c)+' − ('+fmt(chosen.a)+')I₁) / ('+fmt(chosen.b)+')','I₂ ≈ '+signed(I[1])+' A',sub,'I₃ ≈ '+signed(I[2])+' A']);
+  const sum=D.reduce((a,d,j)=>a+d*I[j],0),checkLoops=k.map(o=>o.coeff.reduce((a,c,j)=>a+c*I[j],0)-o.rhs);
+  steps('checkSteps',['Junction: ΣI = '+fmt(sum)+' A',m.loopLabels[0]+': ΣΔV = '+fmt(checkLoops[0])+' V',m.loopLabels[1]+': ΣΔV = '+fmt(checkLoops[1])+' V','Every signed current must satisfy the same three equations.']);
+  values.forEach((v,i)=>put('out'+i,v+' '+cases[ex].units[i]))
+ }
+ function loadCase(i,vals=null){ex=i;stage=0;values=(vals||cases[i].base).slice();$('sliders').innerHTML=cases[i].labels.map((l,j)=>'<label class="control"><span>'+l+' <output id="out'+j+'"></output></span><input id="val'+j+'" aria-label="'+l+'" type="range" min="1" max="'+(cases[i].units[j]==='V'?24:20)+'" step="1" value="'+values[j]+'"></label>').join('');values.forEach((v,j)=>$('val'+j).oninput=()=>{values[j]=+$('val'+j).value;draw()});draw()}
+ for(let i=0;i<3;i++)$('ex'+i).onclick=()=>loadCase(i);
+ for(let i=0;i<4;i++)$('stage'+i).onclick=()=>{stage=i;draw()};
+ $('prevStage').onclick=()=>{stage=Math.max(stage-1,0);draw()};
+ $('nextStage').onclick=()=>{stage=(stage+1)%4;draw()};
+ $('reset').onclick=()=>loadCase(ex);
+ const trials=[
+ ['Example 28.7: The answer for I₂ is −3 A. What does this sign mean?',['It flows downward','It flows upward','No current flows'],1,0,null,'The assumed I₂ arrow points downward on the upper-right wire. The actual current of 3 A flows upward.'],
+ ['Example 28.7: At c, I₁ = +2 A and I₂ = −3 A. What is I₃?',['−1 A','+1 A','+5 A'],0,0,null,'I₃ = I₁ + I₂ = 2 − 3 = −1 A. The bottom branch current reverses its assumed direction.'],
+ ['Problem 28-22: How many different branch currents must be found?',['Two','Three','Five'],1,1,null,'There are three branches. Series components within each carry the same current.'],
+ ['Problem 28-24: Which junction equation matches the arrows?',['I₁ = I₂ + I₃','I₁ + I₂ = I₃','I₁ + I₂ + I₃ = 0'],0,2,null,'The assumed I₁ enters the left junction; I₂ and I₃ leave it.']
+ ];
+ trials.forEach(([q,opts,correct,ex,vals,why],n)=>{let el=document.createElement('article');el.className='trial';el.innerHTML='<h3>'+q+'</h3><div class="actions"></div><output role="status"></output>';opts.forEach((o,j)=>{let b=document.createElement('button');b.className='secondary';b.textContent=o;b.onclick=()=>{loadCase(ex,vals);stage=n<2?3:0;draw();el.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));el.lastElementChild.textContent=(j===correct?'Correct. ':'Look again. ')+why};el.children[1].append(b)});$('trials').append(el)});
+ const qs=[
+ ['At a junction, I₁ and I₂ are assumed to enter, and I₃ is assumed to leave. I₁ = +4 A and I₂ = −1 A. Find I₃.','A',3,['I₁ + I₂ = I₃','4 + (−1) = I₃','I₃ = 3 A']],
+ ['With the same arrow convention, I₁ = 3 A and I₃ = −1 A. Find I₂.','A',-4,['I₂ = I₃ − I₁','I₂ = −1 − 3','I₂ = −4 A']],
+ ['The equations for a two-loop circuit are I₁ + I₂ = I₃, 2I₁ − I₂ = 3 and I₁ + I₃ = 3. Find I₁.','A',1.5,['I₂ = 2I₁ − 3','I₃ = I₁ + I₂ = 3I₁ − 3','I₁ + 3I₁ − 3 = 3','4I₁ = 6','I₁ = 1.5 A']],
+ ['For Example 28.7 in the lecture, write the lower-loop equation as 10 − 6I₁ − 2I₃ = 0. If I₁ = 2 A, find I₃.','A',-1,['10 − 6(2) − 2I₃ = 0','−2 − 2I₃ = 0','I₃ = −1 A']]
+ ];
+ let k=0;const solved=new Set(),answers=[];
+ function progress(){put('progressText',solved.size+' of 4 solved');[...$('tabs').children].forEach((b,j)=>{b.textContent='Q'+(j+1)+(solved.has(j)?' ✓':'');b.setAttribute('aria-pressed',String(j===k))})}
+ function problem(j){k=j;const [q,u,val,work]=qs[j];put('question',q);put('unit',u);$('checkNum').value=answers[j]??'';put('feedback','');$('solution').open=false;steps('worked',work);put('nextProblem',j===3?'Back to question 1':'Next question →');progress()}
+ qs.forEach((_,j)=>{const b=document.createElement('button');b.className='secondary';b.onclick=()=>problem(j);$('tabs').append(b)});
+ $('checkNum').oninput=()=>{answers[k]=$('checkNum').value;put('feedback','')};
+ $('numeric').onsubmit=e=>{e.preventDefault();const val=$('checkNum').value.trim(),ok=val!==''&&Number(val)===qs[k][2];if(ok)solved.add(k);put('feedback',ok?'Correct. '+fmt(qs[k][2])+' '+qs[k][1]+'.':'Try again. Check the junction equation and signs.');$('feedback').classList.toggle('retry',!ok);progress()};
+ $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);loadCase(0);window.scrollTo({top:0,behavior:'instant'});
+}
+
 function route(){
  clearInterval(timer);
  const i=labs.findIndex((_,j)=>location.hash===link(j));
@@ -1305,6 +1513,7 @@ function route(){
  if(i===4){mixedLab();return}
  if(i===5){junctionLab();return}
  if(i===6){loopLab();return}
+ if(i===7){twoLoopLab();return}
  const [title,q,p,eq,controls,base,calc]=labs[i],test=tests[i],ex=practice[i];
  let values=base.slice();
  $('app').innerHTML='<header class="hero"><div class="eyebrow">Interactive laboratory '+num(i)+' · Slides '+p+'</div><h1>'+title+'</h1><p>'+q+'</p><span class="eq">'+eq+'</span></header><div class="layout"><section class="panel"><h2>1. Explore the model</h2><div class="visual"><div class="readout"><span id="first"></span><strong id="second"></strong></div><div id="draw"></div></div><p id="note"></p></section><section id="controls" class="panel"><h2>2. Change one quantity</h2>'+controls.map(([n,u,a,b,s],j)=>'<label class="control"><span>'+n+'<output id="o'+j+'"></output></span>'+(Array.isArray(u)?'<select>'+u.map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input type="range" min="'+a+'" max="'+b+'" step="'+s+'">')+'</label>').join('')+'<div class="actions"><button id="reset">Reset</button><span id="extra"></span></div></section></div><section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Start from the original settings. '+test[0]+'</p><div class="actions" id="opts"></div><p id="why" role="status"></p></section><div class="layout"><section class="panel"><h2>4. Follow the calculations</h2><p class="note">These steps follow your settings. Displayed results are rounded.</p><ol class="steps" id="steps"></ol></section><section class="panel" id="challenge"><h2>5. Try it yourself</h2><p>'+ex[0]+'</p><form class="actions"><label><input id="ans" type="text" aria-label="Your numerical answer" required> '+ex[1]+'</label><button>Check</button></form><p id="feedback" role="status"></p><details><summary>Worked solution</summary><ol class="steps">'+ex[3].split('|').map(s=>'<li>'+s+'</li>').join('')+'</ol></details></section></div><nav class="lab-nav"><a href="'+(i?link(i-1):'index.html')+'">← '+(i?'Lab '+i:'Chapter 28')+'</a><a href="'+(i===9?'practice_quiz.html':link(i+1))+'">'+(i===9?'Practice quiz':'Lab '+(i+2))+' →</a></nav>';
