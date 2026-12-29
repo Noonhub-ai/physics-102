@@ -1107,6 +1107,187 @@ function junctionLab(){
  $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);mode('A');draw();window.scrollTo({top:0,behavior:'instant'});
 }
 
+function loopLab(){
+ $('app').innerHTML=`
+ <style>
+ #loop .actions{margin:10px 0}
+ #loop .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:7px 0}
+ #loop .choices button{padding:7px 3px;font-size:.89rem}
+ #loop .walkbuttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+ #loop .walkbuttons button{padding:6px 2px;font-size:.86rem;line-height:1.3}
+ #loop .walkbuttons small{font-size:.72rem;display:block}
+ #loop .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.83rem;font-weight:700;margin:8px 0}
+ #loop .legend span{display:flex;align-items:center;gap:4px}
+ #loop .legend .key{display:inline-block;width:20px;border-top:3px solid}
+ #loop .legend .dashed{border-top-style:dashed}
+ #loop .status{padding:10px 12px;border-radius:10px;background:#f0f5fa;color:#354764}
+ #loop .status b{color:#26354a}
+ #loop .formula{font-weight:750;color:#1d635d;border-radius:10px;background:#e6f6ee;padding:10px 12px;font-size:1.05rem;overflow-wrap:anywhere}
+ #loop .rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #loop .rule{border:1px solid #e3deed;border-radius:12px;padding:12px;background:#faf9ff;min-width:0}
+ #loop .rule strong{display:block;font-size:.97rem}
+ #loop .rule svg{max-width:320px;margin:auto}
+ #loop .rule .sign{color:#216c64;font-size:1.09rem;font-weight:800}
+ #loop svg text{font-family:system-ui,sans-serif;font-size:12px}
+ #loop .readings{border-collapse:collapse;width:100%;font-size:.9rem}
+ #loop .readings th,#loop .readings td{padding:6px 3px;text-align:left;border-bottom:1px solid #e4e9ef}
+ #loop .readings th{color:#53647a;font-size:.83rem}
+ #loop .readings tr.active{background:#f0eafa;color:#593c88;font-weight:750}
+ #loop .trial output{display:block;color:#1d635d;font-weight:650;font-size:.92rem;margin:6px 0}
+ #loop .trial output:empty{display:none}
+ #loop .problemButtons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}
+ #loop .problemButtons button{padding:7px 2px;font-size:.85rem}
+ #loop .unitentry{display:flex;align-items:center;gap:8px;flex:1 1 145px}
+ #loop .unitentry input{width:100%;min-width:0}
+ #loop #potentialPanel{margin:18px 0}
+ #loop #potentialPanel .layout{margin:0}
+ @media(max-width:740px){#loop .rules{gap:6px}#loop .rule{padding:9px}#loop .walkbuttons button{font-size:.8rem}#loop #controls .control{margin:6px 0}}
+ </style>
+ <div id="loop"><header class="hero">
+ <div class="eyebrow">Interactive laboratory 07 · Slides 28–31</div><h1>Loop Signs and Direction</h1>
+ <p>Choose an assumed current direction, then walk around a complete loop. Will the calculated current be positive, negative or zero?</p><span class="eq">ΣΔV = 0</span> <span class="eq">I = (ε₁ − ε₂) / (R₁ + R₂) for a clockwise assumption</span></header>
+ <div class="layout" id="experiment">
+ <section class="panel"><h2>1. Walk around Example 28.6</h2>
+ <div class="visual"><div class="readout"><span id="signedCurrent"></span><strong id="actualDirection"></strong></div><div id="draw"></div></div>
+ <div class="legend"><span style="color:#17796f"><i class="key dashed"></i>Assumed current</span><span style="color:#b84e21"><i class="key"></i>Actual current</span><span style="color:#705399"><i class="key"></i>Loop traversal</span></div>
+ <h3>Explore one element at a time</h3><div class="walkbuttons" id="walkbuttons"></div><div class="formula" id="activeTerm"></div><p class="status" id="activeNote" role="status"></p>
+ <div class="actions"><button class="secondary" id="prevStep">← Previous</button><button id="nextStep">Next element →</button></div>
+ <p class="note" id="directionNote"></p>
+ </section>
+ <section class="panel" id="controls"><h2>2. Set the circuit</h2>
+ <h3>Assume a current direction</h3><div class="choices"><button id="assumeCW" class="secondary">Clockwise</button><button id="assumeCCW" class="secondary">Counterclockwise</button></div>
+ <h3>Choose the loop traversal</h3><div class="choices"><button id="walkCW" class="secondary">Clockwise</button><button id="walkCCW" class="secondary">Counterclockwise</button></div>
+ <p class="note">These are independent choices. Reversing either changes the signs in the equation, not the physical current.</p>
+ <label class="control"><span>Top battery ε₁ <output id="eo"></output></span><input id="e" type="range" min="1" max="24" step="1" value="6"></label>
+ <label class="control"><span>Bottom battery ε₂ <output id="fo"></output></span><input id="f" type="range" min="1" max="24" step="1" value="12"></label>
+ <label class="control"><span>Right resistor R₁ <output id="ro"></output></span><input id="r" type="range" min="1" max="20" step="1" value="8"></label>
+ <label class="control"><span>Left resistor R₂ <output id="so"></output></span><input id="s" type="range" min="1" max="20" step="1" value="10"></label>
+ <div class="actions"><button class="secondary" id="reset">Reset lecture example</button><button class="secondary" id="balance">Equal batteries</button></div>
+ <p class="note">Both batteries have their positive terminal on the right, so they oppose each other around the loop. Neglect internal resistance.</p>
+ </section></div>
+ <section class="panel"><h2>3. The four sign rules</h2>
+ <p>Use the direction of traversal when crossing a battery. For a resistor, compare traversal with the assumed current direction when writing the symbolic equation.</p>
+ <div class="rules" id="rules"></div></section>
+ <section class="panel" id="potentialPanel"><h2>4. Follow the electric potential</h2>
+ <p>Set Vₐ = 0 V. Each step changes the potential. After a complete trip back to a, the net change must be zero.</p>
+ <div class="layout"><div class="visual"><div id="potentialGraph"></div></div><div><table class="readings"><thead><tr><th>Path</th><th>ΔV</th><th>Potential at end</th></tr></thead><tbody id="potentialRows"></tbody></table><p class="formula" id="sum"></p><p class="note">The graph connects node values in traversal order. It is not a plot against time or physical distance.</p></div></div></section>
+ <section class="panel" id="prediction"><h2>5. Predict, then test</h2><p>Choose an answer to set the circuit and see the corresponding result.</p><div id="trials"></div></section>
+ <div class="layout"><section class="panel"><h2>6. Solve step by step</h2><h3>Write the loop equation</h3><ol class="steps" id="signSteps"></ol><h3>Solve for the signed current</h3><ol class="steps" id="solveSteps"></ol><h3>Interpret the result</h3><p id="interpret" class="status"></p><p class="note">The displayed values are rounded. Calculations use the unrounded current.</p></section>
+ <section class="panel"><h2>7. Try it yourself</h2><div class="problemButtons" id="tabs"></div><p id="progressText" class="note"></p><p id="question"></p>
+ <form class="actions" id="numeric"><label class="unitentry"><input id="checkNum" type="number" step="any" aria-label="Your numerical answer" required><span id="unit"></span></label><button>Check</button></form>
+ <p class="feedback" id="feedback" role="status"></p><details id="solution"><summary>Worked solution</summary><ol class="steps" id="worked"></ol></details><div class="actions"><button id="nextProblem" class="secondary">Next question →</button></div></section></div>
+ <nav class="lab-nav"><a href="#lab-06">← Lab 6</a><a href="#lab-08">Lab 8 →</a></nav></div>`;
+ const put=(id,x)=>$(id).textContent=x,steps=(id,a)=>$(id).innerHTML=a.map(x=>'<li>'+x+'</li>').join('');
+ const color='#705399', positive='#17796f', actual='#b84e21';
+ const clean=x=>Math.abs(x)<1e-10?0:x, fmt=x=>F(clean(x)).replace('-','−'), signed=x=>clean(x)>0?'+'+fmt(x):fmt(x), direction=x=>x>0?'Clockwise':x<0?'Counterclockwise':'No current';
+ const gsvg=(g,alt,w=360,h=300)=>'<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+alt+'">'+g+'</svg>';
+ const wire=(d,c=ink,w=2.8)=>path(d,c,w);
+ const resistor=(x,y,c)=>'<g transform="translate('+x+' '+y+') rotate(90)">'+path('M-24 0l6 -7 6 14 6 -14 6 14 6 -14 6 14 6 -14 6 7',c,3)+'</g>';
+ // The long plate is positive; both batteries have their long plate on the right.
+ const battery=(x,y,c)=>wire('M'+(x-5)+' '+(y-9)+'v18M'+(x+5)+' '+(y-16)+'v32',c,3)+txt(x-14,y-18,'−',c)+txt(x+15,y-18,'+',c);
+ const arr=(x,y,dx,dy,c,dash=false,len=24)=>{
+  const xx=x+dx*len,yy=y+dy*len;
+  return '<path d="M'+x+' '+y+'L'+xx+' '+yy+'" fill="none" stroke="'+c+'" stroke-width="2.6" '+(dash?'stroke-dasharray="5 3"':'')+'/>'+wire('M'+(xx-dx*8-dy*4)+' '+(yy-dy*8+dx*4)+'L'+xx+' '+yy+'L'+(xx-dx*8+dy*4)+' '+(yy-dy*8-dx*4),c,2.6)
+ };
+ let assume=1,travel=1,step=0;
+ const ids=['e','f','r','s'],names=['ε₁','ε₂','R₁','R₂'];
+ const set=(i,v)=>$(ids[i]).value=v;
+ const walkBtns=$('walkbuttons');
+ for(let j=0;j<4;j++){const b=document.createElement('button');b.className='secondary';b.id='edge'+j;b.onclick=()=>{step=j;draw()};walkBtns.append(b)}
+ function terms(e,f,r,s,I){
+  // Each element stores its traversal sign, coefficient when applicable, and signed potential change.
+  let one={id:0,label:'ε₁',from:travel===1?'a':'b',to:travel===1?'b':'a',symbol:travel===1?'+ε₁':'−ε₁',delta:travel*e,reason:travel===1?'Cross the top battery from − to +: a potential rise.':'Cross the top battery from + to −: a potential drop.',replace:travel===1?'+'+e:'−'+e};
+  let two={id:1,label:'R₁',from:travel===1?'b':'c',to:travel===1?'c':'b',symbol:(travel*assume===1?'−':'+')+'IR₁',delta:-travel*assume*I*r,reason:travel===assume?'Traverse R₁ along the assumed current: write −IR₁.':'Traverse R₁ opposite the assumed current: write +IR₁.',replace:(travel*assume===1?'−':'+')+r+'I'};
+  let three={id:2,label:'ε₂',from:travel===1?'c':'d',to:travel===1?'d':'c',symbol:travel===1?'−ε₂':'+ε₂',delta:-travel*f,reason:travel===1?'Cross the bottom battery from + to −: a potential drop.':'Cross the bottom battery from − to +: a potential rise.',replace:travel===1?'−'+f:'+'+f};
+  let four={id:3,label:'R₂',from:travel===1?'d':'a',to:travel===1?'a':'d',symbol:(travel*assume===1?'−':'+')+'IR₂',delta:-travel*assume*I*s,reason:travel===assume?'Traverse R₂ along the assumed current: write −IR₂.':'Traverse R₂ opposite the assumed current: write +IR₂.',replace:(travel*assume===1?'−':'+')+s+'I'};
+  return travel===1?[one,two,three,four]:[four,three,two,one]
+ }
+ function equation(ts,key){return ts.map((a,j)=>{let val=a[key];return j===0?val.replace(/^\+/,''):val[0]+' '+val.slice(1)}).join(' ')+' = 0'}
+ function draw(){
+  const [e,f,r,s]=ids.map(id=>+$(id).value),icw=(e-f)/(r+s),I=assume*icw,ts=terms(e,f,r,s,I),active=ts[step],act=Math.sign(icw);
+  ids.forEach((id,j)=>put(id+'o',$(id).value+(j<2?' V':' Ω')));
+  for(let [id,yes] of [['assumeCW',assume===1],['assumeCCW',assume===-1],['walkCW',travel===1],['walkCCW',travel===-1]])$(id).setAttribute('aria-pressed',String(yes));
+  put('signedCurrent','I = '+signed(I)+' A');put('actualDirection',icw===0?'No current':'Actual: '+direction(icw));
+  const coords=['M63 71H297','M297 71V237','M297 237H63','M63 237V71'];
+  let g=wire(coords[active.id],'#e2d9f5',20);
+  g+=wire('M63 71H136M146 71H297M297 71V133M297 181V237M297 237H217M207 237H63M63 237V181M63 133V71');
+  g+=battery(141,71,purple)+battery(212,237,purple)+resistor(297,157,positive)+resistor(63,157,positive);
+  g+=txt(141,29,'ε₁ = '+e+' V',purple)+txt(212,281,'ε₂ = '+f+' V',purple);
+  g+=txt(111,151,'R₂',positive)+txt(111,169,s+' Ω',positive)+txt(249,151,'R₁',positive)+txt(249,169,r+' Ω',positive);
+  for(let [x,y,l,tx,ty] of [[63,71,'a',47,55],[297,71,'b',313,55],[297,237,'c',313,253],[63,237,'d',48,253]])g+=dot(x,y)+txt(tx,ty,l);
+  // Show actual conventional current on the top conductor; assumed direction is a separate dashed reference arrow.
+  if(act!==0)g+=arr(act===1?203:239,71,act,0,actual,false,33)+txt(221,56,'Actual',actual);
+  else g+=txt(222,57,'I = 0',actual);
+  g+=arr(assume===1?201:241,102,assume,0,positive,true,40)+txt(221,119,'Assumed I',positive);
+  let tx=180,ty=154;
+  if(active.id===0){g+=arr(travel===1?87:115,87,travel,0,color,false,26)}
+  if(active.id===1){g+=arr(315,travel===1?106:200,0,travel,color,false,34)}
+  if(active.id===2){g+=arr(travel===1?143:107,218,-travel,0,color,false,34)}
+  if(active.id===3){g+=arr(45,travel===1?200:105,0,-travel,color,false,34)}
+  g+=txt(tx,ty,active.from+' → '+active.to,color)+txt(tx,ty+20,'Step '+(step+1)+' / 4',color);
+  $('draw').innerHTML=gsvg(g,'Example 28.6 circuit. Assumed current '+direction(assume)+', actual current '+direction(icw)+'. Highlighted traversal '+active.from+' to '+active.to+'.');
+  ts.forEach((a,j)=>{const b=$('edge'+j);b.innerHTML=a.from+' → '+a.to+'<small>'+a.label+'</small>';b.setAttribute('aria-pressed',String(j===step))});
+  put('activeTerm','ΔV = '+active.symbol+' = '+signed(active.delta)+' V');
+  put('activeNote',active.reason+(active.id===1||active.id===3?' After substitution of I = '+signed(I)+' A, the actual change is '+signed(active.delta)+' V.':''));
+  $('prevStep').disabled=step===0;put('nextStep',step===3?'Start loop again ↻':'Next element →');
+  put('directionNote',I===0?'Equal opposing emfs produce zero current. Either assumed direction gives I = 0.':I>0?'A positive answer means the actual current agrees with the assumed direction.':'A negative answer means the actual current is opposite the assumed direction. Its physical magnitude is |I| = '+fmt(Math.abs(I))+' A.');
+  // Accumulate the actual voltage changes from node a and close the loop.
+  const potentials=[0];ts.forEach(a=>potentials.push(clean(potentials.at(-1)+a.delta)));
+  const nodes=['a',...ts.map(a=>a.to)],X=j=>42+j*73;
+  const lo=Math.min(...potentials,0),hi=Math.max(...potentials,0),pad=Math.max(1,(hi-lo)*.16),Y=v=>151-(v-lo+pad)/(hi-lo+2*pad)*119;
+  let z=wire('M42 19V161H334','#94a5b5',1.3)+wire('M42 '+Y(0)+'H334','#c6cfd9',1.1)+txt(17,22,'V',ink)+txt(20,Y(0)+4,'0',ink);
+  for(let j=0;j<5;j++){z+=wire('M'+X(j)+' 20V161','#dce5ee',1)+txt(X(j),180,nodes[j]);}
+  z+=wire(potentials.map((v,j)=>(j?'L':'M')+X(j)+' '+Y(v)).join(''),positive,2.4);
+  z+=wire('M'+X(step)+' '+Y(potentials[step])+'L'+X(step+1)+' '+Y(potentials[step+1]),color,4);
+  potentials.forEach((v,j)=>{z+=dot(X(j),Y(v),j==step+1?color:positive,j==step+1?5:3.5)+txt(X(j),Y(v)-9,fmt(v),j==step+1?color:ink).replace('style="fill:', 'style="paint-order:stroke;stroke:#f8fbfe;stroke-width:3px;stroke-linejoin:round;fill:')});
+  z+=txt(183,201,'Traversal order');
+  $('potentialGraph').innerHTML=gsvg(z,'Voltage at nodes '+nodes.map((n,j)=>n+' '+fmt(potentials[j])+' volts').join(', '),360,212);
+  $('potentialRows').innerHTML=ts.map((a,j)=>'<tr class="'+(j===step?'active':'')+'"><td>'+a.from+' → '+a.to+'</td><td>'+signed(a.delta)+' V</td><td>'+fmt(potentials[j+1])+' V</td></tr>').join('');
+  put('sum','ΣΔV = '+fmt(potentials.at(-1))+' V');
+  steps('signSteps',['Start at a and walk '+direction(travel).toLowerCase()+'.',...ts.map(a=>a.from+' → '+a.to+': '+a.symbol+' ('+a.label+')'),'ΣΔV = 0',equation(ts,'symbol'),equation(ts,'replace')]);
+  const numerator=assume*(e-f);
+  steps('solveSteps',[(assume===1?'I = (ε₁ − ε₂) / (R₁ + R₂)':'I = (ε₂ − ε₁) / (R₁ + R₂)'),(assume===1?'I = ('+e+' − '+f+') / ('+r+' + '+s+')':'I = ('+f+' − '+e+') / ('+r+' + '+s+')'),'I = '+fmt(numerator)+' / '+(r+s),'I ≈ '+signed(I)+' A']);
+  put('interpret',I===0?'I = 0 A. Neither battery dominates; no current flows.':(I<0?'The negative sign reverses the assumption. ':'The positive sign confirms the assumption. ')+'The actual current is '+fmt(Math.abs(I))+' A '+direction(icw).toLowerCase()+'.');
+ }
+ for(let [id,a,w] of [['assumeCW',1,null],['assumeCCW',-1,null],['walkCW',null,1],['walkCCW',null,-1]])$(id).onclick=()=>{if(a!==null)assume=a;if(w!==null){travel=w;step=0}draw()};
+ for(let id of ids)$(id).oninput=draw;
+ $('prevStep').onclick=()=>{step=Math.max(0,step-1);draw()};
+ $('nextStep').onclick=()=>{step=(step+1)%4;draw()};
+ function preset(vals,a=1,w=1){vals.forEach((v,i)=>set(i,v));assume=a;travel=w;step=0;draw()}
+ $('reset').onclick=()=>preset([6,12,8,10]);$('balance').onclick=()=>{$('f').value=$('e').value;draw()};
+ // Compact sign-rule illustrations, redrawn to match the chapter palette.
+ const rulePic=(kind,pos)=>{
+  let g=wire('M17 48H66M94 48H143')+dot(17,48)+dot(143,48)+arr(20,12,1,0,color,false,26)+txt(99,16,'Traversal',color);
+  if(kind==='r'){
+   g+=wire('M66 48l4 -5 4 10 4 -10 4 10 4 -10 4 10 4 -5',positive,2.6)+arr(pos?103:129,70,pos?1:-1,0,positive,true,26)+txt(49,74,'Assumed I',positive);
+  }else if(pos){g+=wire('M66 48H76M86 48H94')+wire('M76 40V56M86 34V62',purple,2.6)+txt(69,34,'−',purple)+txt(95,34,'+',purple)}
+  else {g+=wire('M66 48H76M86 48H94')+wire('M76 34V62M86 40V56',purple,2.6)+txt(66,34,'+',purple)+txt(94,34,'−',purple)}
+  return gsvg(g,'Traverse from left to right.',160,84);
+ };
+ const rules=[['Resistor · along I','−IR','r',true],['Resistor · against I','+IR','r',false],['Battery · − to +','+ε','b',true],['Battery · + to −','−ε','b',false]];
+ $('rules').innerHTML=rules.map(([l,v,k,p])=>'<article class="rule"><strong>'+l+'</strong>'+rulePic(k,p)+'<span class="sign">ΔV = '+v+'</span></article>').join('');
+ const trials=[
+ ['In Example 28.6, assume I is clockwise. What is the actual direction?',['Clockwise','Counterclockwise','No current'],1,[6,12,8,10],1,1,'I = (6 − 12) / 18 = −0.333 A. A negative sign means the actual current is counterclockwise.'],
+ ['Set both batteries to 12 V. What happens to the current?',['Zero','Clockwise','Counterclockwise'],0,[12,12,8,10],1,1,'The opposing emfs cancel. The net emf and current are zero.'],
+ ['Keep 6 V and 12 V, but assume counterclockwise current. What is the new signed answer?',['−0.333 A','+0.333 A','0 A'],1,[6,12,8,10],-1,1,'The physical direction remains counterclockwise. The signed answer is now positive because the assumption agrees with it.'],
+ ['In the original circuit, walk counterclockwise across the 12 V battery from d to c. What is ΔV?',['−12 V','+12 V','0 V'],1,[6,12,8,10],1,-1,'From d to c, we cross the bottom battery from its negative to positive plate, so ΔV = +12 V.']
+ ];
+ trials.forEach(([q,opts,correct,vals,a,w,why],n)=>{let el=document.createElement('article');el.className='trial';el.innerHTML='<h3>'+q+'</h3><div class="actions"></div><output role="status"></output>';opts.forEach((o,j)=>{let b=document.createElement('button');b.className='secondary';b.textContent=o;b.onclick=()=>{preset(vals,a,w);if(n===3){step=1;draw()}el.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));el.lastElementChild.textContent=(j===correct?'Correct. ':'Look again. ')+why};el.children[1].append(b)});$('trials').append(el)});
+ const qs=[
+ ['A clockwise traversal crosses a 5 V battery from − to + and an 11 V battery from + to −. The total resistance is 3 Ω. Find the signed current, assuming clockwise.','A',-2,['5 − 11 − 3I = 0','3I = −6','I = −2 A']],
+ ['A 9 V battery opposes a 3 V battery in one loop with resistors 2 Ω and 4 Ω. Assume current in the direction driven by the 9 V battery. Find I.','A',1,['9 − 3 − I(2 + 4) = 0','6 = 6I','I = 1 A']],
+ ['A resistor of 5 Ω carries 2 A. If the traversal is opposite the actual current, what is the signed change in potential?','V',10,['ΔV = +IR','ΔV = +(2)(5)','ΔV = +10 V']],
+ ['The potential changes across three components in a closed loop are +12 V, −3 V and −5 V. Find the signed potential change across the fourth component.','V',-4,['ΣΔV = 0','12 − 3 − 5 + ΔV = 0','ΔV = −4 V']]
+ ];
+ let k=0;const solved=new Set(),answers=[];
+ function progress(){put('progressText',solved.size+' of 4 solved');[...$('tabs').children].forEach((b,j)=>{b.textContent='Q'+(j+1)+(solved.has(j)?' ✓':'');b.setAttribute('aria-pressed',String(j===k))})}
+ function problem(j){k=j;const [q,u,val,work]=qs[j];put('question',q);put('unit',u);$('checkNum').value=answers[j]??'';put('feedback','');$('solution').open=false;steps('worked',work);put('nextProblem',j===3?'Back to question 1':'Next question →');progress()}
+ qs.forEach((_,j)=>{const b=document.createElement('button');b.className='secondary';b.onclick=()=>problem(j);$('tabs').append(b)});
+ $('checkNum').oninput=()=>{answers[k]=$('checkNum').value;put('feedback','')};
+ $('numeric').onsubmit=e=>{e.preventDefault();const val=$('checkNum').value.trim(),ok=val!==''&&Number(val)===qs[k][2];if(ok)solved.add(k);put('feedback',ok?'Correct. '+fmt(qs[k][2])+' '+qs[k][1]+'.':'Try again. Check the signs and units.');$('feedback').classList.toggle('retry',!ok);progress()};
+ $('nextProblem').onclick=()=>problem((k+1)%4);problem(0);draw();window.scrollTo({top:0,behavior:'instant'});
+}
+
 function route(){
  clearInterval(timer);
  const i=labs.findIndex((_,j)=>location.hash===link(j));
@@ -1123,6 +1304,7 @@ function route(){
  if(i===3){parallelLab();return}
  if(i===4){mixedLab();return}
  if(i===5){junctionLab();return}
+ if(i===6){loopLab();return}
  const [title,q,p,eq,controls,base,calc]=labs[i],test=tests[i],ex=practice[i];
  let values=base.slice();
  $('app').innerHTML='<header class="hero"><div class="eyebrow">Interactive laboratory '+num(i)+' · Slides '+p+'</div><h1>'+title+'</h1><p>'+q+'</p><span class="eq">'+eq+'</span></header><div class="layout"><section class="panel"><h2>1. Explore the model</h2><div class="visual"><div class="readout"><span id="first"></span><strong id="second"></strong></div><div id="draw"></div></div><p id="note"></p></section><section id="controls" class="panel"><h2>2. Change one quantity</h2>'+controls.map(([n,u,a,b,s],j)=>'<label class="control"><span>'+n+'<output id="o'+j+'"></output></span>'+(Array.isArray(u)?'<select>'+u.map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input type="range" min="'+a+'" max="'+b+'" step="'+s+'">')+'</label>').join('')+'<div class="actions"><button id="reset">Reset</button><span id="extra"></span></div></section></div><section class="panel" id="prediction"><h2>3. Predict, then test</h2><p>Start from the original settings. '+test[0]+'</p><div class="actions" id="opts"></div><p id="why" role="status"></p></section><div class="layout"><section class="panel"><h2>4. Follow the calculations</h2><p class="note">These steps follow your settings. Displayed results are rounded.</p><ol class="steps" id="steps"></ol></section><section class="panel" id="challenge"><h2>5. Try it yourself</h2><p>'+ex[0]+'</p><form class="actions"><label><input id="ans" type="text" aria-label="Your numerical answer" required> '+ex[1]+'</label><button>Check</button></form><p id="feedback" role="status"></p><details><summary>Worked solution</summary><ol class="steps">'+ex[3].split('|').map(s=>'<li>'+s+'</li>').join('')+'</ol></details></section></div><nav class="lab-nav"><a href="'+(i?link(i-1):'index.html')+'">← '+(i?'Lab '+i:'Chapter 28')+'</a><a href="'+(i===9?'practice_quiz.html':link(i+1))+'">'+(i===9?'Practice quiz':'Lab '+(i+2))+' →</a></nav>';
