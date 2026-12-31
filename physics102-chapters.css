@@ -1,26 +1,50 @@
-/* Shared chapter-home design. Scoped to avoid altering Chapter 28's embedded labs. */
-body:has(.chapter-page:not([hidden])){margin:0;background:radial-gradient(ellipse 70% 31% at 85% 0%,#e8e4ff 0,transparent 78%),radial-gradient(ellipse 60% 28% at 0% 48%,#e6f7f1 0,transparent 80%),#faf9ff;color:#26354a;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-.chapter-page{--ink:#26354a;--green:#287a77;--muted:#53647a;--border:#e3deed;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+/* Physics 102 chapter homepages: compact layout shared with the Physics 101 design.
+   Scoped to the chapter page; Chapter 28's interactive hash-routed labs are unchanged. */
+body:has(.chapter-page:not([hidden])){margin:0;background:radial-gradient(ellipse 65% 33% at 85% 0%,#e8e4ff 0,transparent 78%),radial-gradient(ellipse 60% 28% at 0% 55%,#e6f7f1 0,transparent 80%),#faf9ff;color:#26354a;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.chapter-page{--ink:#26354a;--muted:#53647a;--border:#e3deed;--green:#225f61;--chapter:#225f61;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 .chapter-page *{box-sizing:border-box}.chapter-page [hidden]{display:none!important}
-.chapter-page .wrap{width:min(1100px,calc(100% - 36px));margin:auto;padding:0;max-width:none}
-.chapter-page nav{padding:18px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 18px;font-weight:800;font-size:.93rem}
-.chapter-page a{color:var(--green)}.chapter-page nav a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.chapter-page a:focus-visible,.chapter-page input:focus-visible,.chapter-page select:focus-visible{outline:3px solid #9168ac;outline-offset:3px}
-.chapter-page header{padding:37px 0 24px}.chapter-page .eyebrow{letter-spacing:.12em;text-transform:uppercase;color:var(--green);font-size:.78rem;font-weight:800}
-.chapter-page h1{font-size:clamp(2rem,5vw,4rem);margin:8px 0 12px;line-height:1.12;letter-spacing:-.035em}.chapter-page p{color:var(--muted);margin:8px 0 14px}
-.chapter-page header p{max-width:760px;margin:0}.chapter-page .practice-band{margin:0 0 26px;padding:22px;background:linear-gradient(120deg,#e7f6f0,#f0e9fc);border:1px solid #d7e3dc;border-radius:18px}
-.chapter-page .practice-band h2{font-size:1.45rem;margin:7px 0}.chapter-page .practice-actions{display:flex;flex-wrap:wrap;gap:9px}
-.chapter-page .practice-actions a,.chapter-page .card a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid #a8d2c4;border-radius:10px;font-weight:800;text-decoration:none;background:#d8f2eb;color:#225b55}
-.chapter-page .practice-actions a.exam{background:#236960;border-color:#236960;color:#fff}
-.chapter-page .card a:hover,.chapter-page .practice-actions a:hover{background:#c3ebe0}.chapter-page .practice-actions .exam:hover{background:#19534d}
-.chapter-page .lab-heading{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 12px}
-.chapter-page .lab-heading h2{font-size:1.3rem;margin:0}.chapter-page .search-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 13px}
-.chapter-page .search-tools label{font-weight:700;font-size:.88rem}.chapter-page .search-tools input,.chapter-page .search-tools select{font:inherit;color:var(--ink);background:white;border:1px solid #cbdad9;border-radius:10px;padding:10px 12px;min-height:44px;max-width:100%;width:auto;margin:0}
-.chapter-page .search-tools input{flex:1;min-width:min(100%,180px)}.chapter-page .search-tools select{max-width:100%;flex:0 1 240px}
-.chapter-page .lab-count{font-size:.87rem;font-weight:700;color:var(--muted);margin:0 0 13px}.chapter-page .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0;padding:0 0 50px}
-.chapter-page .card{background:white;border:1px solid var(--border);border-radius:19px;padding:22px;display:flex;flex-direction:column;box-shadow:0 6px 20px #3e47630b;min-width:0}
-.chapter-page .card h3{font-size:1.15rem;line-height:1.3;margin:6px 0}.chapter-page .card p{flex:1;font-size:.92rem;margin:10px 0 14px}.chapter-page .card a{align-self:flex-start;font-size:.93rem;margin-top:auto}
-.chapter-page .num{color:var(--green);font-weight:800;font-size:.88rem;letter-spacing:.06em}
-.chapter-page .empty{padding:20px 0 36px}.chapter-page footer{margin:0;border-top:1px solid var(--border);padding:23px 0;color:var(--muted);font-size:.86rem}
-@media(max-width:800px){.chapter-page .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:540px){.chapter-page .wrap{width:calc(100% - 28px)}.chapter-page .grid{grid-template-columns:1fr;gap:12px;padding-bottom:32px}.chapter-page header{padding:22px 0}.chapter-page .practice-band,.chapter-page .card{padding:17px}.chapter-page .practice-actions a{width:100%;text-align:center}.chapter-page .search-tools select{flex:1 1 100%}.chapter-page nav{font-size:.88rem}}
+.chapter-page .wrap{width:min(1080px,calc(100% - 40px));margin:auto;padding:24px 0 30px;max-width:none}
+.chapter-page nav{display:flex;align-items:center;margin:0 0 12px;padding:0;font-size:.94rem;font-weight:750}
+.chapter-page a{color:var(--green)}.chapter-page nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--chapter)}
+.chapter-page a:focus-visible,.chapter-page input:focus-visible,.chapter-page select:focus-visible{outline:3px solid #7456a0;outline-offset:3px}
+.chapter-page .chapter-hero{background:var(--chapter);color:#fff;border-radius:22px;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 18px}
+.chapter-page .hero-copy{min-width:0}.chapter-page .chapter-hero svg{width:94px;height:78px;flex:none;opacity:.94}
+.chapter-page .eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:#f6fbff}
+.chapter-page h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.13;letter-spacing:-.035em;margin:7px 0 8px;overflow-wrap:anywhere}
+.chapter-page .chapter-hero p{margin:0;color:#fff;line-height:1.55}
+.chapter-page .practice-band{margin:0 0 22px;padding:0}
+.chapter-page .practice-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chapter-page .practice-actions a{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:58px;color:#fff;background:#26746b;border-radius:12px;text-decoration:none;font-weight:750;font-size:.94rem;border:0}
+.chapter-page .practice-actions a.exam{background:#65549b}
+.chapter-page .practice-actions a svg{width:24px;height:24px;flex:none}
+.chapter-page .practice-actions a span:last-child{margin-left:auto}
+.chapter-page .practice-info{font-size:.86rem;line-height:1.45;color:var(--muted);margin:8px 2px 0}
+.chapter-page .lab-heading{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.chapter-page .lab-heading h2{font-size:1.3rem;line-height:1.4;margin:0;color:var(--chapter)}
+.chapter-page .search-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.chapter-page .search-tools label{font-weight:700;font-size:.86rem;color:var(--ink)}
+.chapter-page .search-tools input,.chapter-page .search-tools select{font:inherit;font-size:.92rem;color:var(--ink);background:white;border:1px solid #cbdad9;border-radius:9px;padding:9px 11px;min-height:44px;max-width:100%;width:auto;margin:0}
+.chapter-page .search-tools input{flex:1;min-width:min(100%,165px)}.chapter-page .search-tools select{max-width:100%;flex:0 1 240px}
+.chapter-page .lab-count{font-size:.81rem;color:var(--muted);margin:0 0 12px}
+.chapter-page .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0}
+.chapter-page .card{--accent:#26746b;--soft:#e4f4ef;background:white;border:1px solid var(--border);border-top:6px solid var(--accent);border-radius:16px;padding:18px;display:flex;flex-direction:column;min-width:0;box-shadow:0 5px 12px #3e47630d}
+.chapter-page .card:nth-of-type(7n+2){--accent:#65549b;--soft:#eee9fc}
+.chapter-page .card:nth-of-type(7n+3){--accent:#365d86;--soft:#e8eef8}
+.chapter-page .card:nth-of-type(7n+4){--accent:#2c6b7a;--soft:#e4f3f3}
+.chapter-page .card:nth-of-type(7n+5){--accent:#795280;--soft:#f0e9f6}
+.chapter-page .card:nth-of-type(7n+6){--accent:#4d6b76;--soft:#e8f1f3}
+.chapter-page .card:nth-of-type(7n){--accent:#486c94;--soft:#e7edf9}
+.chapter-page .labtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chapter-page .num{font-size:.77rem;letter-spacing:.12em;font-weight:800;color:var(--accent);text-transform:uppercase}
+.chapter-page .symbol{min-width:42px;max-width:82px;height:42px;padding:0 7px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--soft);color:var(--accent);font-size:1.05rem;font-weight:750;white-space:nowrap}
+.chapter-page .card h3{font-size:1.14rem;line-height:1.3;margin:10px 0 5px;overflow-wrap:anywhere}
+.chapter-page .card p{flex:1;font-size:.91rem;color:var(--muted);margin:0 0 15px;overflow-wrap:anywhere}
+.chapter-page .card a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:10px 13px;margin-top:auto;border-radius:9px;background:var(--accent);color:white;text-decoration:none;font-size:.9rem;font-weight:750}
+.chapter-page .card a:hover,.chapter-page .practice-actions a:hover{filter:brightness(.93)}
+.chapter-page .empty{padding:16px 0;color:var(--muted)}
+.chapter-page footer{margin:0;padding:16px 12px 28px;text-align:center;color:var(--muted);font-size:.77rem;border:0}
+.chapter-page footer .wrap{padding:0}
+@media(max-width:850px){.chapter-page .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.chapter-page .wrap{width:calc(100% - 24px);padding-top:12px}.chapter-page .chapter-hero{padding:20px;gap:12px}.chapter-page .chapter-hero svg{width:54px;height:54px}.chapter-page .grid{grid-template-columns:1fr;gap:12px}.chapter-page .card{padding:16px}.chapter-page .practice-actions{gap:8px}.chapter-page .practice-actions a{font-size:.86rem;padding:10px;gap:8px;min-height:48px}.chapter-page .practice-actions a svg{width:20px;height:20px}.chapter-page .search-tools select{flex:1 1 180px}.chapter-page .practice-info{font-size:.83rem}}
+@media(max-width:480px){.chapter-page .chapter-hero svg{display:none}.chapter-page h1{font-size:1.8rem}.chapter-page .practice-actions{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
